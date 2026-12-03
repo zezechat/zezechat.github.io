@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "arabchat": {
+      "events": {
+        ".read": true,
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['c','m']) && newData.child('m').isString() && newData.child('m').val().length < 9000000"
+        }
+      }
+    }
+  }
+}
