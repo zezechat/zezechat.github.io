@@ -1,0 +1,27 @@
+{
+  "rules": {
+    "chat": {
+      "msgs": {
+        ".read": true,
+        ".write": true,
+        "$id": {
+          ".validate": "newData.hasChildren(['k','n','t']) && newData.child('n').val().length <= 20 && (!newData.hasChild('x') || newData.child('x').val().length <= 1500) && (!newData.hasChild('i') || newData.child('i').val().length < 400000) && (!newData.hasChild('a') || newData.child('a').val().length < 600000)"
+        }
+      },
+      "priv": {
+        "$k": {
+          ".read": true,
+          ".write": true,
+          "$id": { ".validate": "newData.hasChildren(['w','t','x']) && newData.child('x').val().length <= 1500" }
+        }
+      },
+      "accounts": { "$k": { ".read": true, ".write": "!data.exists()" } },
+      "owner": { ".read": true, ".write": "!data.exists()" },
+      "profiles": { ".read": true, ".write": true, "$k": { ".validate": "newData.isString() && newData.val().length < 30000" } },
+      "online": { ".read": true, ".write": true },
+      "ranks": { ".read": true, ".write": true },
+      "bans": { ".read": true, ".write": true },
+      "settings": { ".read": true, ".write": true }
+    }
+  }
+}
