@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>شات زوزو العرب | شات كتابي دردشة</title>
-<meta name="description" content="شات زوزو العرب شات كتابي دردشة">
-<meta name="keywords" content="شات زوزو العرب, شات كتابي, دردشة, شات عربي, تعارف">
+<title>شات زرزور العرب | شات كتابي دردشة</title>
+<meta name="description" content="شات زرزور العرب شات كتابي دردشة">
+<meta name="keywords" content="شات زرزور العرب, شات كتابي, دردشة, شات عربي, تعارف">
+<link rel="canonical" href="https://zezechat.github.io/">
 <meta name="robots" content="index, follow, max-snippet:-1">
 <meta name="theme-color" content="#2a6b8b">
 <!-- كود التحقق من Google Search Console (ضعه هنا): <meta name="google-site-verification" content="XXXX"> -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="شات زوزو العرب | شات كتابي دردشة">
-<meta property="og:description" content="شات زوزو العرب شات كتابي دردشة">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"شات زوزو العرب","alternateName":"شات كتابي دردشة","description":"شات زوزو العرب شات كتابي دردشة","inLanguage":"ar"}</script>
+<meta property="og:title" content="شات زرزور العرب | شات كتابي دردشة">
+<meta property="og:description" content="شات زرزور العرب شات كتابي دردشة">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"شات زرزور العرب","alternateName":"شات كتابي دردشة","description":"شات زرزور العرب شات كتابي دردشة","inLanguage":"ar"}</script>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -114,14 +115,15 @@ input,textarea,select{font:inherit}
 <body>
 <main id="login" hidden>
   <div class="lg">💬</div>
-  <h1 id="h1">شات زوزو العرب</h1>
-  <p id="sd">شات زوزو العرب شات كتابي دردشة</p>
+  <h1 id="h1">شات زرزور العرب</h1>
+  <p id="sd">شات زرزور العرب شات كتابي دردشة</p>
   <form id="lf" autocomplete="off">
     <input id="nm" maxlength="20" placeholder="اكتب اسمك وادخل" aria-label="الاسم">
     <input id="pw" type="password" placeholder="كلمة المرور" hidden aria-label="كلمة المرور">
     <button class="go">دخول</button>
     <p class="er" id="er" role="alert"></p>
   </form>
+  <p style="margin-top:18px;font-size:14px"><a href="kitabi-chat.html" style="color:#fff">شات كتابي | دردشة عربية للتعارف</a></p>
   <span class="pill"><i></i><span><b id="onl">0</b> متصل الآن</span></span>
 </main>
 
@@ -154,14 +156,14 @@ input,textarea,select{font:inherit}
     <button class="it" id="blist"><span data-i="card"></span>القائمة</button>
   </footer>
 </div>
-<noscript><p style="padding:20px">شات زوزو العرب شات كتابي دردشة — فعّل JavaScript لدخول الدردشة.</p></noscript>
+<noscript><p style="padding:20px">شات زرزور العرب شات كتابي دردشة — فعّل JavaScript لدخول الدردشة.</p></noscript>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
 'use strict';
-var DT='شات زوزو العرب | شات كتابي دردشة',DD='شات زوزو العرب شات كتابي دردشة',DK='شات زوزو العرب, شات كتابي, دردشة, شات عربي, تعارف';
+var DT='شات زرزور العرب | شات كتابي دردشة',DD='شات زرزور العرب شات كتابي دردشة',DK='شات زرزور العرب, شات كتابي, دردشة, شات عربي, تعارف';
 var IC={menu:'M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z',mail:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',bell:'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z',plus:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z',smile:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.3 0 4.3-1.5 5-3.5H7c.7 2 2.7 3.5 5 3.5z',mic:'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z',send:'M2 21 23 12 2 3v7l15 2-15 2z',play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zm8 0h4v14h-4z',sliders:'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',speaker:'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 6.7v2.1c4-.9 7-4.5 7-8.8s-3-7.9-7-8.8z',group:'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 1.9 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z',card:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM9 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 10H5v-1c0-1.3 2.7-2 4-2s4 .7 4 2v1zm6-3h-4v-1.5h4V14zm0-3h-4V9.5h4V11zm0-3h-4V6.5h4V8z',trash:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',x:'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z'};
 var RK={owner:{i:'👑',c:'#b8860b',n:'المالك'},admin:{i:'⭐',c:'#8e24aa',n:'أدمن'},member:{i:'💎',c:'#0b6fa8',n:'عضو'},guest:{i:'',c:'#1b6aa5',n:'زائر'}};
 var EM='😀😁😂🤣😊😍😘😎🤩🥰😇🙂😉😋😜🤗🤔😏😴😢😭😡😱🙄👍👎👏🙏💪🤝❤️💔💕🌹🌸🔥✨🎉🎁☕🍕🎵💎👑⭐🌙☀️'.match(/\p{Extended_Pictographic}(\uFE0F)?/gu)||[];
@@ -326,7 +328,7 @@ function register(){var q=panel('إنشاء عضويه — '+me.n);
 /* ---------- admin ---------- */
 function admin(){
   var q=panel('لوحة الإدارة'),b=q.b,s=cfg.seo||{},rd=cfg.radio||{};
-  b.innerHTML='<h4>🔎 وصف الشات في محركات البحث (أرشيف جوجل)</h4><p class="note">هذا الوصف يظهر تحت رابط شاتك في نتائج البحث. مثال: شات زوزو العرب شات كتابي دردشة</p>'+
+  b.innerHTML='<h4>🔎 وصف الشات في محركات البحث (أرشيف جوجل)</h4><p class="note">هذا الوصف يظهر تحت رابط شاتك في نتائج البحث. مثال: شات زرزور العرب شات كتابي دردشة</p>'+
   '<input id="st" maxlength="70" placeholder="عنوان الموقع"><textarea id="sdd" rows="3" maxlength="160" placeholder="وصف الموقع (حتى 160 حرفاً)"></textarea><input id="skw" placeholder="كلمات مفتاحية مفصولة بفاصلة">'+
   '<div class="snip"><a id="pt"></a><i>https://موقعك.github.io/</i><p id="pd"></p></div><button class="go" id="ssv">حفظ الوصف</button><button class="go" id="scp" style="background:#667">نسخ وسوم HTML للصقها في index.html</button>'+
   '<h4>📢 إعلان (يظهر في الجرس)</h4><input id="an" maxlength="200" placeholder="نص الإعلان"><button class="go" id="asv">نشر الإعلان</button>'+

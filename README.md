@@ -10,7 +10,7 @@ Firebase Console ← Realtime Database ← Rules ← الصق محتوى `databa
 أول شخص يدخل بأي اسم ويضغط على صورته ← «إنشاء عضويه» يصبح **المالك** تلقائياً ويظهر له «لوحة الإدارة» في القائمة (☰). سجّل أنت أولاً فور الرفع.
 
 ## 4) أرشفة جوجل
-1. افتح robots.txt و sitemap.xml واستبدل `https://USERNAME.github.io/REPO/` برابط شاتك الحقيقي.
+1. افتح robots.txt و sitemap.xml وتأكد أن الرابط صحيح.
 2. https://search.google.com/search-console ← أضف الموقع (URL prefix) ← اختر التحقق بوسم HTML ← الصق الوسم في index.html مكان التعليق `google-site-verification`.
 3. Sitemaps ← أضف `sitemap.xml`.
 4. فحص عنوان URL (URL Inspection) ← الصق رابط الشات ← «طلب الفهرسة».
