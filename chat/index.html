@@ -1,1 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060913" />
+  <title>مجلس نبض — قابل أصدقاء جدد</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&family=Changa:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       1. شاشة البوابة الترحيبية الاحترافية
+       ===================================================================== -->
+  <section id="landingScreen" class="landing-screen" aria-label="شاشة الترحيب">
+    <div class="landing-bg-glow" aria-hidden="true"></div>
+
+    <div class="landing-top-bar">
+      <div class="lang-pill">
+        <span class="flag-dot" aria-hidden="true">🇸🇦</span>
+        <span>العربية</span>
+      </div>
+      <div class="online-counter-pill">
+        <span class="online-dot" aria-hidden="true"></span>
+        <span><strong id="landingOnlineCount">1</strong> متصل أونلاين</span>
+      </div>
+    </div>
+
+    <div class="landing-center">
+      <div class="landing-logo-wrap">
+        <span class="landing-brand-title">MAJLES NABD</span>
+        <span class="landing-brand-ar">مجلس نبض</span>
+      </div>
+
+      <h1 class="landing-heading">قابل أصدقاء جدد</h1>
+      <p class="landing-subtext">
+        أهلاً وسهلاً بكم في موقعنا الجديد ..
+        <br />
+        أفضل موقع تواصل إجتماعي وغرف دردشة عربية
+      </p>
+
+      <div class="landing-cta-stack">
+        <button id="openLoginModalBtn" type="button" class="landing-btn landing-btn-green">
+          <span>دخول</span>
+          <span class="btn-plane-icon" aria-hidden="true">➤</span>
+        </button>
+
+        <button id="openGuestModalBtn" type="button" class="landing-btn landing-btn-dark">
+          <span>دخول الزوار</span>
+        </button>
+      </div>
+
+      <div class="landing-register-block">
+        <span>جديد هنا؟</span>
+        <button id="openRegisterModalBtn" type="button" class="landing-register-link">سجل الآن</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- نافذة دخول الأعضاء -->
+  <div id="loginModal" class="auth-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-modal-top">
+        <h2 id="loginModalTitle">دخول</h2>
+        <button type="button" class="auth-close-btn" data-close="loginModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="loginForm" class="auth-modal-form">
+        <input
+          id="loginIdentityInput"
+          type="text"
+          placeholder="اسم المستخدم / البريد الإلكتروني"
+          value="『ksa』 سهم آلقلوب"
+          required
+        />
+        <input
+          id="loginPasswordInput"
+          type="password"
+          placeholder="كلمة المرور"
+          value="123456"
+          required
+        />
+        <div id="loginError" class="auth-error-msg hidden" role="alert"></div>
+        <button type="submit" class="auth-submit-cyan">
+          <span>دخول</span>
+          <span aria-hidden="true">⇥</span>
+        </button>
+        <div class="auth-footer-links">
+          <button id="forgotPassBtn" type="button" class="auth-text-link">نسيت كلمة المرور ؟</button>
+          <span class="demo-hint-tag">تجربة سريعة: دخول مسجل بصلاحية سوبر إدارة ثابتة</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة دخول الزوار -->
+  <div id="guestModal" class="auth-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guestModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-modal-top">
+        <h2 id="guestModalTitle">دخول الزوار</h2>
+        <button type="button" class="auth-close-btn" data-close="guestModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="guestForm" class="auth-modal-form">
+        <input
+          id="guestNameInput"
+          type="text"
+          maxlength="24"
+          placeholder="اسم المستخدم"
+          required
+        />
+        <select id="guestGenderSelect" aria-label="الجنس">
+          <option value="ذكر">ذكر</option>
+          <option value="أنثى">أنثى</option>
+        </select>
+
+        <label class="auth-field-label">تاريخ الميلاد</label>
+        <div class="dob-grid">
+          <select id="guestYearSelect" aria-label="السنة"></select>
+          <select id="guestMonthSelect" aria-label="الشهر"></select>
+          <select id="guestDaySelect" aria-label="اليوم"></select>
+        </div>
+
+        <div id="guestError" class="auth-error-msg hidden" role="alert"></div>
+        <button type="submit" class="auth-submit-cyan">
+          <span>دخول</span>
+          <span aria-hidden="true">⇥</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل حساب جديد -->
+  <div id="registerModal" class="auth-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+    <div class="auth-modal-card">
+      <div class="auth-modal-top">
+        <h2 id="registerModalTitle">سجل الآن</h2>
+        <button type="button" class="auth-close-btn" data-close="registerModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="registerForm" class="auth-modal-form">
+        <input id="regNameInput" type="text" maxlength="24" placeholder="اسم المستخدم" required />
+        <input id="regEmailInput" type="email" placeholder="البريد الإلكتروني" required />
+        <input id="regPasswordInput" type="password" minlength="4" placeholder="كلمة المرور" required />
+        <select id="regGenderSelect" aria-label="الجنس">
+          <option value="ذكر">ذكر</option>
+          <option value="أنثى">أنثى</option>
+        </select>
+        <div id="registerError" class="auth-error-msg hidden" role="alert"></div>
+        <button type="submit" class="auth-submit-cyan">
+          <span>إنشاء الحساب والدخول</span>
+          <span aria-hidden="true">⇥</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. شاشة الطرد الكامل عند حجب IP أو الاسم
+       ===================================================================== -->
+  <div id="banLockOverlay" class="ban-lock-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="ban-lock-card">
+      <div class="ban-lock-icon" aria-hidden="true">⛔</div>
+      <h2 id="banLockTitle">تم حجب وصولك من الموقع</h2>
+      <p id="banLockReason">تم تطبيق حجب كامل على عنوان IP الخاص بك من قِبل الإدارة.</p>
+      <div class="ban-lock-meta">
+        <span>العنوان/الاسم المحجوب: <strong id="banLockTarget"></strong></span>
+      </div>
+      <button id="demoRecoverBanBtn" type="button" class="btn btn-secondary">
+        فك الحظر (وضع المعاينة التجريبية)
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       3. واجهة الدردشة الرئيسية المتكاملة
+       ===================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- القائمة الجانبية على اليمين -->
+    <aside id="sidebar" class="sidebar" aria-label="القائمة الجانبية">
+      <div class="sidebar-top-nav">
+        <button id="closeSidebarBtn" class="drawer-nav-btn mobile-only" type="button" aria-label="إغلاق القائمة">✕</button>
+        <button type="button" class="drawer-nav-btn active" data-tab="members" title="المتصلون والرتب" aria-label="المتصلون">👥</button>
+        <button type="button" class="drawer-nav-btn" data-tab="dms" title="الرسائل الخاصة" aria-label="الخاص">
+          <span>💬</span>
+          <span id="dmBadge" class="drawer-mini-badge hidden">0</span>
+        </button>
+        <button type="button" class="drawer-nav-btn" data-tab="rooms" title="الغرف" aria-label="الغرف">🏠</button>
+        <button id="drawerSearchFocusBtn" type="button" class="drawer-nav-btn" title="بحث" aria-label="بحث">🔍</button>
+      </div>
+
+      <div class="sidebar-brand-strip">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">ن</span>
+          <div class="brand-text">
+            <strong>مجلس نبض <span class="pro-tag">PRO</span></strong>
+            <small id="connectionStatusText" class="connection-status">جاري الاتصال بـ Firebase... • <span id="globalUsersCount">1</span> متصل</small>
+          </div>
+        </div>
+        <button id="openAdminPanelBtn" type="button" class="mini-pill-btn">🛡️ الإدارة</button>
+      </div>
+
+      <!-- لوحة المتصلين -->
+      <section id="tabMembers" class="sidebar-panel active">
+        <div class="search-wrap">
+          <input id="memberSearchInput" type="search" placeholder="ابحث عن عضو، نبذة، أو رتبة..." aria-label="بحث عن عضو" />
+        </div>
+        <p class="panel-hint-sm">اضغط على أي اسم لفتح: خاص • كتم • طرد • حجب • منح</p>
+        <div id="membersGroupedContainer" class="members-grouped-container"></div>
+      </section>
+
+      <!-- لوحة الرسائل الخاصة -->
+      <section id="tabDms" class="sidebar-panel" hidden>
+        <div class="panel-header-row">
+          <span class="panel-title">الرسائل الخاصة (DM)</span>
+          <span class="mini-pill-btn">محادثات فورية</span>
+        </div>
+        <p class="panel-hint">اضغط على أي عضو لفتح نافذة المحادثة الخاصة معه فوراً.</p>
+        <ul id="dmsList" class="members-list"></ul>
+      </section>
+
+      <!-- لوحة الغرف -->
+      <section id="tabRooms" class="sidebar-panel" hidden>
+        <div class="panel-header-row">
+          <span class="panel-title">القنوات والمجالس</span>
+          <button id="createRoomBtn" type="button" class="mini-pill-btn">+ غرفة</button>
+        </div>
+        <ul id="roomsList" class="rooms-list"></ul>
+
+        <div class="sidebar-quick-actions">
+          <button id="openLeaderboardBtn" type="button" class="quick-card-btn">
+            <span>🏆</span>
+            <div>
+              <strong>المتصدرون</strong>
+              <small>أعلى الأعضاء تفاعلاً</small>
+            </div>
+          </button>
+          <button id="openAdminFromRoomsBtn" type="button" class="quick-card-btn">
+            <span>🛡️</span>
+            <div>
+              <strong>إدارة الشات</strong>
+              <small>تحكم شامل (كودي)</small>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- بطاقة المستخدم الحالي -->
+      <footer class="sidebar-footer">
+        <div class="current-user-row">
+          <span id="currentUserAvatar" class="avatar avatar-md clickable-avatar" title="تغيير الصورة والملف الشخصي" aria-hidden="true">س</span>
+          <div class="current-user-meta">
+            <div class="name-rank-line">
+              <strong id="currentUserName">『ksa』 سهم آلقلوب</strong>
+              <span id="currentUserBlueTick" class="blue-verified-badge" title="حساب موثق"></span>
+              <span id="currentUserRank" class="rank-badge rank-super_admin">سوبر إدارة</span>
+            </div>
+            <div class="xp-row">
+              <span id="currentLevelText">المستوى 12 • 1,240 XP</span>
+              <div class="xp-bar"><i id="xpBarFill" style="width: 40%;"></i></div>
+            </div>
+          </div>
+          <button id="openNickStudioFooterBtn" type="button" class="icon-btn" title="خلفيات وحركات النك" aria-label="تخصيص النك">🎨</button>
+          <button id="openSettingsBtn" type="button" class="icon-btn" title="تغيير الصورة والاسم" aria-label="حسابي">⚙️</button>
+          <button id="logoutBtn" type="button" class="icon-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">⎋</button>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- مساحة العمل الرئيسية -->
+    <main class="chat-main">
+      <!-- الشريط العلوي -->
+      <header class="chat-header">
+        <div class="header-right">
+          <button id="openSidebarBtn" class="icon-btn menu-btn-accent" type="button" aria-label="فتح القائمة الجانبية">☰</button>
+          <div class="room-info">
+            <div class="room-title-line">
+              <h1 id="activeRoomTitle" class="room-title"># المجلس العام</h1>
+              <span class="online-badge">
+                <span class="online-dot" aria-hidden="true"></span>
+                <span id="roomOnlineCount">342</span> نشط
+              </span>
+              <span id="roomLockBadge" class="lock-badge hidden">🔒 مقفلة</span>
+            </div>
+            <p id="activeRoomTopic" class="room-topic">أهلاً بالجميع في أكبر تجمع عربي للدردشة الفورية</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="headerProfileBtn" class="pill-btn" type="button" title="صورتي واسمي">🖼️ حسابي</button>
+          <button id="headerDmBtn" class="pill-btn" type="button" title="الرسائل الخاصة">💬 الخاص</button>
+          <button id="headerAdminBtn" class="pill-btn admin-pill" type="button" title="إدارة الشات الكاملة">🛡️ الإدارة</button>
+          <button id="toggleSearchBtn" class="icon-btn" type="button" title="بحث في الرسائل" aria-label="بحث في الرسائل">🔍</button>
+          <button id="toggleBotPulseBtn" class="pill-btn active" type="button" title="تفعيل/إيقاف النشاط التلقائي">⚡ حي</button>
+          <button id="openPollBtn" class="pill-btn" type="button" title="إنشاء استطلاع">📊 تصويت</button>
+        </div>
+      </header>
+
+      <!-- شريط البحث داخل الرسائل -->
+      <div id="messageSearchBar" class="search-bar hidden">
+        <input id="messageSearchInput" type="search" placeholder="ابحث داخل رسائل هذه الغرفة..." />
+        <button id="closeSearchBtn" type="button" class="icon-btn icon-btn-sm">✕</button>
+      </div>
+
+      <!-- شريط الرسالة المثبتة / الإعلان الإداري -->
+      <div id="pinnedBanner" class="pinned-banner">
+        <span class="pinned-icon">📌</span>
+        <div class="pinned-text">
+          <strong>مثبت:</strong>
+          <span id="pinnedMessageContent">مرحباً بكم في مجلس نبض! استمتعوا بالخاص، الوسائط، وتخصيص النك.</span>
+        </div>
+        <button id="editPinnedBtn" type="button" class="mini-pill-btn">تحديث</button>
+      </div>
+
+      <!-- منطقة الرسائل -->
+      <section id="messagesViewport" class="messages-viewport" aria-label="سجل المحادثة">
+        <div id="messagesContainer" class="messages-container" aria-live="polite"></div>
+        <button id="scrollBottomBtn" class="scroll-bottom-btn hidden" type="button">رسائل جديدة ↓</button>
+      </section>
+
+      <!-- مؤشر الكتابة وشريط الرد -->
+      <div class="composer-status-strip">
+        <div id="typingIndicator" class="typing-indicator hidden">
+          <span class="typing-dots"><i></i><i></i><i></i></span>
+          <span id="typingText">أحد الأعضاء يكتب الآن...</span>
+        </div>
+        <div id="replyPreview" class="reply-preview hidden">
+          <span>رد على <strong id="replySender"></strong>: <em id="replySnippet"></em></span>
+          <button id="cancelReplyBtn" type="button" class="icon-btn icon-btn-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- شريط إرسال الصور والمقاطع فوق صندوق الرسائل -->
+      <div class="composer-media-bar" aria-label="أدوات الوسائط والتخصيص">
+        <button id="sendPhotoBtn" type="button" class="media-bar-btn" title="إرسال صورة من جهازك">
+          <span>🖼️</span>
+          <span>إرسال صورة</span>
+        </button>
+        <button id="sendVideoBtn" type="button" class="media-bar-btn" title="إرسال مقطع فيديو">
+          <span>🎬</span>
+          <span>إرسال مقطع</span>
+        </button>
+        <button id="openNickCustomBarBtn" type="button" class="media-bar-btn accent" title="خلفية وحركات الاسم">
+          <span>✨</span>
+          <span>حركات وخلفيات النك</span>
+        </button>
+        <button id="toggleChatFormatBtn" type="button" class="media-bar-btn" title="تغيير لون الكتابة والخط والنمط">
+          <span>🎨</span>
+          <span>لون وخط الكتابة</span>
+        </button>
+
+        <input id="chatImageInput" type="file" accept="image/*" class="hidden" />
+        <input id="chatVideoInput" type="file" accept="video/*" class="hidden" />
+      </div>
+
+      <!-- شريط الإدخال السفلي -->
+      <footer class="chat-composer">
+        <div id="emojiPicker" class="emoji-picker hidden" role="dialog" aria-label="الرموز والملصقات">
+          <div class="picker-tabs">
+            <button type="button" class="picker-tab active" data-picker="emojis">إيموجي</button>
+            <button type="button" class="picker-tab" data-picker="stickers">ملصقات</button>
+            <button type="button" class="picker-tab" data-picker="gifts">هدايا 🎁</button>
+          </div>
+          <div id="emojiGrid" class="emoji-grid"></div>
+          <div id="stickerGrid" class="sticker-grid hidden"></div>
+          <div id="giftGrid" class="gift-grid hidden"></div>
+        </div>
+
+        <form id="messageForm" class="composer-form">
+          <button id="emojiBtn" class="icon-btn" type="button" aria-label="الرموز والهدايا">😊</button>
+          <button id="voiceSimBtn" class="icon-btn" type="button" title="إرسال رسالة صوتية" aria-label="رسالة صوتية">🎙️</button>
+          <input
+            id="messageInput"
+            class="message-input"
+            type="text"
+            maxlength="700"
+            placeholder="اكتب رسالتك هنا..."
+            autocomplete="off"
+          />
+          <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
+        </form>
+
+        <!-- شريط تغيير لون الكتابة والنمط والخطوط تحت صندوق الكتابة مباشرة داخل الشات -->
+        <div id="chatFormatStrip" class="chat-format-strip">
+          <div class="format-group">
+            <span class="format-label">لون الكتابة:</span>
+            <div id="quickTextColorDots" class="color-dots-row"></div>
+            <input id="quickTextColorPicker" type="color" value="#fef3c7" title="لون مخصص للكتابة" />
+          </div>
+
+          <div class="format-group">
+            <select id="quickFontSelect" class="format-select" aria-label="خط الكتابة">
+              <option value="'Cairo', sans-serif">خط: Cairo</option>
+              <option value="'Tajawal', sans-serif">خط: Tajawal</option>
+              <option value="'IBM Plex Sans Arabic', sans-serif">خط: IBM Plex</option>
+              <option value="'Readex Pro', sans-serif">خط: Readex Pro</option>
+              <option value="'Changa', sans-serif">خط: Changa</option>
+              <option value="'Aref Ruqaa', serif">خط: الرقعة</option>
+              <option value="'Amiri', serif">خط: أميري</option>
+            </select>
+
+            <select id="quickBubbleStyleSelect" class="format-select" aria-label="نمط الخلفية">
+              <option value="glass">نمط: زجاجي</option>
+              <option value="neon">نمط: نيون</option>
+              <option value="royal">نمط: ملكي ذهبي</option>
+              <option value="vip">نمط: VIP بنفسجي</option>
+            </select>
+
+            <button id="quickBoldBtn" type="button" class="format-toggle-btn" title="خط عريض">B</button>
+            <button id="quickItalicBtn" type="button" class="format-toggle-btn" title="خط مائل">I</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       4. نافذة إجراءات العضو عند الضغط على اسمه (خاص - كتم - طرد - حجب - منح)
+       ===================================================================== -->
+  <div id="memberActionModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2>بطاقة وإجراءات العضو</h2>
+        <button type="button" class="icon-btn modal-close" data-close="memberActionModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="member-popup-profile">
+          <span id="actionTargetAvatar" class="avatar avatar-lg">ع</span>
+          <div class="member-popup-info">
+            <div id="actionTargetNameWrap" class="member-name-row"></div>
+            <div class="member-popup-badges">
+              <span id="actionTargetRankBadge" class="rank-badge"></span>
+              <span id="actionTargetStatusTag" class="mini-status-pill"></span>
+            </div>
+            <p id="actionTargetBio" class="panel-hint"></p>
+          </div>
+        </div>
+
+        <div id="superAdminProtectedNotice" class="protected-shield-box hidden">
+          🛡️ رتبة <strong>سوبر إدارة</strong> ثابتة ومحمية — لا يمكن كتمه أو طرده أو حجبه أو تغيير صلاحياته.
+        </div>
+
+        <div id="memberActionButtonsGrid" class="member-actions-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. نافذة تخصيص النك (Nick Customization) المطابقة للصور المرفقة
+       ===================================================================== -->
+  <div id="nickCustomModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-nick">
+      <div class="modal-header nick-modal-header">
+        <span class="nick-pill-title">🖌️ تخصيص النك (Nick Customization)</span>
+        <button type="button" class="icon-btn modal-close" data-close="nickCustomModal">✕</button>
+      </div>
+
+      <div class="modal-body nick-modal-body">
+        <!-- معاينة حية للاسم -->
+        <div class="nick-live-preview-box">
+          <span class="nick-preview-hint">المعاينة المباشرة لاسمك:</span>
+          <div id="nickLivePreview"></div>
+        </div>
+
+        <!-- تنبيه القفل للزوار غير الممنوحين -->
+        <div id="nickPerksLockBanner" class="nick-lock-banner hidden">
+          <span>🔒 خلفيات وحركات النك متاحة فقط للأعضاء <strong>المسجلين</strong> أو عند <strong>منحها</strong> لك من المالك أو السوبر إدارة.</span>
+        </div>
+
+        <!-- إضافة رموز ونص داخل الاسم مباشرة -->
+        <div class="nick-inline-edit-box">
+          <label for="nickCustomNameInput">تعديل الاسم وإضافة زخارف لنص الاسم:</label>
+          <div class="inline-ban-form">
+            <input id="nickCustomNameInput" type="text" maxlength="34" placeholder="اكتب اسمك هنا..." />
+          </div>
+          <div id="nickSymbolChips" class="decor-chips">
+            <button type="button" class="decor-chip" data-insert="★">★</button>
+            <button type="button" class="decor-chip" data-insert="👑">👑</button>
+            <button type="button" class="decor-chip" data-insert="🦋">🦋</button>
+            <button type="button" class="decor-chip" data-insert="✿">✿</button>
+            <button type="button" class="decor-chip" data-insert="♡">♡</button>
+            <button type="button" class="decor-chip" data-insert="⚡">⚡</button>
+            <button type="button" class="decor-chip" data-wrap="『|』">『 』</button>
+            <button type="button" class="decor-chip" data-wrap="꧁|꧂">꧁ ꧂</button>
+            <button type="button" class="decor-chip" data-wrap="*|*">* *</button>
+          </div>
+        </div>
+
+        <!-- Nick Bg -->
+        <div class="nick-section-block">
+          <h3 class="nick-section-title">Nick Bg (خلفيات النك)</h3>
+          <div id="nickBgGrid" class="nick-grid-box border-yellow"></div>
+        </div>
+
+        <!-- Animated Moving Nicks -->
+        <div class="nick-section-block">
+          <h3 class="nick-section-title">Animated Moving Nicks (حركات وألوان الاسم المتحركة)</h3>
+          <div id="movingNickGrid" class="nick-grid-box border-purple"></div>
+        </div>
+
+        <!-- Nick Gif -->
+        <div class="nick-section-block">
+          <h3 class="nick-section-title">Nick Gif (خلفيات متحركة مضيئة)</h3>
+          <div id="nickGifGrid" class="nick-grid-box border-purple"></div>
+        </div>
+
+        <div class="nick-actions-footer">
+          <button id="saveNickCustomBtn" type="button" class="btn btn-primary">💾 حفظ وتطبيق</button>
+          <button id="deleteNickCustomBtn" type="button" class="btn-delete-nick">🗑️ حذف تخصيص النك</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. نافذة المحادثة الخاصة المنبثقة (الخاص داخل الشات)
+       ===================================================================== -->
+  <div id="dmWindowModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-dm">
+      <div class="modal-header dm-modal-header">
+        <div class="dm-peer-info">
+          <span id="dmPeerAvatar" class="avatar" aria-hidden="true">ع</span>
+          <div>
+            <h2 id="dmPeerName">محادثة خاصة</h2>
+            <small id="dmPeerStatus" class="connection-status">متصل في الخاص الآن</small>
+          </div>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close="dmWindowModal">✕</button>
+      </div>
+      <div id="dmMessagesViewport" class="dm-messages-viewport"></div>
+      <form id="dmMessageForm" class="dm-composer-form">
+        <input id="dmMessageInput" type="text" maxlength="500" placeholder="اكتب رسالة خاصة..." autocomplete="off" required />
+        <button type="submit" class="send-btn">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       7. نافذة حسابي وتغيير الصورة الشخصية والاسم
+       ===================================================================== -->
+  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2>👤 حسابي: الصورة الشخصية، الاسم والمظهر</h2>
+        <button type="button" class="icon-btn modal-close" data-close="settingsModal">✕</button>
+      </div>
+      <form id="settingsForm" class="modal-body">
+        <!-- رفع وتغيير الصورة الشخصية -->
+        <div class="profile-avatar-editor">
+          <span id="settingsAvatarPreview" class="avatar avatar-xl">س</span>
+          <div class="avatar-upload-controls">
+            <strong>صورتك الشخصية</strong>
+            <div class="avatar-btn-row">
+              <button id="uploadAvatarBtn" type="button" class="btn btn-primary">📷 رفع / تغيير الصورة</button>
+              <button id="removeAvatarBtn" type="button" class="btn btn-secondary">حذف الصورة</button>
+              <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+            </div>
+            <div id="presetAvatarsRow" class="preset-avatars-row"></div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="displayNameInput">الاسم الظاهر (تعديل الاسم والزخرفة)</label>
+          <input id="displayNameInput" type="text" maxlength="32" required />
+          <div class="decor-chips">
+            <button type="button" class="decor-chip" data-wrap="『|』">『 زخرفة 』</button>
+            <button type="button" class="decor-chip" data-wrap="✿ | ✿">✿ ورد ✿</button>
+            <button type="button" class="decor-chip" data-wrap="*|*">* نجمة *</button>
+            <button type="button" class="decor-chip" data-wrap="!! ★ | ♡">★ قلب ♡</button>
+            <button type="button" class="decor-chip" data-wrap="꧁|꧂">꧁ ملكي ꧂</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="bioInput">النبذة الشخصية</label>
+          <input id="bioInput" type="text" maxlength="60" placeholder="مثال: أنا أتنفس قوة لا عليكم بأحزاني" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="nameColorInput">لون الاسم</label>
+            <input id="nameColorInput" type="color" value="#fbbf24" />
+          </div>
+          <div class="form-field">
+            <label for="ringColorInput">لون إطار الصورة الدائري</label>
+            <input id="ringColorInput" type="color" value="#0ea5e9" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="avatarAnimSelect">حركة إطار الصورة</label>
+            <select id="avatarAnimSelect">
+              <option value="none">إطار ملون ثابت</option>
+              <option value="pulse-ring">هالة مضيئة متحركة ✨</option>
+              <option value="gold-spin">إطار ذهبي دوّار 👑</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>خلفيات وحركات الاسم (للمسجلين/الممنوحين)</label>
+            <button id="openNickStudioFromSettingsBtn" type="button" class="btn btn-secondary">✨ فتح استوديو تخصيص النك</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="settingsModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ وتطبيق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       8. لوحة إدارة الشات الكاملة (إعلان، ترقيات، صلاحيات وقفلها، غرف، حجب)
+       ===================================================================== -->
+  <div id="adminModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2>🛡️ لوحة إدارة الشات الكاملة (كودي)</h2>
+        <button type="button" class="icon-btn modal-close" data-close="adminModal">✕</button>
+      </div>
+
+      <div class="admin-tabs admin-tabs-6">
+        <button type="button" class="admin-tab active" data-admintab="promote">الأعضاء والرتب</button>
+        <button type="button" class="admin-tab" data-admintab="perms">الصلاحيات والقفل</button>
+        <button type="button" class="admin-tab" data-admintab="system">الإعلان والنظام</button>
+        <button type="button" class="admin-tab" data-admintab="rooms">الغرف</button>
+        <button type="button" class="admin-tab" data-admintab="ipban">حجب IP</button>
+        <button type="button" class="admin-tab" data-admintab="nameban">حجب الأسماء</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. الأعضاء والرتب -->
+        <div id="adminTabPromote" class="admin-tab-panel">
+          <p class="panel-hint">تعديل الرتب، منح مميزات النك، التوثيق الأزرق، كتم، طرد، حجب (رتبة سوبر إدارة ثابتة ومحمية).</p>
+          <ul id="adminMembersList" class="rank-board-list"></ul>
+        </div>
+
+        <!-- 2. منح الصلاحيات وقفلها -->
+        <div id="adminTabPerms" class="admin-tab-panel hidden">
+          <p class="panel-hint">منح وقفل الصلاحيات للأونر والأدمن والمشرف. <strong>سوبر إدارة ثابتة لا يمكن تغيير مميزاتها أو قفلها.</strong></p>
+          <div id="adminPermissionsList" class="perms-cards-list"></div>
+        </div>
+
+        <!-- 3. إرسال إعلان للشات + الفلتر والنظام -->
+        <div id="adminTabSystem" class="admin-tab-panel hidden">
+          <form id="globalBroadcastForm" class="announcement-box">
+            <label for="globalBroadcastInput">📢 إرسال إعلان رسمي للشات (يظهر للجميع فوراً)</label>
+            <div class="inline-ban-form">
+              <input id="globalBroadcastInput" type="text" placeholder="اكتب نص الإعلان الإداري للشات..." required />
+              <button type="submit" class="btn btn-primary">إرسال إعلان</button>
+            </div>
+          </form>
+
+          <div class="system-controls-box">
+            <label class="toggle-row">
+              <span>السماح بدخول الزوار</span>
+              <input id="allowGuestsToggle" type="checkbox" checked />
+            </label>
+            <label class="toggle-row">
+              <span>تفعيل الوضع البطيء (منع السبام)</span>
+              <input id="slowModeToggle" type="checkbox" />
+            </label>
+          </div>
+
+          <form id="badWordForm" class="inline-ban-form">
+            <input id="badWordInput" type="text" placeholder="أضف كلمة ممنوعة لفلتر الشات..." required />
+            <button type="submit" class="btn btn-danger">إضافة كلمة</button>
+          </form>
+          <div id="badWordsChips" class="decor-chips"></div>
+
+          <h3 class="sub-title">سجل الإجراءات الإدارية (Logs)</h3>
+          <ul id="adminLogsList" class="rank-board-list"></ul>
+        </div>
+
+        <!-- 4. إدارة الغرف -->
+        <div id="adminTabRooms" class="admin-tab-panel hidden">
+          <p class="panel-hint">تحكم بالغرف النشطة: قفل/فتح الكتابة، تنظيف الرسائل، أو حذف الغرفة.</p>
+          <ul id="adminRoomsList" class="rank-board-list"></ul>
+        </div>
+
+        <!-- 5. حجب IP -->
+        <div id="adminTabIpban" class="admin-tab-panel hidden">
+          <form id="manualIpBanForm" class="inline-ban-form">
+            <input id="manualIpInput" type="text" placeholder="أدخل عنوان IP للحجب (مثال: 192.168.1.88)" required />
+            <button type="submit" class="btn btn-danger">حجب IP كامل</button>
+          </form>
+          <h3 class="sub-title">عناوين IP المحجوبة</h3>
+          <ul id="bannedIpsList" class="rank-board-list"></ul>
+        </div>
+
+        <!-- 6. حجب الأسماء -->
+        <div id="adminTabNameban" class="admin-tab-panel hidden">
+          <form id="manualNameBanForm" class="inline-ban-form">
+            <input id="manualNameBanInput" type="text" placeholder="أدخل الاسم المراد حجبه..." required />
+            <button type="submit" class="btn btn-danger">حجب الاسم</button>
+          </form>
+          <h3 class="sub-title">قائمة الأسماء المحجوبة</h3>
+          <ul id="bannedNamesList" class="rank-board-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الصورة بحجم كامل -->
+  <div id="mediaLightbox" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-wrap">
+      <button type="button" class="icon-btn lightbox-close" data-close="mediaLightbox">✕</button>
+      <img id="lightboxImage" src="" alt="معاينة الصورة" />
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء تصويت تفاعلي -->
+  <div id="pollModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>إنشاء استطلاع رأي فوري</h2>
+        <button type="button" class="icon-btn modal-close" data-close="pollModal">✕</button>
+      </div>
+      <form id="pollForm" class="modal-body">
+        <div class="form-field">
+          <label for="pollQuestionInput">سؤال الاستطلاع</label>
+          <input id="pollQuestionInput" type="text" maxlength="120" placeholder="مثال: ما أفضل وقت للمسابقة اليومية؟" required />
+        </div>
+        <div class="form-field">
+          <label for="pollOpt1Input">الخيار الأول</label>
+          <input id="pollOpt1Input" type="text" maxlength="60" placeholder="المساء الساعة 8" required />
+        </div>
+        <div class="form-field">
+          <label for="pollOpt2Input">الخيار الثاني</label>
+          <input id="pollOpt2Input" type="text" maxlength="60" placeholder="المساء الساعة 10" required />
+        </div>
+        <div class="form-field">
+          <label for="pollOpt3Input">الخيار الثالث (اختياري)</label>
+          <input id="pollOpt3Input" type="text" maxlength="60" placeholder="بعد منتصف الليل" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="pollModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">نشر التصويت</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة لوحة المتصدرين -->
+  <div id="leaderboardModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🏆 قائمة المتصدرين</h2>
+        <button type="button" class="icon-btn modal-close" data-close="leaderboardModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul id="leaderboardList" class="rank-board-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء غرفة جديدة -->
+  <div id="createRoomModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>إنشاء غرفة جديدة</h2>
+        <button type="button" class="icon-btn modal-close" data-close="createRoomModal">✕</button>
+      </div>
+      <form id="createRoomForm" class="modal-body">
+        <div class="form-field">
+          <label for="newRoomNameInput">اسم الغرفة</label>
+          <input id="newRoomNameInput" type="text" maxlength="28" placeholder="مثال: ريادة الأعمال" required />
+        </div>
+        <div class="form-field">
+          <label for="newRoomTopicInput">وصف الغرفة</label>
+          <input id="newRoomTopicInput" type="text" maxlength="80" placeholder="مناقشة المشاريع الناشئة والأفكار" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="createRoomModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">إنشاء الغرفة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
