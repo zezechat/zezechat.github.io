@@ -67,7 +67,7 @@
         <div class="landing-phone-frame">
           <div class="phone-top-bar">
             <span class="phone-live-badge"><i class="join-live-dot"></i> بث مباشر</span>
-            <strong>شات زوزو العرب •  </strong>
+            <strong>شات زوزو العرب • العام</strong>
           </div>
           <div class="phone-chat-feed">
             <div class="phone-chat-row row-anim-1">
@@ -131,26 +131,24 @@
         <input
           id="loginIdentityInput"
           type="text"
-          placeholder="اسم المستخدم / البريد الإلكتروني"
-          value="『ksa』 سهم آلقلوب"
+          placeholder="اسم المستخدم أو البريد الإلكتروني"
+          autocomplete="username"
           required
         />
         <input
           id="loginPasswordInput"
           type="password"
           placeholder="كلمة المرور"
-          value="123456"
+          autocomplete="current-password"
           required
         />
         <div id="loginError" class="auth-error-msg hidden" role="alert"></div>
-        <button type="submit" class="auth-submit-cyan">
+        <button id="loginSubmitBtn" type="submit" class="auth-submit-cyan">
           <span>دخول</span>
           <span aria-hidden="true">⇥</span>
         </button>
         <div class="auth-footer-links">
           <button id="forgotPassBtn" type="button" class="auth-text-link">نسيت كلمة المرور ؟</button>
-          <span class="demo-hint-tag">بياناتك مشفرة لدينا في شات زوزو العرب</span>
-          <span class="demo-hint-tag">تسجيل العضوية </span>
         </div>
       </form>
     </div>
@@ -164,17 +162,22 @@
         <button type="button" class="auth-close-btn" data-close="guestModal" aria-label="إغلاق">✕</button>
       </div>
       <form id="guestForm" class="auth-modal-form">
-        <input id="guestNameInput" type="text" maxlength="24" placeholder="اسم المستخدم" required />
-        <select id="guestGenderSelect" aria-label="الجنس">
-          <option value="ذكر">ذكر</option>
-          <option value="أنثى">أنثى</option>
-        </select>
+        <label class="auth-field-label" for="guestNameInput">الاسم (مطلوب)</label>
+        <input id="guestNameInput" type="text" maxlength="24" placeholder="اكتب اسمك هنا..." required />
 
-        <label class="auth-field-label">تاريخ الميلاد</label>
-        <div class="dob-grid">
-          <select id="guestYearSelect" aria-label="السنة"></select>
-          <select id="guestMonthSelect" aria-label="الشهر"></select>
-          <select id="guestDaySelect" aria-label="اليوم"></select>
+        <div class="dob-grid" style="grid-template-columns: 1fr 1fr;">
+          <div>
+            <label class="auth-field-label" for="guestAgeSelect">العمر (مطلوب)</label>
+            <select id="guestAgeSelect" aria-label="العمر" required></select>
+          </div>
+          <div>
+            <label class="auth-field-label" for="guestGenderSelect">الجنس (مطلوب)</label>
+            <select id="guestGenderSelect" aria-label="الجنس" required>
+              <option value="">اختر الجنس...</option>
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+            </select>
+          </div>
         </div>
 
         <div id="guestError" class="auth-error-msg hidden" role="alert"></div>
@@ -207,6 +210,32 @@
           <span aria-hidden="true">⇥</span>
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار وضع الدخول (طبيعي / متخفي) لمالك الموقع، سوبر إدارة، وأونر -->
+  <div id="stealthEntranceModal" class="auth-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="stealthEntranceTitle">
+    <div class="auth-modal-card stealth-choice-card">
+      <div class="auth-modal-top">
+        <h2 id="stealthEntranceTitle">🛡️ اختر طريقة الدخول للغرفة</h2>
+      </div>
+      <p class="stealth-choice-desc">مرحباً بك يا <strong id="stealthEntranceUserName">الإدارة</strong> — حدد كيف تفضل دخول الغرفة الآن:</p>
+      <div class="stealth-choice-grid">
+        <button id="enterNormalModeBtn" type="button" class="stealth-option-btn normal">
+          <span class="so-ico">🟢</span>
+          <span class="so-text">
+            <strong>دخول طبيعي</strong>
+            <small>يظهر اسمك في قائمة المتصلين بشكل طبيعي</small>
+          </span>
+        </button>
+        <button id="enterStealthModeBtn" type="button" class="stealth-option-btn stealth">
+          <span class="so-ico">👻</span>
+          <span class="so-text">
+            <strong>دخول متخفي</strong>
+            <small>تدخل الغرفة وتراقب وتتحكم بدون ظهور اسمك بالقائمة</small>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -282,8 +311,8 @@
       <!-- لوحة الغرف -->
       <section id="tabRooms" class="sidebar-panel" hidden>
         <div class="panel-header-row">
-          <span class="panel-title">القنوات والمجالس</span>
-          <button id="createRoomBtn" type="button" class="mini-pill-btn">+ غرفة</button>
+          <span class="panel-title">الغرف المتاحة</span>
+          <button id="createRoomBtn" type="button" class="mini-pill-btn hidden">+ إضافة غرفة</button>
         </div>
         <ul id="roomsList" class="rooms-list"></ul>
       </section>
@@ -294,17 +323,17 @@
           <span id="currentUserAvatar" class="avatar avatar-md clickable-avatar" title="ملفي الشخصي" aria-hidden="true">ز</span>
           <div class="current-user-meta">
             <div class="name-rank-line">
-              <strong id="currentUserName">『ksa』 سهم آلقلوب</strong>
-              <span id="currentUserBlueTick" class="blue-verified-badge" title="حساب موثق"></span>
-              <span id="currentUserRank" class="rank-badge rank-super_admin">سوبر إدارة</span>
+              <strong id="currentUserName">مستخدم</strong>
+              <span id="currentUserBlueTick" class="blue-verified-badge hidden" title="حساب موثق"></span>
+              <span id="currentUserRank" class="rank-badge rank-member">عضو عادي</span>
             </div>
             <div class="xp-row">
-              <span id="currentLevelText">المستوى 12 • 1,240 XP</span>
-              <div class="xp-bar"><i id="xpBarFill" style="width: 40%;"></i></div>
+              <span id="currentLevelText">المستوى 1 • 0 XP</span>
+              <div class="xp-bar"><i id="xpBarFill" style="width: 0%;"></i></div>
             </div>
           </div>
-          <button id="openNickStudioFooterBtn" type="button" class="icon-btn" title="تخصيص النك والإطار" aria-label="تخصيص النك">🎨</button>
-          <button id="openSettingsBtn" type="button" class="icon-btn" title="تغيير الصورة والاسم" aria-label="حسابي">⚙️</button>
+          <button id="openNickStudioFooterBtn" type="button" class="icon-btn hidden" title="تخصيص النك والإطار" aria-label="تخصيص النك">🎨</button>
+          <button id="openSettingsBtn" type="button" class="icon-btn" title="تغيير الصورة والاسم وكلمة السر" aria-label="حسابي">⚙️</button>
           <button id="logoutBtn" type="button" class="icon-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">⎋</button>
         </div>
       </footer>
@@ -326,6 +355,10 @@
                 <strong id="avatarMenuName">المستخدم</strong>
                 <span id="avatarMenuRank" class="rank-badge"></span>
               </div>
+              <button id="menuOpenMainMenuBtn" type="button" class="avatar-menu-item main-menu-entry">
+                <span>القائمة الرئيسية والخدمات</span>
+                <svg class="menu-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              </button>
               <button id="menuViewProfileBtn" type="button" class="avatar-menu-item">
                 <span>ملفي الشخصي</span>
                 <svg class="menu-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -334,7 +367,7 @@
                 <span>تعديل الصورة والاسم</span>
                 <svg class="menu-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
               </button>
-              <button id="menuNickStudioBtn" type="button" class="avatar-menu-item">
+              <button id="menuNickStudioBtn" type="button" class="avatar-menu-item hidden">
                 <span>استوديو النك والإطارات</span>
                 <svg class="menu-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </button>
@@ -343,7 +376,7 @@
                 <svg class="menu-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M4 17l2-9 6 4 6-4 2 9H4z"/></svg>
               </button>
               <button id="menuOpenAdminBtn" type="button" class="avatar-menu-item admin-only hidden">
-                <span>لوحة إدارة الموقع والصيانة</span>
+                <span>لوحة التحكم والإدارة</span>
                 <svg class="menu-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </button>
               <button id="menuLogoutBtn" type="button" class="avatar-menu-item danger">
@@ -397,8 +430,8 @@
       <!-- شريط عنوان الغرفة المدمج النظيف (بدون أي إعلان ثابت) -->
       <div class="subroom-strip">
         <span id="roomLockBadge" class="lock-badge hidden">🔒 مغلقة</span>
-        <strong id="activeRoomTitle" class="subroom-name-chip">روم العام</strong>
-        <span id="activeRoomTopic" class="subroom-topic">أهلاً بكم في شات زوزو العرب — غرف دردشة عربية</span>
+        <strong id="activeRoomTitle" class="subroom-name-chip">العام</strong>
+        <span id="activeRoomTopic" class="subroom-topic">أهلاً بكم في شات زوزو العرب — الغرفة العامة</span>
         <button id="toggleSearchBtn" type="button" class="subroom-search-btn" title="بحث في الرسائل" aria-label="بحث">
           <svg class="pro-svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
@@ -437,8 +470,9 @@
         <button id="scrollBottomBtn" class="scroll-bottom-btn hidden" type="button">رسائل جديدة ↓</button>
       </section>
 
-      <!-- مؤشر الكتابة وشريط الرد -->
+      <!-- مؤشر الكتابة وشريط الرد وحماية الفلود -->
       <div class="composer-status-strip">
+        <div id="floodWarningBanner" class="flood-warning-banner hidden" role="alert"></div>
         <div id="typingIndicator" class="typing-indicator hidden">
           <span class="typing-dots"><i></i><i></i><i></i></span>
           <span id="typingText">أحد الأعضاء يكتب الآن...</span>
@@ -590,6 +624,7 @@
       <div class="inbox-dark-header">
         <div class="inbox-head-actions">
           <button id="inboxMoreBtn" type="button" class="inbox-head-ico" title="تحديث">↻</button>
+          <button id="dmInboxLockBtn" type="button" class="inbox-head-ico dm-lock-pill-btn" title="قفل / فتح الخاص">🔓</button>
         </div>
         <h2>الرسائل الخاصة</h2>
         <button type="button" class="inbox-head-ico" data-close="dmInboxModal" aria-label="إغلاق">✕</button>
@@ -683,6 +718,24 @@
     </div>
   </div>
 
+  <!-- بطاقة الصورة السريعة في الشات العام (عرض الملف الشخصي • خاص • الأوامر للرتب) -->
+  <div id="chatAvatarCardModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="chat-avatar-card">
+      <div id="chatAvatarHero" class="chat-avatar-hero">
+        <button type="button" class="chat-avatar-close" data-close="chatAvatarCardModal" aria-label="إغلاق">✕</button>
+        <div id="chatAvatarHeroBg" class="chat-avatar-hero-bg"></div>
+        <div class="chat-avatar-hero-scrim"></div>
+        <div class="chat-avatar-hero-inner">
+          <span id="chatCardAvatar" class="avatar avatar-xl">ع</span>
+          <div id="chatCardNameWrap" class="chat-card-name-row"></div>
+          <div id="chatCardSubtitle" class="chat-card-subtitle"></div>
+          <div id="chatCardFlag" class="chat-card-flag"></div>
+        </div>
+      </div>
+      <div id="chatCardActions" class="chat-avatar-actions"></div>
+    </div>
+  </div>
+
   <!-- استوديو تخصيص النك والإطارات الواقعية الفاخرة -->
   <div id="nickCustomModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card modal-card-nick">
@@ -752,7 +805,7 @@
     </div>
   </div>
 
-  <!-- نافذة المحادثة الخاصة (البصمة الصوتية في الخاص فقط) -->
+  <!-- نافذة المحادثة الخاصة الواقعية (صور + فيديو + سمايلات + بصمات + قفل الخاص) -->
   <div id="dmWindowModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card modal-card-dm">
       <div class="modal-header dm-modal-header">
@@ -763,11 +816,27 @@
             <small id="dmPeerStatus" class="connection-status">متصل في الخاص الآن</small>
           </div>
         </div>
-        <button type="button" class="icon-btn modal-close" data-close="dmWindowModal">✕</button>
+        <div class="dm-header-controls">
+          <button id="dmLockToggleHeaderBtn" type="button" class="dm-lock-header-btn" title="قفل أو فتح الخاص">🔓 خاص مفتوح</button>
+          <button type="button" class="icon-btn modal-close" data-close="dmWindowModal">✕</button>
+        </div>
       </div>
+      <div id="dmLockedNoticeBanner" class="dm-lock-banner hidden"></div>
       <div id="dmMessagesViewport" class="dm-messages-viewport"></div>
+      <div id="dmEmojiPicker" class="dm-emoji-picker hidden">
+        <div class="dm-emoji-head">
+          <span>😊 سمايلات وكلمات للخاص</span>
+          <button id="closeDmEmojiBtn" type="button" class="icon-btn">✕</button>
+        </div>
+        <div id="dmEmojiGrid" class="dm-emoji-grid"></div>
+      </div>
       <form id="dmMessageForm" class="dm-composer-form">
+        <button id="dmPhotoBtn" type="button" class="icon-btn dm-media-btn" title="إرسال صورة بالخاص" aria-label="إرسال صورة">📷</button>
+        <button id="dmVideoBtn" type="button" class="icon-btn dm-media-btn" title="إرسال فيديو بالخاص" aria-label="إرسال فيديو">🎬</button>
+        <button id="dmEmojiBtn" type="button" class="icon-btn dm-media-btn" title="سمايلات بالخاص" aria-label="سمايلات">😊</button>
         <button id="dmVoiceBtn" type="button" class="icon-btn dm-voice-btn" title="إرسال بصمة صوتية بالخاص" aria-label="بصمة صوتية">🎙️</button>
+        <input id="dmImageInput" type="file" accept="image/*" class="hidden" />
+        <input id="dmVideoInput" type="file" accept="video/*" class="hidden" />
         <input id="dmMessageInput" type="text" maxlength="500" placeholder="اكتب رسالة خاصة..." autocomplete="off" />
         <button type="submit" class="send-btn">إرسال</button>
       </form>
@@ -807,8 +876,8 @@
         </div>
 
         <div class="form-field">
-          <label for="bioInput">النبذة الشخصية</label>
-          <input id="bioInput" type="text" maxlength="60" placeholder="مثال: أنا أتنفس قوة لا عليكم بأحزاني" />
+          <label for="bioInput">السيرة الذاتية / النبذة الشخصية (تظهر أسفل اسمك في المتصلين)</label>
+          <input id="bioInput" type="text" maxlength="60" placeholder="اكتب سيرتك الذاتية هنا..." />
         </div>
 
         <div class="form-row-2">
@@ -822,7 +891,7 @@
           </div>
         </div>
 
-        <div class="form-row-2">
+        <div id="settingsNickPerksRow" class="form-row-2 hidden">
           <div class="form-field">
             <label for="avatarAnimSelect">الإطار الفخم الواقعي (نجمة/تاج وما فوق)</label>
             <select id="avatarAnimSelect"></select>
@@ -831,6 +900,21 @@
             <label>خلفيات وحركات الاسم والإطارات</label>
             <button id="openNickStudioFromSettingsBtn" type="button" class="btn btn-secondary">✨ فتح استوديو النك والإطارات</button>
           </div>
+        </div>
+
+        <div id="selfPasswordBox" class="self-password-box hidden">
+          <h3>🔐 تغيير كلمة المرور لحسابك</h3>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="selfCurrentPassInput">كلمة المرور الحالية</label>
+              <input id="selfCurrentPassInput" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور الحالية" />
+            </div>
+            <div class="form-field">
+              <label for="selfNewPassInput">كلمة المرور الجديدة (4 أحرف على الأقل)</label>
+              <input id="selfNewPassInput" type="password" minlength="4" autocomplete="new-password" placeholder="كلمة المرور الجديدة" />
+            </div>
+          </div>
+          <button id="changeSelfPassBtn" type="button" class="btn btn-primary" style="align-self:flex-start;">🔑 تحديث كلمة المرور الآن</button>
         </div>
 
         <div id="ownerEntranceSettingsBox" class="owner-entrance-settings hidden">
@@ -870,125 +954,838 @@
   </div>
 
   <!-- =====================================================================
-       7. صفحة لوحة إدارة الموقع والصيانة الكاملة (تفتح كصفحة ثانية متكاملة)
+       7. مركز الإدارة الاحترافي المتكامل (مطابق لتصميم الإدارة الواقعي)
        ===================================================================== -->
   <div id="adminModal" class="modal-overlay admin-fullpage-overlay hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-card-admin-full">
-      <div class="admin-page-topbar">
-        <div class="admin-page-title-wrap">
-          <span class="admin-shield-pill">🛡️</span>
-          <div>
-            <h2>مركز إدارة وصيانة موقع زوزو العرب</h2>
-            <small>تحكم شامل بالصيانة، الرتب، الصلاحيات، الإعلانات، الغرف والحجب الصارم</small>
+    <div class="admin-pro-shell">
+      <!-- الشريط العلوي للإدارة -->
+      <header class="admin-pro-topbar">
+        <div class="admin-topbar-right">
+          <button id="adminDrawerToggleBtn" type="button" class="admin-hamburger-btn" aria-label="قائمة الإدارة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="admin-brand-chip">
+            <span class="admin-brand-badge">🛡️</span>
+            <strong>إدارة زوزو العرب</strong>
           </div>
         </div>
-        <button type="button" class="admin-back-btn" data-close="adminModal">العودة للدردشة ✕</button>
-      </div>
+        <div class="admin-topbar-left">
+          <button id="adminQuickSettingsBtn" type="button" class="admin-top-circle" title="الإعدادات العامة" aria-label="الإعدادات العامة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" class="admin-chat-return-pill" data-close="adminModal">
+            <span>الشات</span>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+          </button>
+          <span id="adminTopAvatar" class="avatar avatar-sm">ز</span>
+        </div>
+      </header>
 
-      <div class="admin-tabs admin-tabs-6">
-        <button type="button" class="admin-tab active" data-admintab="system">⚙️ الصيانة والنظام</button>
-        <button type="button" class="admin-tab" data-admintab="promote">👥 الأعضاء والرتب</button>
-        <button type="button" class="admin-tab" data-admintab="perms">🔐 الصلاحيات والقفل</button>
-        <button type="button" class="admin-tab" data-admintab="rooms">🏠 الغرف</button>
-        <button type="button" class="admin-tab" data-admintab="ipban">🚫 حجب IP</button>
-        <button type="button" class="admin-tab" data-admintab="nameban">⛔ حجب الأسماء</button>
-      </div>
+      <div class="admin-pro-workspace">
+        <div id="adminDrawerBackdrop" class="admin-drawer-backdrop"></div>
 
-      <div class="modal-body admin-page-body">
-        <div id="adminStatsGrid" class="admin-stats-strip"></div>
+        <!-- القائمة الجانبية البيضاء المتطورة للإدارة -->
+        <aside id="adminSideDrawer" class="admin-side-drawer" aria-label="قائمة لوحة التحكم">
+          <nav class="admin-nav-list">
+            <button type="button" class="admin-nav-item active" data-adminsec="dashboard">
+              <span class="anav-ico">⏱️</span>
+              <span class="anav-txt">لوحة التحكم</span>
+            </button>
 
-        <div id="adminTabSystem" class="admin-tab-panel">
-          <!-- قسم صيانة الموقع -->
-          <div class="maintenance-admin-box">
-            <div class="maintenance-box-head">
-              <div>
-                <h3>🔧 وضع صيانة الموقع الشامل</h3>
-                <p>عند تفعيل الصيانة يتم إغلاق الدردشة مؤقتاً على الزوار والأعضاء وظهور رسالة الصيانة الاحترافية لهم مع بقاء دخول الإدارة العليا مفتوحاً.</p>
+            <button id="adminSystemAccordionBtn" type="button" class="admin-nav-item admin-nav-parent" aria-expanded="false">
+              <span class="anav-ico">⚙️</span>
+              <span class="anav-txt">اعدادات النظام</span>
+              <span class="anav-chev">⌄</span>
+            </button>
+            <div id="adminSystemSubmenu" class="admin-nav-submenu hidden">
+              <button type="button" class="admin-sub-item" data-adminsec="sys-general">الإعدادات العامة</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-registration">التسجيل</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-display">عرض</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-security">أمان</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-ai">الذكاء الاصطناعي</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-chat">إعدادات الدردشة</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-database">رفع قاعدة بيانات</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-delay">التأخير</button>
+              <button type="button" class="admin-sub-item" data-adminsec="sys-cache">التخزين المؤقت</button>
+            </div>
+
+            <button type="button" class="admin-nav-item" data-adminsec="members">
+              <span class="anav-ico">👥</span>
+              <span class="anav-txt">إدارة الأعضاء</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="perms">
+              <span class="anav-ico">★</span>
+              <span class="anav-txt">الأذونات</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="store">
+              <span class="anav-ico">💎</span>
+              <span class="anav-txt">أسعار المتجر والألماس</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="modules">
+              <span class="anav-ico">📦</span>
+              <span class="anav-txt">إدارة الوحدات</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="actions">
+              <span class="anav-ico">🔨</span>
+              <span class="anav-txt">إدارة الإجراء (الكتم والطرد)</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="ipban">
+              <span class="anav-ico">🚫</span>
+              <span class="anav-txt">إدارة حظر IP</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="rooms">
+              <span class="anav-ico">🏠</span>
+              <span class="anav-txt">إدارة الغرف</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="contacts">
+              <span class="anav-ico">✉️</span>
+              <span class="anav-txt">إدارة الإتصالات</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="addons">
+              <span class="anav-ico">🧩</span>
+              <span class="anav-txt">إدارة الأضافات</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="profile-style">
+              <span class="anav-ico">🪪</span>
+              <span class="anav-txt">نمط الملف الشخصي</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="logs">
+              <span class="anav-ico">&gt;_</span>
+              <span class="anav-txt">سجلات النظام</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="tools">
+              <span class="anav-ico">🔧</span>
+              <span class="anav-txt">ادوات النظام</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="filters">
+              <span class="anav-ico">🌪️</span>
+              <span class="anav-txt">إدارة التصفيات</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="music">
+              <span class="anav-ico">▶️</span>
+              <span class="anav-txt">مشغلات الموسيقى</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="dj">
+              <span class="anav-ico">🎵</span>
+              <span class="anav-txt">نظام Dj</span>
+            </button>
+
+            <button type="button" class="admin-nav-item" data-adminsec="pages">
+              <span class="anav-ico">📄</span>
+              <span class="anav-txt">الصفحات</span>
+            </button>
+
+            <button id="adminNavPhantomBtn" type="button" class="admin-nav-item" data-adminsec="phantom">
+              <span class="anav-ico">👻</span>
+              <span class="anav-txt">الزوار الوهميين</span>
+            </button>
+          </nav>
+        </aside>
+
+        <!-- مساحة المحتوى الرئيسية للإدارة -->
+        <main class="admin-pro-main">
+          <div class="admin-breadcrumb-card">
+            <button id="adminMobileMenuOpenBtn" type="button" class="admin-crumb-back" title="فتح قائمة الإدارة">‹</button>
+            <h2 id="adminSectionHeading">لوحة التحكم</h2>
+          </div>
+
+          <div class="admin-pro-scroll">
+            <!-- 1. لوحة التحكم -->
+            <section id="adminSec-dashboard" class="admin-sec-panel">
+              <div id="adminStatsGrid" class="admin-stats-strip-pro"></div>
+
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">⚡ اختصارات إدارة فورية</h3>
+                <div class="admin-quick-grid">
+                  <button type="button" class="admin-quick-tile" data-jumpsec="members">👥 الأعضاء والرتب</button>
+                  <button type="button" class="admin-quick-tile" data-jumpsec="modules">📦 إدارة الوحدات</button>
+                  <button type="button" class="admin-quick-tile" data-jumpsec="addons">🧩 إدارة الأضافات</button>
+                  <button type="button" class="admin-quick-tile" data-jumpsec="sys-general">🔧 وضع الصيانة</button>
+                  <button type="button" class="admin-quick-tile" data-jumpsec="ipban">🚫 الحظر والـ IP</button>
+                  <button type="button" class="admin-quick-tile" data-jumpsec="contacts">📢 إرسال إعلان</button>
+                </div>
               </div>
-              <label class="switch-toggle">
-                <input id="maintenanceModeToggle" type="checkbox" />
-                <span>تفعيل الصيانة</span>
-              </label>
+
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">📋 آخر أحداث النظام</h3>
+                <ul id="adminDashboardRecentLogs" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 2. الإعدادات العامة + الصيانة -->
+            <section id="adminSec-sys-general" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🌐 الإعدادات العامة للموقع</h3>
+                <div class="admin-form-group">
+                  <label for="adminSiteNameInput">اسم الموقع</label>
+                  <input id="adminSiteNameInput" type="text" class="admin-light-input" value="شات زوزو العرب" maxlength="40" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="adminSiteSloganInput">وصف وشعار الموقع</label>
+                  <input id="adminSiteSloganInput" type="text" class="admin-light-input" value="أرقى تجمع للدردشة العربية الفورية" maxlength="80" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="maintenanceModeSelect">حالة وضع الصيانة</label>
+                  <select id="maintenanceModeSelect" class="admin-light-select">
+                    <option value="off">تشغيل الموقع للجميع (إيقاف الصيانة)</option>
+                    <option value="on">تفعيل وضع الصيانة (إغلاق على الزوار والأعضاء)</option>
+                  </select>
+                </div>
+                <div class="admin-form-group" style="display:none;">
+                  <input id="maintenanceModeToggle" type="checkbox" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="maintenanceMessageInput">نص رسالة الصيانة للزوار</label>
+                  <input id="maintenanceMessageInput" type="text" class="admin-light-input" maxlength="120" placeholder="نص رسالة الصيانة..." />
+                </div>
+                <button id="saveMaintenanceBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 3. إعدادات التسجيل (مطابقة للصورة 10) -->
+            <section id="adminSec-sys-registration" class="admin-sec-panel hidden">
+              <div class="admin-subtabs-pillbar">
+                <button type="button" class="admin-subpill active" data-regtab="general">العامة</button>
+                <button type="button" class="admin-subpill" data-regtab="guest">زائر</button>
+                <button type="button" class="admin-subpill" data-regtab="commands">الأوامر</button>
+                <button type="button" class="admin-subpill" data-regtab="bridge">Bridge</button>
+              </div>
+              <div id="regSubGeneral" class="admin-white-card">
+                <div class="admin-form-group">
+                  <label for="allowRegistrationSelect">سماح بتسجيل حسابات جديدة</label>
+                  <select id="allowRegistrationSelect" class="admin-light-select">
+                    <option value="yes">نعم</option>
+                    <option value="no">لا</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="minPassLenSelect">الحد الأدنى لطول كلمة المرور</label>
+                  <select id="minPassLenSelect" class="admin-light-select">
+                    <option value="4">4 أحرف</option>
+                    <option value="6">6 أحرف</option>
+                    <option value="8">8 أحرف</option>
+                  </select>
+                </div>
+                <button id="saveRegGeneralBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+              <div id="regSubGuest" class="admin-white-card hidden">
+                <div class="admin-form-group">
+                  <label for="allowGuestsSelect">سماح بدخول الزوار</label>
+                  <select id="allowGuestsSelect" class="admin-light-select">
+                    <option value="yes">نعم</option>
+                    <option value="no">لا</option>
+                  </select>
+                </div>
+                <input id="allowGuestsToggle" type="checkbox" checked class="hidden" />
+                <div class="admin-form-group">
+                  <label for="maxGuestIpPerDaySelect">الحد الأقصى لكل زائر IP في اليوم</label>
+                  <select id="maxGuestIpPerDaySelect" class="admin-light-select">
+                    <option value="1">1</option>
+                    <option value="3">3</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="99">غير محدود</option>
+                  </select>
+                </div>
+                <button id="saveRegGuestBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+              <div id="regSubCommands" class="admin-white-card hidden">
+                <p class="admin-muted-note">الأوامر الإدارية النشطة في الدردشة: الكتم، الطرد، الحجب بالسبب، قفل الغرف، وإعطاء/سحب اللينك وفق التسلسل الهرمي للرتب.</p>
+              </div>
+              <div id="regSubBridge" class="admin-white-card hidden">
+                <p class="admin-muted-note">مزامنة قاعدة البيانات الحية متصلة ومفعّلة عبر Firebase Realtime Database (zeze-e17c9).</p>
+              </div>
+            </section>
+
+            <!-- 4. إعدادات العرض (مطابقة للصورة 7 بدون أي وضع ليلي أو ثيمات) -->
+            <section id="adminSec-sys-display" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <div class="admin-form-group">
+                  <label for="displayLogStyleSelect">نمط السجل</label>
+                  <select id="displayLogStyleSelect" class="admin-light-select">
+                    <option value="bicolor">ثنائي اللون</option>
+                    <option value="uniform">موحّد</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="displayRankBordersSelect">عرض حدود ألوان الرتب</label>
+                  <select id="displayRankBordersSelect" class="admin-light-select">
+                    <option value="yes">نعم</option>
+                    <option value="no">لا</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="displayGeoFlagSelect">عرض العلم الخاص بالدولة</label>
+                  <select id="displayGeoFlagSelect" class="admin-light-select">
+                    <option value="yes">نعم</option>
+                    <option value="no">لا</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="displayJoinAlertsSelect">عرض إشعارات الدخول والخروج بالغرفة</label>
+                  <select id="displayJoinAlertsSelect" class="admin-light-select">
+                    <option value="yes">نعم</option>
+                    <option value="no">لا</option>
+                  </select>
+                </div>
+                <button id="saveDisplaySettingsBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 5. الأمان -->
+            <section id="adminSec-sys-security" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🔐 إعدادات الأمان ومنع الاختراق والفلود</h3>
+                <label class="admin-switch-line">
+                  <span>تفعيل الوضع البطيء (منع السبام)</span>
+                  <input id="slowModeToggle" type="checkbox" />
+                </label>
+                <label class="admin-switch-line">
+                  <span>منع إرسال الروابط للأعضاء والزوار</span>
+                  <input id="blockLinksToggle" type="checkbox" />
+                </label>
+                <div class="admin-form-group">
+                  <label for="securityFloodSecSelect">الحد الأدنى بين الرسائل (حماية الفلود)</label>
+                  <select id="securityFloodSecSelect" class="admin-light-select">
+                    <option value="1600">1.6 ثانية (افتراضي)</option>
+                    <option value="2500">2.5 ثانية</option>
+                    <option value="4000">4 ثوانٍ (صارم)</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="securityMaxLoginSelect">أقصى محاولات دخول قبل القفل (دقيقتان)</label>
+                  <select id="securityMaxLoginSelect" class="admin-light-select">
+                    <option value="10">10 محاولات</option>
+                    <option value="5">5 محاولات</option>
+                    <option value="3">3 محاولات</option>
+                  </select>
+                </div>
+                <button id="saveSecuritySettingsBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 6. المساعد التلقائي والتنظيم الآلي -->
+            <section id="adminSec-sys-ai" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🤖 المساعد التلقائي والتنظيم الآلي</h3>
+                <label class="admin-switch-line">
+                  <span>تفعيل الترحيب التلقائي في الغرف</span>
+                  <input id="aiWelcomeBotToggle" type="checkbox" checked />
+                </label>
+                <label class="admin-switch-line">
+                  <span>الحماية التلقائية من التكرار والفلود</span>
+                  <input id="aiAutoModToggle" type="checkbox" checked />
+                </label>
+                <div class="admin-inline-actions">
+                  <button id="saveAiBotBtn" type="button" class="admin-blue-btn">حفظ</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. إعدادات الدردشة -->
+            <section id="adminSec-sys-chat" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">💬 إعدادات الدردشة والوسائط</h3>
+                <label class="admin-switch-line">
+                  <span>السماح بإرسال الصور والفيديو بالعام</span>
+                  <input id="allowPublicMediaToggle" type="checkbox" checked />
+                </label>
+                <label class="admin-switch-line">
+                  <span>السماح بمشاركة مقاطع YouTube</span>
+                  <input id="allowYoutubeShareToggle" type="checkbox" checked />
+                </label>
+                <label class="admin-switch-line">
+                  <span>السماح بالبصمة الصوتية في الخاص</span>
+                  <input id="allowDmVoiceToggle" type="checkbox" checked />
+                </label>
+                <button id="saveChatSettingsAdminBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 8. رفع / تصدير قاعدة بيانات -->
+            <section id="adminSec-sys-database" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🗄️ قاعدة البيانات والنسخ الاحتياطي</h3>
+                <p class="admin-muted-note">تصدير نسخة احتياطية كاملة (الحسابات، الغرف، الإعدادات، وقوائم الحظر) بصيغة JSON، أو مزامنة الحالة الفورية مع الخادم.</p>
+                <div class="admin-inline-actions">
+                  <button id="exportDatabaseJsonBtn" type="button" class="admin-blue-btn">⬇️ تحميل نسخة احتياطية JSON</button>
+                  <button id="syncDbNowBtn" type="button" class="admin-outline-btn">🔄 مزامنة الخادم الآن</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 9. التأخير -->
+            <section id="adminSec-sys-delay" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">⏱️ إعدادات التأخير والجلسات</h3>
+                <div class="admin-form-group">
+                  <label for="delaySessionMinSelect">مدة انتهاء الجلسة بعد الخروج/الغياب</label>
+                  <select id="delaySessionMinSelect" class="admin-light-select">
+                    <option value="10">10 دقائق (موصى به)</option>
+                    <option value="20">20 دقيقة</option>
+                    <option value="30">30 دقيقة</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="delayAnnounceSecSelect">مدة بقاء الإعلان الإداري العائم</label>
+                  <select id="delayAnnounceSecSelect" class="admin-light-select">
+                    <option value="8000">8 ثوانٍ</option>
+                    <option value="12000">12 ثانية</option>
+                    <option value="5000">5 ثوانٍ</option>
+                  </select>
+                </div>
+                <button id="saveDelaySettingsBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 10. التخزين المؤقت -->
+            <section id="adminSec-sys-cache" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🧹 إدارة التخزين المؤقت (Cache)</h3>
+                <p id="cacheInfoSummary" class="admin-muted-note">جاري فحص حجم التخزين المؤقت المحلي...</p>
+                <div class="admin-inline-actions">
+                  <button id="clearTempCacheBtn" type="button" class="admin-danger-btn">🗑️ مسح الكاش المؤقت للرسائل</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 11. إدارة الأعضاء -->
+            <section id="adminSec-members" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <div class="admin-search-row">
+                  <input id="adminMemberSearchInput" type="search" class="admin-light-input" placeholder="ابحث عن عضو أو حساب بالاسم..." />
+                </div>
+                <p class="admin-muted-note">تحكم بالرتب (سوبر إدارة، أونر، أدمن، هوست، مشرف، تاج، نجمة)، سحب الرتب، منح/سحب اللينك، تغيير كلمات السر، كتم، طرد، وحجب مع السبب.</p>
+                <ul id="adminMembersList" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 12. الأذونات -->
+            <section id="adminSec-perms" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <p class="admin-muted-note"><strong>مالك الموقع</strong> أعلى رتبة محصّنة، ويمكنه قفل أو تعديل مميزات <strong>سوبر إدارة</strong> وباقي الرتب الإدارية.</p>
+                <div id="adminPermissionsList" class="perms-cards-list"></div>
+              </div>
+            </section>
+
+            <!-- 12B. إدارة أسعار المتجر وعملات الألماس -->
+            <section id="adminSec-store" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">💎 تحديد أسعار ميزات المتجر بالألماس</h3>
+                <p class="admin-muted-note">يستطيع مالك الموقع وسوبر الإدارة تعديل تكلفة كل ميزة في متجر قائمة الخدمات ومنح أو تصفير ألماس الأعضاء من قسم الأعضاء.</p>
+                <div class="admin-form-group">
+                  <label for="priceVerifyInput">☑️ سعر شارة التوثيق الزرقاء (💎)</label>
+                  <input id="priceVerifyInput" type="number" min="1" max="99999" class="admin-light-input" value="80" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="priceRoomInput">🏠 سعر شراء وامتلاك غرفة خاصة (💎)</label>
+                  <input id="priceRoomInput" type="number" min="1" max="99999" class="admin-light-input" value="60" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="priceGlowInput">✨ سعر ظل وهالة الصورة الملكية (💎)</label>
+                  <input id="priceGlowInput" type="number" min="1" max="99999" class="admin-light-input" value="35" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="priceLinkInput">🌟 سعر فتح استوديو النك والزخارف / اللينك (💎)</label>
+                  <input id="priceLinkInput" type="number" min="1" max="99999" class="admin-light-input" value="45" />
+                </div>
+                <div class="admin-form-group">
+                  <label for="priceStarRankInput">⭐ سعر الترقية إلى رتبة نجمة من المتجر (💎)</label>
+                  <input id="priceStarRankInput" type="number" min="1" max="99999" class="admin-light-input" value="120" />
+                </div>
+                <button id="saveStorePricesBtn" type="button" class="admin-blue-btn">💾 حفظ أسعار المتجر</button>
+              </div>
+            </section>
+
+            <!-- 13. إدارة الوحدات -->
+            <section id="adminSec-modules" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <div class="admin-form-group">
+                  <label for="modProfileLikesSelect">الإعجاب بالملف الشخصي</label>
+                  <select id="modProfileLikesSelect" class="admin-light-select">
+                    <option value="on">تشغيل</option>
+                    <option value="off">إيقاف</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="modChatRoomsSelect">غرف الشات</label>
+                  <select id="modChatRoomsSelect" class="admin-light-select">
+                    <option value="on">تشغيل</option>
+                    <option value="off">إيقاف</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="modGeoLocationSelect">تحديد الموقع الجغرافي</label>
+                  <select id="modGeoLocationSelect" class="admin-light-select">
+                    <option value="on">تشغيل</option>
+                    <option value="off">إيقاف</option>
+                  </select>
+                </div>
+                <div class="admin-form-group">
+                  <label for="modCookiesSelect">ملفات تعريف الارتباط</label>
+                  <select id="modCookiesSelect" class="admin-light-select">
+                    <option value="on">تشغيل</option>
+                    <option value="off">إيقاف</option>
+                  </select>
+                </div>
+                <button id="saveModulesBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 14. إدارة الإجراء (المكتومون والمطرودون) -->
+            <section id="adminSec-actions" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🥾 الأعضاء المطرودون حالياً (المؤقت)</h3>
+                <ul id="adminActiveKicksList" class="admin-clean-list"></ul>
+              </div>
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🔇 الأعضاء المكتومون حالياً وإجراءات الضبط</h3>
+                <ul id="adminActiveMutesList" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 15. إدارة حظر IP والأسماء -->
+            <section id="adminSec-ipban" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🚫 حظر IP أو جهاز</h3>
+                <form id="manualIpBanForm" class="admin-inline-form">
+                  <input id="manualIpInput" type="text" class="admin-light-input" placeholder="أدخل عنوان IP للحجب (مثال: 192.168.1.88)" required />
+                  <button type="submit" class="admin-danger-btn">حجب IP</button>
+                </form>
+                <ul id="bannedIpsList" class="admin-clean-list"></ul>
+              </div>
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">⛔ حظر الأسماء</h3>
+                <form id="manualNameBanForm" class="admin-inline-form">
+                  <input id="manualNameBanInput" type="text" class="admin-light-input" placeholder="أدخل الاسم المراد حجبه..." required />
+                  <button type="submit" class="admin-danger-btn">حجب الاسم</button>
+                </form>
+                <ul id="bannedNamesList" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 16. إدارة الغرف -->
+            <section id="adminSec-rooms" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🏠 إضافة وإدارة الغرف</h3>
+                <form id="adminQuickCreateRoomForm" class="admin-inline-form">
+                  <input id="adminQuickRoomName" type="text" class="admin-light-input" maxlength="28" placeholder="اسم الغرفة الجديدة" required />
+                  <input id="adminQuickRoomTopic" type="text" class="admin-light-input" maxlength="80" placeholder="وصف الغرفة" />
+                  <button type="submit" class="admin-blue-btn">+ إنشاء</button>
+                </form>
+                <ul id="adminRoomsList" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 17. إدارة الإتصالات والإعلانات -->
+            <section id="adminSec-contacts" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">📢 إرسال إعلان إداري عائم للجميع</h3>
+                <form id="globalBroadcastForm" class="admin-inline-form">
+                  <input id="globalBroadcastInput" type="text" class="admin-light-input" placeholder="اكتب نص الإعلان الإداري..." required />
+                  <button type="submit" class="admin-blue-btn">إرسال</button>
+                </form>
+              </div>
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">✉️ رسائل تواصل الأعضاء مع الإدارة</h3>
+                <ul id="adminContactsList" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 18. إدارة الأضافات (مطابقة للصورة 4) -->
+            <section id="adminSec-addons" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <div class="addons-top-bar">
+                  <h3 class="admin-card-title">🧩 الإضافات المثبّتة</h3>
+                  <button id="resetDefaultAddonsBtn" type="button" class="admin-blue-upload-btn" title="تحديث/استعادة الإضافات">↻ تحديث الإضافات</button>
+                </div>
+                <div id="adminAddonsList" class="addons-cards-list"></div>
+              </div>
+            </section>
+
+            <!-- 19. نمط الملف الشخصي -->
+            <section id="adminSec-profile-style" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🪪 إعدادات نمط الملف الشخصي</h3>
+                <div class="admin-form-group">
+                  <label for="defaultProfileModeSelect">النمط الافتراضي للبروفايل</label>
+                  <select id="defaultProfileModeSelect" class="admin-light-select">
+                    <option value="enhanced">مطوّر (مع الإعجابات والزوار)</option>
+                    <option value="standard">عادي (بطاقة مختصرة)</option>
+                  </select>
+                </div>
+                <label class="admin-switch-line">
+                  <span>تفعيل سجل زوار الملف الشخصي (زوار ملفي)</span>
+                  <input id="enableProfileVisitorsToggle" type="checkbox" checked />
+                </label>
+                <label class="admin-switch-line">
+                  <span>السماح بظل وهالة الصورة للأعضاء</span>
+                  <input id="enableAvatarGlowToggle" type="checkbox" checked />
+                </label>
+                <button id="saveProfileStyleAdminBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 20. سجلات النظام -->
+            <section id="adminSec-logs" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <div class="addons-top-bar">
+                  <h3 class="admin-card-title">💻 سجلات النظام والأحداث</h3>
+                  <button id="clearAdminLogsBtn" type="button" class="admin-danger-btn">مسح السجل</button>
+                </div>
+                <ul id="adminLogsList" class="admin-clean-list"></ul>
+              </div>
+            </section>
+
+            <!-- 21. أدوات النظام -->
+            <section id="adminSec-tools" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🔧 أدوات الصيانة السريعة</h3>
+                <div class="admin-quick-grid">
+                  <button id="clearCurrentRoomBtn" type="button" class="admin-outline-btn">🧹 مسح رسائل الغرفة الحالية</button>
+                  <button id="kickAllGuestsBtn" type="button" class="admin-danger-btn">🥾 إخراج جميع الزوار الآن</button>
+                  <button id="clearAllRoomsMsgsBtn" type="button" class="admin-danger-btn">🗑️ تنظيف رسائل جميع الغرف</button>
+                  <button id="resetAllFloodLocksBtn" type="button" class="admin-outline-btn">⚡ فك قيود الفلود ومحاولات الدخول</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 22. إدارة التصفيات -->
+            <section id="adminSec-filters" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🌪️ فلتر الكلمات الممنوعة</h3>
+                <form id="badWordForm" class="admin-inline-form">
+                  <input id="badWordInput" type="text" class="admin-light-input" placeholder="أضف كلمة ممنوعة لفلتر الشات..." required />
+                  <button type="submit" class="admin-danger-btn">إضافة كلمة</button>
+                </form>
+                <div id="badWordsChips" class="decor-chips" style="margin-top:8px;"></div>
+              </div>
+            </section>
+
+            <!-- 23. مشغلات الموسيقى -->
+            <section id="adminSec-music" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">▶️ إعدادات مشغل الراديو والموسيقى</h3>
+                <label class="admin-switch-line">
+                  <span>إظهار وتفعيل زر Radio في الشريط السفلي</span>
+                  <input id="enableRadioPlayerToggle" type="checkbox" checked />
+                </label>
+                <div class="admin-form-group">
+                  <label for="radioStationSelect">نغمة / بث الراديو الافتراضي</label>
+                  <select id="radioStationSelect" class="admin-light-select">
+                    <option value="chill">موسيقى هادئة (زوزو Chill)</option>
+                    <option value="oud">تقاسيم شرقية دافئة</option>
+                    <option value="lounge">لاونج مسائي</option>
+                  </select>
+                </div>
+                <button id="saveMusicSettingsBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+
+            <!-- 24. نظام DJ -->
+            <section id="adminSec-dj" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">🎵 إدارة نظام DJ</h3>
+                <label class="admin-switch-line">
+                  <span>تفعيل نظام الـ DJ في الغرف</span>
+                  <input id="enableDjSystemToggle" type="checkbox" checked />
+                </label>
+                <div id="adminDjMembersList" class="admin-clean-list" style="margin-top:10px;"></div>
+              </div>
+            </section>
+
+            <!-- 25. الصفحات -->
+            <section id="adminSec-pages" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">📄 تحرير صفحات وقوانين الموقع</h3>
+                <div class="admin-form-group">
+                  <label for="pageRulesInput">قوانين شات زوزو العرب</label>
+                  <textarea id="pageRulesInput" class="admin-light-textarea" rows="3"></textarea>
+                </div>
+                <div class="admin-form-group">
+                  <label for="pageAboutInput">نبذة عن الموقع</label>
+                  <textarea id="pageAboutInput" class="admin-light-textarea" rows="2"></textarea>
+                </div>
+                <button id="savePagesBtn" type="button" class="admin-blue-btn">حفظ الصفحات</button>
+              </div>
+            </section>
+
+            <!-- 26. الزوار الوهميين -->
+            <section id="adminSec-phantom" class="admin-sec-panel hidden">
+              <div class="admin-white-card">
+                <h3 class="admin-card-title">👻 إعدادات الزوار الوهميين (لمالك الموقع وسوبر إدارة)</h3>
+                <p class="admin-muted-note">التحكم بعداد العرض الإضافي في البوابة أو تركه 0 للعد الفعلي فقط.</p>
+                <div class="admin-form-group">
+                  <label for="phantomCountInput">العدد الإضافي المعروض (0 = متصلين فعليين فقط)</label>
+                  <input id="phantomCountInput" type="number" min="0" max="500" class="admin-light-input" value="0" />
+                </div>
+                <button id="savePhantomCountBtn" type="button" class="admin-blue-btn">حفظ</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       8. القائمة الرئيسية (مطابقة لبطاقات الصور مع إلغاء الثيمات والوضع الليلي)
+       ===================================================================== -->
+  <div id="mainMenuModal" class="modal-overlay admin-fullpage-overlay hidden" role="dialog" aria-modal="true">
+    <div class="main-menu-shell">
+      <div class="main-menu-topbar">
+        <button type="button" class="menu-back-link" data-close="mainMenuModal">‹ عودة</button>
+        <h2>القائمة الرئيسية</h2>
+        <span style="width:48px;"></span>
+      </div>
+
+      <div class="main-menu-scroll">
+        <!-- بطاقة العضو الخضراء العلوية (بدون ثيمات وبدون وضع ليلي) -->
+        <div class="menu-hero-card">
+          <div class="menu-hero-top">
+            <span class="menu-hero-arrow">‹</span>
+            <div class="menu-hero-identity">
+              <strong id="menuHeroName">مستخدم</strong>
+              <small id="menuHeroPresence">متصل الآن •</small>
             </div>
-            <div class="inline-ban-form">
-              <input id="maintenanceMessageInput" type="text" maxlength="120" placeholder="نص رسالة الصيانة للزوار..." />
-              <button id="saveMaintenanceBtn" type="button" class="btn btn-primary">حفظ الصيانة</button>
-            </div>
+            <span id="menuHeroAvatar" class="avatar avatar-lg">ز</span>
           </div>
 
-          <form id="globalBroadcastForm" class="announcement-box">
-            <label for="globalBroadcastInput">📢 إرسال إعلان إداري عائم (يظهر للجميع ثم يختفي تلقائياً بدون البقاء في الشات)</label>
-            <div class="inline-ban-form">
-              <input id="globalBroadcastInput" type="text" placeholder="اكتب نص الإعلان الإداري..." required />
-              <button type="submit" class="btn btn-primary">إرسال إعلان</button>
+          <div class="menu-diamonds-bar">
+            <span>ألماس <strong id="menuHeroDiamonds">0</strong></span>
+            <span>💎</span>
+          </div>
+
+          <div class="menu-status-pills menu-status-pills-3" id="menuStatusPills">
+            <button type="button" class="mstatus-pill" data-ustatus="online">✅ متصل</button>
+            <button type="button" class="mstatus-pill" data-ustatus="away">🌙 بعيد</button>
+            <button type="button" class="mstatus-pill" data-ustatus="busy">⛔ مشغول</button>
+          </div>
+
+          <div class="menu-xp-wrap">
+            <div class="menu-xp-labels">
+              <span id="menuHeroLevelText">المستوى 1 • 0/10 بالعام</span>
+              <span>🏆</span>
             </div>
-          </form>
-
-          <div class="system-controls-box">
-            <label class="toggle-row">
-              <span>السماح بدخول الزوار</span>
-              <input id="allowGuestsToggle" type="checkbox" checked />
-            </label>
-            <label class="toggle-row">
-              <span>تفعيل الوضع البطيء (منع السبام)</span>
-              <input id="slowModeToggle" type="checkbox" />
-            </label>
-            <label class="toggle-row">
-              <span>منع إرسال الروابط للأعضاء والزوار</span>
-              <input id="blockLinksToggle" type="checkbox" />
-            </label>
-            <label class="toggle-row">
-              <span>السماح بإرسال الصور والفيديو بالعام</span>
-              <input id="allowPublicMediaToggle" type="checkbox" checked />
-            </label>
+            <div class="menu-xp-track"><i id="menuHeroXpFill" style="width: 0%;"></i></div>
           </div>
-
-          <div class="admin-quick-actions-row">
-            <button id="clearCurrentRoomBtn" type="button" class="btn btn-secondary">🧹 مسح رسائل الغرفة الحالية</button>
-            <button id="kickAllGuestsBtn" type="button" class="btn btn-danger">🥾 إخراج جميع الزوار الآن</button>
-          </div>
-
-          <form id="badWordForm" class="inline-ban-form">
-            <input id="badWordInput" type="text" placeholder="أضف كلمة ممنوعة لفلتر الشات..." required />
-            <button type="submit" class="btn btn-danger">إضافة كلمة</button>
-          </form>
-          <div id="badWordsChips" class="decor-chips"></div>
-
-          <h3 class="sub-title">سجل الإجراءات الإدارية (Logs)</h3>
-          <ul id="adminLogsList" class="rank-board-list"></ul>
         </div>
 
-        <div id="adminTabPromote" class="admin-tab-panel hidden">
-          <p class="panel-hint">ترقية الأعضاء (نجمة/تاج وما فوق لفتح الإطارات الفخمة الواقعية وإرسال إشعار "تمت ترقيتك")، منح نقاط XP، كتم، طرد، حجب صارم.</p>
-          <ul id="adminMembersList" class="rank-board-list"></ul>
+        <div class="menu-section-heading">الخدمات والمتجر</div>
+        <div class="menu-cards-group">
+          <button id="mmPhantomBtn" type="button" class="menu-row-card admin-only hidden">
+            <span class="mrc-right"><span class="mrc-ico">👻</span><span>الزوار الوهميين</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmShopBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🏪</span><span>المتجر الماسي 💎</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmDmLockBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🔒</span><span id="mmDmLockText">قفل الخاص / فتح الخاص</span></span>
+            <span id="mmDmLockBadge" class="mm-status-pill-tag">مفتوح</span>
+          </button>
+          <button id="mmFriendsBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">👥</span><span>الأصدقاء</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmVisitorsBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">👁️</span><span>زوار ملفي</span></span>
+            <span class="mrc-left-meta">
+              <span id="mmVisitorsCountBadge" class="mm-count-pill hidden">0</span>
+              <span class="mrc-chev">‹</span>
+            </span>
+          </button>
+          <button id="mmAccountBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">👤</span><span>حسابي والسيرة الذاتية</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmProfileStyleBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">📚</span><span>نمط البروفايل (<span id="mmProfileStyleTag">مطوّر</span>)</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmUpgradeBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">👑</span><span>ترقية حسابي</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmBuyRoomBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🏠</span><span>شراء غرفة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmChangeAvatarBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🖼️</span><span>تغيير الصورة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmAvatarShadowBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🪄</span><span>ظل حول صورتك ✨</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmBuyVerifyBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">☑️</span><span>شراء توثيق ✓</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
         </div>
 
-        <div id="adminTabPerms" class="admin-tab-panel hidden">
-          <p class="panel-hint">منح وقفل الصلاحيات للأونر والأدمن والمشرف. <strong>مالك الموقع وسوبر إدارة ثابتتان لا يمكن تعديلهما.</strong></p>
-          <div id="adminPermissionsList" class="perms-cards-list"></div>
+        <div class="menu-section-heading">التواصل والمجتمع</div>
+        <div class="menu-cards-group">
+          <button id="mmBlockListsBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🚫</span><span>قوائم الحظر</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmSitePagesBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">📄</span><span>قوانين وصفحات الموقع</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmContactAdminBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">✉️</span><span>تواصل مع الإدارة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
         </div>
 
-        <div id="adminTabRooms" class="admin-tab-panel hidden">
-          <p class="panel-hint">تحكم كامل بالغرف: تعديل اسم الغرفة والوصف، قفل/فتح الكتابة، تنظيف الرسائل، أو حذف الغرفة.</p>
-          <ul id="adminRoomsList" class="rank-board-list"></ul>
-        </div>
-
-        <div id="adminTabIpban" class="admin-tab-panel hidden">
-          <form id="manualIpBanForm" class="inline-ban-form">
-            <input id="manualIpInput" type="text" placeholder="أدخل عنوان IP للحجب (مثال: 192.168.1.88)" required />
-            <button type="submit" class="btn btn-danger">حجب IP كامل</button>
-          </form>
-          <h3 class="sub-title">عناوين IP المحجوبة</h3>
-          <ul id="bannedIpsList" class="rank-board-list"></ul>
-        </div>
-
-        <div id="adminTabNameban" class="admin-tab-panel hidden">
-          <form id="manualNameBanForm" class="inline-ban-form">
-            <input id="manualNameBanInput" type="text" placeholder="أدخل الاسم المراد حجبه..." required />
-            <button type="submit" class="btn btn-danger">حجب الاسم</button>
-          </form>
-          <h3 class="sub-title">قائمة الأسماء المحجوبة</h3>
-          <ul id="bannedNamesList" class="rank-board-list"></ul>
+        <div class="menu-section-heading">الإعدادات والتحكم</div>
+        <div class="menu-cards-group">
+          <button id="mmChatSettingsBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">⚙️</span><span>إعدادات الدردشة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmLevelInfoBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">📊</span><span>معلومات المستوى</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmWalletBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">💼</span><span>محفظة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmRoomOptionsBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">🛠️</span><span>خيارات الغرفة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmControlPanelBtn" type="button" class="menu-row-card admin-only hidden">
+            <span class="mrc-right"><span class="mrc-ico">⏱️</span><span>لوحة التحكم</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmLeaveRoomBtn" type="button" class="menu-row-card">
+            <span class="mrc-right"><span class="mrc-ico">⬅️</span><span>غادر الغرفة</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
+          <button id="mmLogoutBtn" type="button" class="menu-row-card danger-row">
+            <span class="mrc-right"><span class="mrc-ico">🚪</span><span>خروج</span></span>
+            <span class="mrc-chev">‹</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1088,6 +1885,102 @@
           <button type="submit" class="btn btn-primary">إنشاء الغرفة</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة تنفيذ الإجراء الإداري مع المدة والسبب (حجب / طرد / كتم) -->
+  <div id="banReasonModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-xs">
+      <div class="modal-header">
+        <h2 id="banReasonModalTitle">⛔ تأكيد الإجراء وتحديد المدة والسبب</h2>
+        <button type="button" class="icon-btn modal-close" data-close="banReasonModal">✕</button>
+      </div>
+      <form id="banReasonForm" class="modal-body">
+        <p id="banReasonTargetLabel" class="panel-hint" style="margin-bottom:4px;"></p>
+
+        <div id="modDurationFieldWrap" class="form-field">
+          <label for="modDurationSelect">المدة الزمنية للإجراء:</label>
+          <select id="modDurationSelect" class="admin-light-select"></select>
+        </div>
+
+        <div class="decor-chips" id="banReasonQuickChips">
+          <button type="button" class="decor-chip" data-reason="مخالفة قوانين الدردشة">مخالفة القوانين</button>
+          <button type="button" class="decor-chip" data-reason="إساءة وألفاظ غير لائقة">إساءة وألفاظ</button>
+          <button type="button" class="decor-chip" data-reason="نشر روابط أو إعلانات">نشر روابط</button>
+          <button type="button" class="decor-chip" data-reason="إزعاج وتكرار سريع (فلود)">إزعاج وفلود</button>
+        </div>
+        <div class="form-field">
+          <label for="banReasonInput">السبب (يظهر في إشعار النظام بالعام ولوحة الإدارة):</label>
+          <input id="banReasonInput" type="text" maxlength="100" placeholder="اكتب السبب هنا..." required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="banReasonModal">إلغاء</button>
+          <button id="banReasonSubmitBtn" type="submit" class="btn btn-danger">تأكيد التنفيذ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة منح / تصفير الألماس (لمالك الموقع وسوبر إدارة فقط) -->
+  <div id="adminDiamondsModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-xs">
+      <div class="modal-header">
+        <h2>💎 إدارة ألماس العضو</h2>
+        <button type="button" class="icon-btn modal-close" data-close="adminDiamondsModal">✕</button>
+      </div>
+      <form id="adminDiamondsForm" class="modal-body">
+        <p id="adminDiamondsTargetLabel" class="panel-hint" style="margin-bottom:6px;"></p>
+        <div class="decor-chips" id="adminDiamondsPresets">
+          <button type="button" class="decor-chip" data-dgrant="50">+50 💎</button>
+          <button type="button" class="decor-chip" data-dgrant="100">+100 💎</button>
+          <button type="button" class="decor-chip" data-dgrant="500">+500 💎</button>
+          <button type="button" class="decor-chip" data-dgrant="1000">+1000 💎</button>
+        </div>
+        <div class="form-field">
+          <label for="adminDiamondsAmountInput">عدد الألماس المراد منحه للعضو:</label>
+          <input id="adminDiamondsAmountInput" type="number" min="1" max="100000" value="100" required />
+        </div>
+        <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+          <button id="adminResetDiamondsBtn" type="button" class="btn btn-danger">🗑️ تصفير إلى 0</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" data-close="adminDiamondsModal">إلغاء</button>
+            <button type="submit" class="btn btn-primary">💎 منح الألماس</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تغيير كلمة مرور عضو (للمالك وسوبر إدارة) -->
+  <div id="adminChangePassModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-xs">
+      <div class="modal-header">
+        <h2>🔑 تغيير كلمة مرور حساب</h2>
+        <button type="button" class="icon-btn modal-close" data-close="adminChangePassModal">✕</button>
+      </div>
+      <form id="adminChangePassForm" class="modal-body">
+        <p id="adminChangePassTargetLabel" class="panel-hint" style="margin-bottom:4px;"></p>
+        <div class="form-field">
+          <label for="adminNewPassInput">كلمة المرور الجديدة:</label>
+          <input id="adminNewPassInput" type="password" minlength="4" maxlength="40" placeholder="أدخل كلمة المرور الجديدة..." required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="adminChangePassModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ كلمة المرور</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نوافذ الخدمات والمميزات الواقعية (المتجر، الأصدقاء، زوار ملفي، المحفظة، بوت الأسئلة، إعدادات الدردشة، المستوى، الصفحات، التواصل) -->
+  <div id="featureSheetModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-light modal-card-sm">
+      <div class="inbox-dark-header">
+        <span id="featureSheetIcon">✨</span>
+        <h2 id="featureSheetTitle">الخدمة</h2>
+        <button type="button" class="inbox-head-ico" data-close="featureSheetModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="featureSheetBody" class="modal-body feature-sheet-body"></div>
     </div>
   </div>
 

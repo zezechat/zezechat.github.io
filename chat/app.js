@@ -296,6 +296,72 @@ const DEFAULT_ROOMS = [
   { id: "general", name: "العام", topic: "أهلاً بكم في شات زوزو العرب — الغرفة العامة", online: 1, unread: 0, locked: false }
 ];
 
+const DEFAULT_ADDONS = [
+  { id: "fontChanger", name: "font changer", desc: "أداة تغيير الخط وألوان الرسائل", icon: "🎨", enabled: true },
+  { id: "giftNotify", name: "gift notify", desc: "إشعارات الهدايا والألماس الفورية", icon: "🎁", enabled: true },
+  { id: "nameColor", name: "name-color", desc: "تلوين الأسماء وخلفيات النك الفاخرة", icon: "👑", enabled: true },
+  { id: "sakratLogin", name: "sakratlogin", desc: "بوابة الدخول السريع والأنيق", icon: "🔑", enabled: true },
+  { id: "sakratRoom", name: "sakratroom", desc: "زخرفة بطاقات الغرف والمعلومات", icon: "🏠", enabled: true },
+  { id: "styleDirection", name: "style direction", desc: "توجيه الواجهة العربية RTL", icon: "🧭", enabled: true },
+  { id: "voiceRooms", name: "voice rooms", desc: "مشغل الراديو والموسيقى في الغرف", icon: "🎙️", enabled: true }
+];
+
+const DEFAULT_STORE_PRICES = {
+  verify: 80,
+  room: 60,
+  glow: 35,
+  link: 45,
+  starRank: 120
+};
+
+const DURATION_OPTIONS_TIMED = [
+  { id: "1m", ms: 60 * 1000, label: "1 دقيقة" },
+  { id: "3m", ms: 3 * 60 * 1000, label: "3 دقائق" },
+  { id: "5m", ms: 5 * 60 * 1000, label: "5 دقائق" },
+  { id: "10m", ms: 10 * 60 * 1000, label: "10 دقائق" },
+  { id: "1h", ms: 60 * 60 * 1000, label: "1 ساعة" },
+  { id: "2h", ms: 2 * 60 * 60 * 1000, label: "2 ساعتان" },
+  { id: "3h", ms: 3 * 60 * 60 * 1000, label: "3 ساعات" },
+  { id: "5h", ms: 5 * 60 * 60 * 1000, label: "5 ساعات" },
+  { id: "24h", ms: 24 * 60 * 60 * 1000, label: "يوم كامل (24 ساعة)" },
+  { id: "perm", ms: 0, label: "دائم" }
+];
+
+const DURATION_OPTIONS_MUTE = [
+  { id: "5m", ms: 5 * 60 * 1000, label: "5 دقائق" },
+  { id: "perm", ms: 0, label: "دائم" }
+];
+
+const ADMIN_SECTION_TITLES = {
+  dashboard: "لوحة التحكم",
+  "sys-general": "إعدادات النظام / العامة",
+  "sys-registration": "إعدادات النظام / التسجيل",
+  "sys-display": "إعدادات النظام / العرض",
+  "sys-security": "إعدادات النظام / الأمان",
+  "sys-ai": "إعدادات النظام / المساعد التلقائي",
+  "sys-chat": "إعدادات النظام / الدردشة",
+  "sys-database": "إعدادات النظام / قاعدة البيانات",
+  "sys-delay": "إعدادات النظام / التأخير",
+  "sys-cache": "إعدادات النظام / التخزين المؤقت",
+  members: "إدارة الأعضاء والرتب",
+  perms: "الأذونات والصلاحيات",
+  store: "أسعار المتجر والألماس",
+  modules: "إدارة الوحدات",
+  actions: "إدارة الإجراء (الكتم والطرد)",
+  ipban: "إدارة حظر IP والأسماء",
+  rooms: "إدارة الغرف",
+  contacts: "إدارة الإتصالات والإعلانات",
+  addons: "إدارة الأضافات",
+  "profile-style": "نمط الملف الشخصي",
+  logs: "سجلات النظام",
+  tools: "ادوات النظام",
+  filters: "إدارة التصفيات",
+  music: "مشغلات الموسيقى",
+  dj: "نظام Dj",
+  pages: "الصفحات",
+  phantom: "الزوار الوهميين"
+};
+
 /* =====================================================================
    تخزين صارم متعدد الطبقات لبصمة الجهاز + IP + الحظر
    ===================================================================== */
@@ -526,12 +592,81 @@ const state = {
   accountsLoadedFromFirebase: false,
   pendingBanAction: null,
   pendingPassAccountId: null,
+  pendingStealthLogin: null,
+  pendingDiamondsTarget: null,
+  lastDiamondsSyncTs: 0,
+  activeAdminSec: "dashboard",
+  activeRegSubTab: "general",
+  storePrices: { ...DEFAULT_STORE_PRICES },
+  siteSettings: {
+    siteName: "شات زوزو العرب",
+    slogan: "أرقى تجمع للدردشة العربية الفورية",
+    allowRegistration: true,
+    minPassLen: 4,
+    maxGuestsPerIpDay: 5,
+    floodMs: 1600,
+    maxLoginAttempts: 10,
+    allowYoutube: true,
+    allowDmVoice: true,
+    sessionTimeoutMin: 10,
+    announceDurationMs: 8000,
+    defaultProfileMode: "enhanced",
+    enableProfileVisitors: true,
+    enableAvatarGlow: true,
+    enableRadio: true,
+    radioStation: "chill",
+    enableDjSystem: true,
+    phantomCount: 0,
+    rulesPage: "1. الاحترام المتبادل بين جميع الأعضاء والزوار.\n2. يمنع نشر الروابط أو الإعلانات المزعجة.\n3. الالتزام بتعليمات مالك الموقع والإدارة.",
+    aboutPage: "شات زوزو العرب — منصة دردشة عربية متطورة بتقنية البث المباشر الفوري."
+  },
+  displaySettings: {
+    logStyle: "bicolor",
+    rankBorders: true,
+    geoFlag: true,
+    joinAlerts: true
+  },
+  modules: {
+    profileLikes: true,
+    chatRooms: true,
+    geoLocation: true,
+    cookies: true
+  },
+  addons: {
+    fontChanger: true,
+    giftNotify: true,
+    nameColor: true,
+    sakratLogin: true,
+    sakratRoom: true,
+    styleDirection: true,
+    voiceRooms: true
+  },
+  aiBotSettings: {
+    welcomeBot: true,
+    autoMod: true
+  },
+  chatPrefs: (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("zozo_chat_prefs_v1") || "{}");
+      return {
+        sounds: saved.sounds !== false,
+        showJoinAlerts: saved.showJoinAlerts !== false,
+        allowDmRequests: saved.allowDmRequests !== false
+      };
+    } catch {
+      return { sounds: true, showJoinAlerts: true, allowDmRequests: true };
+    }
+  })(),
+  profileLikes: {},
+  profileVisitors: {},
+  supportContacts: [],
   currentUser: {
     uid: SESSION_UID,
     accountId: "",
     deviceFp: DEVICE_FP,
     ip: DEVICE_IP,
     name: "مستخدم",
+    age: "",
     bio: "",
     avatarUrl: "",
     color: "#0284c7",
@@ -549,9 +684,20 @@ const state = {
     blueVerified: false,
     avatarAnim: "none",
     font: "'Cairo', sans-serif",
+    publicMsgCount: 0,
     xp: 0,
     level: 1,
+    diamonds: 0,
+    presenceStatus: "online",
+    stealth: false,
+    dmLocked: false,
+    profileStyle: "enhanced",
+    isDj: false,
+    friends: [],
+    blockedUids: [],
     muted: false,
+    mutedUntil: 0,
+    muteLabel: "",
     busy: false
   },
   rooms: DEFAULT_ROOMS.map((r) => ({ ...r })),
@@ -565,6 +711,7 @@ const state = {
   bannedIps: [],
   bannedNames: [],
   bannedDevices: [],
+  kickedRecords: [],
   messagesByRoom: {
     general: []
   }
@@ -595,6 +742,7 @@ const dmVoiceState = {
 
 let radioAudioCtx = null;
 let radioInterval = null;
+
 const el = {
   landingScreen: document.getElementById("landingScreen"),
   landingOnlineCount: document.getElementById("landingOnlineCount"),
@@ -612,11 +760,13 @@ const el = {
   forgotPassBtn: document.getElementById("forgotPassBtn"),
   guestForm: document.getElementById("guestForm"),
   guestNameInput: document.getElementById("guestNameInput"),
+  guestAgeSelect: document.getElementById("guestAgeSelect"),
   guestGenderSelect: document.getElementById("guestGenderSelect"),
-  guestYearSelect: document.getElementById("guestYearSelect"),
-  guestMonthSelect: document.getElementById("guestMonthSelect"),
-  guestDaySelect: document.getElementById("guestDaySelect"),
   guestError: document.getElementById("guestError"),
+  stealthEntranceModal: document.getElementById("stealthEntranceModal"),
+  stealthEntranceUserName: document.getElementById("stealthEntranceUserName"),
+  enterNormalModeBtn: document.getElementById("enterNormalModeBtn"),
+  enterStealthModeBtn: document.getElementById("enterStealthModeBtn"),
   registerForm: document.getElementById("registerForm"),
   regNameInput: document.getElementById("regNameInput"),
   regEmailInput: document.getElementById("regEmailInput"),
@@ -674,6 +824,7 @@ const el = {
   avatarMenuName: document.getElementById("avatarMenuName"),
   avatarMenuRank: document.getElementById("avatarMenuRank"),
   menuViewProfileBtn: document.getElementById("menuViewProfileBtn"),
+  menuOpenMainMenuBtn: document.getElementById("menuOpenMainMenuBtn"),
   menuEditProfileBtn: document.getElementById("menuEditProfileBtn"),
   menuNickStudioBtn: document.getElementById("menuNickStudioBtn"),
   menuOwnerEntranceBtn: document.getElementById("menuOwnerEntranceBtn"),
@@ -751,6 +902,14 @@ const el = {
   superAdminProtectedNotice: document.getElementById("superAdminProtectedNotice"),
   memberActionButtonsGrid: document.getElementById("memberActionButtonsGrid"),
 
+  chatAvatarCardModal: document.getElementById("chatAvatarCardModal"),
+  chatAvatarHeroBg: document.getElementById("chatAvatarHeroBg"),
+  chatCardAvatar: document.getElementById("chatCardAvatar"),
+  chatCardNameWrap: document.getElementById("chatCardNameWrap"),
+  chatCardSubtitle: document.getElementById("chatCardSubtitle"),
+  chatCardFlag: document.getElementById("chatCardFlag"),
+  chatCardActions: document.getElementById("chatCardActions"),
+
   nickPreviewAvatar: document.getElementById("nickPreviewAvatar"),
   nickLivePreview: document.getElementById("nickLivePreview"),
   nickPerksLockBanner: document.getElementById("nickPerksLockBanner"),
@@ -762,11 +921,22 @@ const el = {
   saveNickCustomBtn: document.getElementById("saveNickCustomBtn"),
   deleteNickCustomBtn: document.getElementById("deleteNickCustomBtn"),
 
+  dmInboxLockBtn: document.getElementById("dmInboxLockBtn"),
+  dmLockToggleHeaderBtn: document.getElementById("dmLockToggleHeaderBtn"),
+  dmLockedNoticeBanner: document.getElementById("dmLockedNoticeBanner"),
+  dmEmojiPicker: document.getElementById("dmEmojiPicker"),
+  closeDmEmojiBtn: document.getElementById("closeDmEmojiBtn"),
+  dmEmojiGrid: document.getElementById("dmEmojiGrid"),
   dmPeerAvatar: document.getElementById("dmPeerAvatar"),
   dmPeerName: document.getElementById("dmPeerName"),
   dmMessagesViewport: document.getElementById("dmMessagesViewport"),
   dmMessageForm: document.getElementById("dmMessageForm"),
+  dmPhotoBtn: document.getElementById("dmPhotoBtn"),
+  dmVideoBtn: document.getElementById("dmVideoBtn"),
+  dmEmojiBtn: document.getElementById("dmEmojiBtn"),
   dmVoiceBtn: document.getElementById("dmVoiceBtn"),
+  dmImageInput: document.getElementById("dmImageInput"),
+  dmVideoInput: document.getElementById("dmVideoInput"),
   dmMessageInput: document.getElementById("dmMessageInput"),
 
   settingsForm: document.getElementById("settingsForm"),
@@ -793,9 +963,11 @@ const el = {
 
   adminStatsGrid: document.getElementById("adminStatsGrid"),
   maintenanceModeToggle: document.getElementById("maintenanceModeToggle"),
+  maintenanceModeSelect: document.getElementById("maintenanceModeSelect"),
   maintenanceMessageInput: document.getElementById("maintenanceMessageInput"),
   saveMaintenanceBtn: document.getElementById("saveMaintenanceBtn"),
   adminMembersList: document.getElementById("adminMembersList"),
+  adminMemberSearchInput: document.getElementById("adminMemberSearchInput"),
   adminPermissionsList: document.getElementById("adminPermissionsList"),
   adminRoomsList: document.getElementById("adminRoomsList"),
   bannedIpsList: document.getElementById("bannedIpsList"),
@@ -805,6 +977,7 @@ const el = {
   manualNameBanForm: document.getElementById("manualNameBanForm"),
   manualNameBanInput: document.getElementById("manualNameBanInput"),
   allowGuestsToggle: document.getElementById("allowGuestsToggle"),
+  allowGuestsSelect: document.getElementById("allowGuestsSelect"),
   slowModeToggle: document.getElementById("slowModeToggle"),
   blockLinksToggle: document.getElementById("blockLinksToggle"),
   allowPublicMediaToggle: document.getElementById("allowPublicMediaToggle"),
@@ -817,11 +990,139 @@ const el = {
   badWordsChips: document.getElementById("badWordsChips"),
   adminLogsList: document.getElementById("adminLogsList"),
 
+  adminDrawerToggleBtn: document.getElementById("adminDrawerToggleBtn"),
+  adminQuickSettingsBtn: document.getElementById("adminQuickSettingsBtn"),
+  adminTopAvatar: document.getElementById("adminTopAvatar"),
+  adminDrawerBackdrop: document.getElementById("adminDrawerBackdrop"),
+  adminSideDrawer: document.getElementById("adminSideDrawer"),
+  adminSystemAccordionBtn: document.getElementById("adminSystemAccordionBtn"),
+  adminSystemSubmenu: document.getElementById("adminSystemSubmenu"),
+  adminNavPhantomBtn: document.getElementById("adminNavPhantomBtn"),
+  adminMobileMenuOpenBtn: document.getElementById("adminMobileMenuOpenBtn"),
+  adminSectionHeading: document.getElementById("adminSectionHeading"),
+  adminDashboardRecentLogs: document.getElementById("adminDashboardRecentLogs"),
+  adminSiteNameInput: document.getElementById("adminSiteNameInput"),
+  adminSiteSloganInput: document.getElementById("adminSiteSloganInput"),
+  allowRegistrationSelect: document.getElementById("allowRegistrationSelect"),
+  minPassLenSelect: document.getElementById("minPassLenSelect"),
+  saveRegGeneralBtn: document.getElementById("saveRegGeneralBtn"),
+  maxGuestIpPerDaySelect: document.getElementById("maxGuestIpPerDaySelect"),
+  saveRegGuestBtn: document.getElementById("saveRegGuestBtn"),
+  displayLogStyleSelect: document.getElementById("displayLogStyleSelect"),
+  displayRankBordersSelect: document.getElementById("displayRankBordersSelect"),
+  displayGeoFlagSelect: document.getElementById("displayGeoFlagSelect"),
+  displayJoinAlertsSelect: document.getElementById("displayJoinAlertsSelect"),
+  saveDisplaySettingsBtn: document.getElementById("saveDisplaySettingsBtn"),
+  securityFloodSecSelect: document.getElementById("securityFloodSecSelect"),
+  securityMaxLoginSelect: document.getElementById("securityMaxLoginSelect"),
+  saveSecuritySettingsBtn: document.getElementById("saveSecuritySettingsBtn"),
+  aiWelcomeBotToggle: document.getElementById("aiWelcomeBotToggle"),
+  aiAutoModToggle: document.getElementById("aiAutoModToggle"),
+  saveAiBotBtn: document.getElementById("saveAiBotBtn"),
+  allowYoutubeShareToggle: document.getElementById("allowYoutubeShareToggle"),
+  allowDmVoiceToggle: document.getElementById("allowDmVoiceToggle"),
+  saveChatSettingsAdminBtn: document.getElementById("saveChatSettingsAdminBtn"),
+  exportDatabaseJsonBtn: document.getElementById("exportDatabaseJsonBtn"),
+  syncDbNowBtn: document.getElementById("syncDbNowBtn"),
+  delaySessionMinSelect: document.getElementById("delaySessionMinSelect"),
+  delayAnnounceSecSelect: document.getElementById("delayAnnounceSecSelect"),
+  saveDelaySettingsBtn: document.getElementById("saveDelaySettingsBtn"),
+  cacheInfoSummary: document.getElementById("cacheInfoSummary"),
+  clearTempCacheBtn: document.getElementById("clearTempCacheBtn"),
+  priceVerifyInput: document.getElementById("priceVerifyInput"),
+  priceRoomInput: document.getElementById("priceRoomInput"),
+  priceGlowInput: document.getElementById("priceGlowInput"),
+  priceLinkInput: document.getElementById("priceLinkInput"),
+  priceStarRankInput: document.getElementById("priceStarRankInput"),
+  saveStorePricesBtn: document.getElementById("saveStorePricesBtn"),
+  modProfileLikesSelect: document.getElementById("modProfileLikesSelect"),
+  modChatRoomsSelect: document.getElementById("modChatRoomsSelect"),
+  modGeoLocationSelect: document.getElementById("modGeoLocationSelect"),
+  modCookiesSelect: document.getElementById("modCookiesSelect"),
+  saveModulesBtn: document.getElementById("saveModulesBtn"),
+  adminActiveKicksList: document.getElementById("adminActiveKicksList"),
+  adminActiveMutesList: document.getElementById("adminActiveMutesList"),
+  adminQuickCreateRoomForm: document.getElementById("adminQuickCreateRoomForm"),
+  adminQuickRoomName: document.getElementById("adminQuickRoomName"),
+  adminQuickRoomTopic: document.getElementById("adminQuickRoomTopic"),
+  adminContactsList: document.getElementById("adminContactsList"),
+  resetDefaultAddonsBtn: document.getElementById("resetDefaultAddonsBtn"),
+  adminAddonsList: document.getElementById("adminAddonsList"),
+  defaultProfileModeSelect: document.getElementById("defaultProfileModeSelect"),
+  enableProfileVisitorsToggle: document.getElementById("enableProfileVisitorsToggle"),
+  enableAvatarGlowToggle: document.getElementById("enableAvatarGlowToggle"),
+  saveProfileStyleAdminBtn: document.getElementById("saveProfileStyleAdminBtn"),
+  clearAdminLogsBtn: document.getElementById("clearAdminLogsBtn"),
+  clearAllRoomsMsgsBtn: document.getElementById("clearAllRoomsMsgsBtn"),
+  resetAllFloodLocksBtn: document.getElementById("resetAllFloodLocksBtn"),
+  enableRadioPlayerToggle: document.getElementById("enableRadioPlayerToggle"),
+  radioStationSelect: document.getElementById("radioStationSelect"),
+  saveMusicSettingsBtn: document.getElementById("saveMusicSettingsBtn"),
+  enableDjSystemToggle: document.getElementById("enableDjSystemToggle"),
+  adminDjMembersList: document.getElementById("adminDjMembersList"),
+  pageRulesInput: document.getElementById("pageRulesInput"),
+  pageAboutInput: document.getElementById("pageAboutInput"),
+  savePagesBtn: document.getElementById("savePagesBtn"),
+  phantomCountInput: document.getElementById("phantomCountInput"),
+  savePhantomCountBtn: document.getElementById("savePhantomCountBtn"),
+
+  mainMenuModal: document.getElementById("mainMenuModal"),
+  menuHeroName: document.getElementById("menuHeroName"),
+  menuHeroPresence: document.getElementById("menuHeroPresence"),
+  menuHeroAvatar: document.getElementById("menuHeroAvatar"),
+  menuHeroDiamonds: document.getElementById("menuHeroDiamonds"),
+  menuStatusPills: document.getElementById("menuStatusPills"),
+  menuHeroLevelText: document.getElementById("menuHeroLevelText"),
+  menuHeroXpFill: document.getElementById("menuHeroXpFill"),
+  mmPhantomBtn: document.getElementById("mmPhantomBtn"),
+  mmShopBtn: document.getElementById("mmShopBtn"),
+  mmDmLockBtn: document.getElementById("mmDmLockBtn"),
+  mmDmLockText: document.getElementById("mmDmLockText"),
+  mmDmLockBadge: document.getElementById("mmDmLockBadge"),
+  mmFriendsBtn: document.getElementById("mmFriendsBtn"),
+  mmVisitorsBtn: document.getElementById("mmVisitorsBtn"),
+  mmVisitorsCountBadge: document.getElementById("mmVisitorsCountBadge"),
+  mmAccountBtn: document.getElementById("mmAccountBtn"),
+  mmProfileStyleBtn: document.getElementById("mmProfileStyleBtn"),
+  mmProfileStyleTag: document.getElementById("mmProfileStyleTag"),
+  mmUpgradeBtn: document.getElementById("mmUpgradeBtn"),
+  mmBuyRoomBtn: document.getElementById("mmBuyRoomBtn"),
+  mmChangeAvatarBtn: document.getElementById("mmChangeAvatarBtn"),
+  mmAvatarShadowBtn: document.getElementById("mmAvatarShadowBtn"),
+  mmBuyVerifyBtn: document.getElementById("mmBuyVerifyBtn"),
+  mmBlockListsBtn: document.getElementById("mmBlockListsBtn"),
+  mmSitePagesBtn: document.getElementById("mmSitePagesBtn"),
+  mmContactAdminBtn: document.getElementById("mmContactAdminBtn"),
+  mmChatSettingsBtn: document.getElementById("mmChatSettingsBtn"),
+  mmLevelInfoBtn: document.getElementById("mmLevelInfoBtn"),
+  mmWalletBtn: document.getElementById("mmWalletBtn"),
+  mmRoomOptionsBtn: document.getElementById("mmRoomOptionsBtn"),
+  mmControlPanelBtn: document.getElementById("mmControlPanelBtn"),
+  mmLeaveRoomBtn: document.getElementById("mmLeaveRoomBtn"),
+  mmLogoutBtn: document.getElementById("mmLogoutBtn"),
+
+  featureSheetModal: document.getElementById("featureSheetModal"),
+  featureSheetIcon: document.getElementById("featureSheetIcon"),
+  featureSheetTitle: document.getElementById("featureSheetTitle"),
+  featureSheetBody: document.getElementById("featureSheetBody"),
+
   banReasonModal: document.getElementById("banReasonModal"),
+  banReasonModalTitle: document.getElementById("banReasonModalTitle"),
+  modDurationFieldWrap: document.getElementById("modDurationFieldWrap"),
+  modDurationSelect: document.getElementById("modDurationSelect"),
   banReasonForm: document.getElementById("banReasonForm"),
   banReasonTargetLabel: document.getElementById("banReasonTargetLabel"),
   banReasonQuickChips: document.getElementById("banReasonQuickChips"),
   banReasonInput: document.getElementById("banReasonInput"),
+  banReasonSubmitBtn: document.getElementById("banReasonSubmitBtn"),
+
+  adminDiamondsModal: document.getElementById("adminDiamondsModal"),
+  adminDiamondsForm: document.getElementById("adminDiamondsForm"),
+  adminDiamondsTargetLabel: document.getElementById("adminDiamondsTargetLabel"),
+  adminDiamondsPresets: document.getElementById("adminDiamondsPresets"),
+  adminDiamondsAmountInput: document.getElementById("adminDiamondsAmountInput"),
+  adminResetDiamondsBtn: document.getElementById("adminResetDiamondsBtn"),
+
   adminChangePassModal: document.getElementById("adminChangePassModal"),
   adminChangePassForm: document.getElementById("adminChangePassForm"),
   adminChangePassTargetLabel: document.getElementById("adminChangePassTargetLabel"),
@@ -971,12 +1272,16 @@ function normalizeMovingNick(cls) {
 function updateAdminVisibility() {
   const showAdmin = isTopAdmin(state.currentUser);
   const showOwnerOnly = isSiteOwner(state.currentUser);
+  const showOwnerOrSuper = state.currentUser.rank === "site_owner" || state.currentUser.rank === "super_admin";
   const showStudio = canUseNickStudio(state.currentUser);
   const showRoomsManage = hasPerm("rooms");
   const showSelfPass = Boolean(state.currentUser.isRegistered && state.currentUser.accountId);
 
   el.openAdminPanelBtn?.classList.toggle("hidden", !showAdmin);
   el.menuOpenAdminBtn?.classList.toggle("hidden", !showAdmin);
+  el.mmControlPanelBtn?.classList.toggle("hidden", !showAdmin);
+  el.mmPhantomBtn?.classList.toggle("hidden", !showOwnerOrSuper);
+  el.adminNavPhantomBtn?.classList.toggle("hidden", !showOwnerOrSuper);
   el.menuOwnerEntranceBtn?.classList.toggle("hidden", !showOwnerOnly);
   el.ownerEntranceSettingsBox?.classList.toggle("hidden", !showOwnerOnly);
 
@@ -985,6 +1290,30 @@ function updateAdminVisibility() {
   el.settingsNickPerksRow?.classList.toggle("hidden", !showStudio);
   el.selfPasswordBox?.classList.toggle("hidden", !showSelfPass);
   el.createRoomBtn?.classList.toggle("hidden", !showRoomsManage);
+}
+
+function applyRuntimeAddonModuleUI() {
+  if (el.bottomFormatBtn) {
+    el.bottomFormatBtn.classList.toggle("hidden", state.addons.fontChanger === false);
+  }
+  if (el.radioToggleBtn) {
+    const showRadio = state.siteSettings.enableRadio !== false && state.addons.voiceRooms !== false;
+    el.radioToggleBtn.classList.toggle("hidden", !showRadio);
+  }
+  if (el.bottomRoomsBtn) {
+    el.bottomRoomsBtn.classList.toggle("hidden", state.modules.chatRooms === false);
+  }
+  if (el.dmVoiceBtn) {
+    el.dmVoiceBtn.classList.toggle("hidden", state.siteSettings.allowDmVoice === false);
+  }
+  if (el.openYoutubeShareBtn) {
+    el.openYoutubeShareBtn.classList.toggle("hidden", state.siteSettings.allowYoutube === false);
+  }
+  const titleText = state.siteSettings.siteName || "شات زوزو العرب";
+  const brandTitle = document.querySelector(".landing-brand-title");
+  if (brandTitle) brandTitle.textContent = titleText;
+  const landingSub = document.querySelector(".landing-subtext");
+  if (landingSub && state.siteSettings.slogan) landingSub.textContent = state.siteSettings.slogan;
 }
 
 function applyMaintenanceGate() {
@@ -1007,10 +1336,14 @@ function applyMaintenanceGate() {
 }
 
 function updateConnectionLabels() {
-  const realCount = Math.max(
-    state.remoteOnlineUsers.length + (state.isLoggedIn && !state.remoteOnlineUsers.some((u) => u.uid === state.currentUser.uid) ? 1 : 0),
-    state.isLoggedIn ? 1 : state.remoteOnlineUsers.length || 1
+  const visibleRemote = state.remoteOnlineUsers.filter((u) => !u.stealth);
+  const meVisible = state.isLoggedIn && !state.currentUser.stealth && !visibleRemote.some((u) => u.uid === state.currentUser.uid);
+  const realBase = Math.max(
+    visibleRemote.length + (meVisible ? 1 : 0),
+    state.isLoggedIn ? Math.max(1, visibleRemote.length) : visibleRemote.length || 1
   );
+  const phantomAdd = Math.max(0, Number(state.siteSettings.phantomCount) || 0);
+  const realCount = realBase + phantomAdd;
   if (el.landingOnlineCount) el.landingOnlineCount.textContent = String(realCount);
   if (el.globalUsersCount) el.globalUsersCount.textContent = String(realCount);
   if (el.connectionStatusText) {
@@ -1020,8 +1353,9 @@ function updateConnectionLabels() {
   }
   const activeRoom = state.rooms.find((r) => r.id === state.activeRoomId);
   if (activeRoom && el.roomOnlineCount) {
+    const roomVisible = visibleRemote.filter((u) => u.activeRoomId === activeRoom.id).length;
     const roomUsersCount = Math.max(
-      state.remoteOnlineUsers.filter((u) => u.activeRoomId === activeRoom.id).length + (state.isLoggedIn ? 1 : 0),
+      roomVisible + (state.isLoggedIn && !state.currentUser.stealth ? 1 : 0),
       activeRoom.online || 1
     );
     el.roomOnlineCount.textContent = String(roomUsersCount);
@@ -1029,7 +1363,7 @@ function updateConnectionLabels() {
 }
 
 function rebuildMembersList() {
-  state.members = state.remoteOnlineUsers.filter((u) => u && u.uid && u.uid !== state.currentUser.uid);
+  state.members = state.remoteOnlineUsers.filter((u) => u && u.uid && u.uid !== state.currentUser.uid && !u.stealth);
 }
 
 async function resolveRealIp() {
@@ -1080,6 +1414,8 @@ async function initFirebaseRealtime() {
     listenEntrances();
     listenAnnouncements();
     listenGlobalNotifications();
+    listenSupportContacts();
+    listenProfileSocials();
   } catch (err) {
     console.warn("Firebase connection error:", err);
     rtdb.connected = false;
@@ -1101,6 +1437,7 @@ function syncPresenceToFirebase() {
     deviceFp: u.deviceFp,
     ip: u.ip,
     name: u.name,
+    age: u.age || "",
     bio: u.bio || "",
     avatarUrl: (u.avatarUrl || "").length < 180000 ? u.avatarUrl : "",
     color: u.color,
@@ -1118,10 +1455,20 @@ function syncPresenceToFirebase() {
     blueVerified: Boolean(u.blueVerified),
     avatarAnim: u.avatarAnim || "none",
     font: u.font || "'Cairo', sans-serif",
+    publicMsgCount: u.publicMsgCount || 0,
     xp: u.xp || 0,
     level: u.level || 1,
+    diamonds: Number(u.diamonds ?? 0),
+    diamondsUpdatedAt: state.lastDiamondsSyncTs || 0,
+    presenceStatus: u.presenceStatus || "online",
+    stealth: Boolean(u.stealth),
+    dmLocked: Boolean(u.dmLocked),
+    profileStyle: u.profileStyle || "enhanced",
+    isDj: Boolean(u.isDj),
     muted: Boolean(u.muted),
-    busy: Boolean(u.busy),
+    mutedUntil: Number(u.mutedUntil || 0),
+    muteLabel: u.muteLabel || "",
+    busy: u.presenceStatus === "busy" || Boolean(u.busy),
     activeRoomId: state.activeRoomId,
     kicked: false,
     lastSeen: Date.now()
@@ -1164,13 +1511,39 @@ function listenOnlineUsers() {
     const myRemote = val[state.currentUser.uid];
     if (myRemote && state.isLoggedIn) {
       if (myRemote.kicked && !isSiteOwner(state.currentUser)) {
-        removePresenceFromFirebase();
-        logoutToLanding(true);
-        showToast("🥾 تم طردك من الشات من قِبل الإدارة");
-        return;
+        const expAt = Number(myRemote.kickExpiresAt) || (Date.now() + 60000);
+        if (expAt > Date.now()) {
+          saveLocalKickLock({
+            id: safeFbKey(state.currentUser.deviceFp || state.currentUser.uid),
+            uid: state.currentUser.uid,
+            accountId: state.currentUser.accountId || "",
+            deviceFp: state.currentUser.deviceFp,
+            ip: state.currentUser.ip,
+            name: state.currentUser.name,
+            reason: myRemote.kickReason || "مخالفة قوانين الدردشة",
+            durationLabel: myRemote.kickDurationLabel || "مؤقت",
+            kickedBy: myRemote.kickedBy || "الإدارة",
+            expiresAt: expAt
+          });
+          removePresenceFromFirebase();
+          logoutToLanding(true);
+          checkIfCurrentUserBanned();
+          showToast(`🥾 تم طردك لمدة (${myRemote.kickDurationLabel || "مؤقتة"})`);
+          return;
+        }
       }
+
+      let changed = false;
+      if (typeof myRemote.diamonds === "number" && (myRemote.diamondsUpdatedAt || 0) > state.lastDiamondsSyncTs) {
+        state.lastDiamondsSyncTs = myRemote.diamondsUpdatedAt || Date.now();
+        if (myRemote.diamonds !== state.currentUser.diamonds) {
+          state.currentUser.diamonds = Math.max(0, Number(myRemote.diamonds) || 0);
+          changed = true;
+          if (!document.getElementById("mainMenuModal")?.classList.contains("hidden")) renderMainMenu();
+        }
+      }
+
       if (!isSiteOwner(state.currentUser)) {
-        let changed = false;
         if (myRemote.rank && myRemote.rank !== "site_owner" && myRemote.rank !== state.currentUser.rank) {
           state.currentUser.rank = myRemote.rank;
           changed = true;
@@ -1183,21 +1556,36 @@ function listenOnlineUsers() {
           state.currentUser.nickPerksGranted = myRemote.nickPerksGranted;
           changed = true;
         }
-        if (typeof myRemote.muted === "boolean" && myRemote.muted !== state.currentUser.muted) {
-          state.currentUser.muted = myRemote.muted;
-          showToast(myRemote.muted ? "🔇 تم كتمك من قِبل الإدارة" : "🔊 تم فك الكتم عنك");
-          changed = true;
+        if (typeof myRemote.muted === "boolean") {
+          const nextMutedUntil = Number(myRemote.mutedUntil || 0);
+          if (myRemote.muted && nextMutedUntil > 0 && Date.now() >= nextMutedUntil) {
+            state.currentUser.muted = false;
+            state.currentUser.mutedUntil = 0;
+            state.currentUser.muteLabel = "";
+            updateRemoteMemberInFirebase(state.currentUser.uid, { muted: false, mutedUntil: 0, muteLabel: "" });
+            changed = true;
+          } else if (myRemote.muted !== state.currentUser.muted || nextMutedUntil !== state.currentUser.mutedUntil) {
+            const wasMuted = state.currentUser.muted;
+            state.currentUser.muted = myRemote.muted;
+            state.currentUser.mutedUntil = nextMutedUntil;
+            state.currentUser.muteLabel = myRemote.muteLabel || "";
+            if (myRemote.muted !== wasMuted) {
+              showToast(myRemote.muted ? `🔇 تم كتمك (${myRemote.muteLabel || "مؤقتاً"})` : "🔊 تم فك الكتم عنك");
+            }
+            changed = true;
+          }
         }
-        if (changed) {
-          syncUserCard();
-          saveSessionState();
-        }
+      }
+
+      if (changed) {
+        syncUserCard();
+        saveSessionState();
       }
     }
 
     state.remoteOnlineUsers = list;
     for (const room of state.rooms) {
-      room.online = Math.max(list.filter((u) => u.activeRoomId === room.id).length, room.id === "general" ? 1 : 0);
+      room.online = Math.max(list.filter((u) => !u.stealth && u.activeRoomId === room.id).length, room.id === "general" ? 1 : 0);
     }
 
     rebuildMembersList();
@@ -1309,6 +1697,7 @@ function pushRoomMessage(roomId, msgObj) {
 function showLiveAnnouncement(payload) {
   if (!payload || !payload.text || !el.liveAnnouncementOverlay) return;
   clearTimeout(rtdb.announceTimer);
+  const durMs = Math.max(3000, Number(state.siteSettings.announceDurationMs) || 8000);
 
   el.liveAnnounceSender.textContent = payload.senderName || "الإدارة";
   el.liveAnnounceText.textContent = payload.text;
@@ -1316,7 +1705,7 @@ function showLiveAnnouncement(payload) {
   if (el.liveAnnounceBar) {
     el.liveAnnounceBar.style.animation = "none";
     void el.liveAnnounceBar.offsetWidth;
-    el.liveAnnounceBar.style.animation = "announceCountdown 8s linear forwards";
+    el.liveAnnounceBar.style.animation = `announceCountdown ${durMs / 1000}s linear forwards`;
   }
 
   el.liveAnnouncementOverlay.classList.remove("hidden", "fading");
@@ -1326,7 +1715,7 @@ function showLiveAnnouncement(payload) {
       el.liveAnnouncementOverlay.classList.add("hidden");
       el.liveAnnouncementOverlay.classList.remove("fading");
     }, 450);
-  }, 8000);
+  }, durMs);
 }
 
 function broadcastAdvancedAnnouncement(text) {
@@ -1539,6 +1928,7 @@ function showSiteOwnerEntranceBanner(payload) {
 
 function triggerSiteOwnerEntrance(roomId) {
   if (state.currentUser.rank !== "site_owner") return;
+  if (state.currentUser.stealth) return;
   if (state.ownerEntranceConfig.enabled === false) return;
 
   const u = state.currentUser;
@@ -1559,17 +1949,8 @@ function triggerSiteOwnerEntrance(roomId) {
   showSiteOwnerEntranceBanner(payload);
 
   if (rtdb.ready) {
-    const { ref, set, push } = rtdb.api;
+    const { ref, set } = rtdb.api;
     set(ref(rtdb.db, `entrances/${roomId}`), stripUndefined(payload)).catch(() => {});
-    const nRef = push(ref(rtdb.db, "globalNotifications"));
-    set(nRef, stripUndefined({
-      id: nRef.key,
-      type: "owner",
-      title: `🔱 دخول مالك الموقع: ${u.name}`,
-      body: payload.customMessage,
-      time: formatNow(),
-      createdAt: payload.ts
-    })).catch(() => {});
   }
 }
 
@@ -1660,21 +2041,67 @@ function listenBans() {
   const { ref, onValue } = rtdb.api;
   onValue(ref(rtdb.db, "bans"), (snap) => {
     const val = snap.val() || {};
-    state.bannedIps = val.ips ? Object.values(val.ips) : [];
-    state.bannedNames = val.names ? Object.values(val.names) : [];
-    state.bannedDevices = val.devices ? Object.values(val.devices) : [];
+    const now = Date.now();
+    const activeOnly = (obj) =>
+      Object.entries(obj || {})
+        .map(([id, item]) => ({ ...item, id }))
+        .filter((item) => item && (!item.expiresAt || Number(item.expiresAt) > now));
+
+    state.bannedIps = activeOnly(val.ips);
+    state.bannedNames = activeOnly(val.names);
+    state.bannedDevices = activeOnly(val.devices);
+    state.kickedRecords = Object.entries(val.kicks || {})
+      .map(([id, item]) => ({ ...item, id }))
+      .filter((item) => item && Number(item.expiresAt || 0) > now);
 
     const stillBannedRemote =
       state.bannedDevices.some((b) => b.deviceFp === state.currentUser.deviceFp) ||
       state.bannedIps.some((b) => b.ip === state.currentUser.ip) ||
-      state.bannedNames.some((b) => b.name.toLowerCase() === state.currentUser.name.trim().toLowerCase());
+      state.bannedNames.some((b) => (b.name || "").toLowerCase() === state.currentUser.name.trim().toLowerCase());
 
     if (!stillBannedRemote && readLocalBanLock()) {
       clearLocalBanLock();
     }
 
+    const stillKickedRemote = state.kickedRecords.some(
+      (k) =>
+        k.deviceFp === state.currentUser.deviceFp ||
+        (k.ip && k.ip === state.currentUser.ip) ||
+        (k.accountId && state.currentUser.accountId && k.accountId === state.currentUser.accountId) ||
+        (k.name && k.name.toLowerCase() === state.currentUser.name.trim().toLowerCase())
+    );
+    if (!stillKickedRemote && readLocalKickLock()) {
+      clearLocalKickLock();
+    }
+
     checkIfCurrentUserBanned();
     if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
+  });
+}
+
+function listenSupportContacts() {
+  if (!rtdb.ready) return;
+  const { ref, query, limitToLast, onValue } = rtdb.api;
+  onValue(query(ref(rtdb.db, "supportContacts"), limitToLast(30)), (snap) => {
+    const val = snap.val() || {};
+    state.supportContacts = Object.entries(val)
+      .map(([id, item]) => ({ ...item, id }))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
+  });
+}
+
+function listenProfileSocials() {
+  if (!rtdb.ready) return;
+  const { ref, onValue } = rtdb.api;
+  onValue(ref(rtdb.db, "profileLikes"), (snap) => {
+    state.profileLikes = snap.val() || {};
+  });
+  onValue(ref(rtdb.db, "profileVisitors"), (snap) => {
+    state.profileVisitors = snap.val() || {};
+    if (!document.getElementById("mainMenuModal")?.classList.contains("hidden")) {
+      renderMainMenu();
+    }
   });
 }
 
@@ -1687,6 +2114,7 @@ function listenSystem() {
     if (typeof val.allowGuests === "boolean") {
       state.allowGuests = val.allowGuests;
       if (el.allowGuestsToggle) el.allowGuestsToggle.checked = val.allowGuests;
+      if (el.allowGuestsSelect) el.allowGuestsSelect.value = val.allowGuests ? "yes" : "no";
     }
     if (typeof val.slowMode === "boolean") {
       state.slowMode = val.slowMode;
@@ -1706,6 +2134,7 @@ function listenSystem() {
         state.maintenanceMessage = val.maintenance.message;
       }
       if (el.maintenanceModeToggle) el.maintenanceModeToggle.checked = state.maintenanceMode;
+      if (el.maintenanceModeSelect) el.maintenanceModeSelect.value = state.maintenanceMode ? "on" : "off";
       if (el.maintenanceMessageInput) el.maintenanceMessageInput.value = state.maintenanceMessage;
       applyMaintenanceGate();
     }
@@ -1715,6 +2144,24 @@ function listenSystem() {
     if (val.ownerEntranceConfig) {
       state.ownerEntranceConfig = { ...state.ownerEntranceConfig, ...val.ownerEntranceConfig };
     }
+    if (val.siteSettings) {
+      state.siteSettings = { ...state.siteSettings, ...val.siteSettings };
+    }
+    if (val.storePrices) {
+      state.storePrices = { ...DEFAULT_STORE_PRICES, ...val.storePrices };
+    }
+    if (val.displaySettings) {
+      state.displaySettings = { ...state.displaySettings, ...val.displaySettings };
+    }
+    if (val.modules) {
+      state.modules = { ...state.modules, ...val.modules };
+    }
+    if (val.addons) {
+      state.addons = { ...state.addons, ...val.addons };
+    }
+    if (val.aiBotSettings) {
+      state.aiBotSettings = { ...state.aiBotSettings, ...val.aiBotSettings };
+    }
     if (val.rolePermissions) {
       for (const [k, cfg] of Object.entries(val.rolePermissions)) {
         if (k !== "site_owner" && state.rolePermissions[k]) {
@@ -1723,6 +2170,8 @@ function listenSystem() {
         }
       }
     }
+    applyRuntimeAddonModuleUI();
+    updateConnectionLabels();
     if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
   });
 }
@@ -1741,6 +2190,12 @@ function syncSystemToFirebase() {
     },
     badWords: state.badWords,
     ownerEntranceConfig: state.ownerEntranceConfig,
+    siteSettings: state.siteSettings,
+    storePrices: state.storePrices,
+    displaySettings: state.displaySettings,
+    modules: state.modules,
+    addons: state.addons,
+    aiBotSettings: state.aiBotSettings,
     rolePermissions: {
       super_admin: state.rolePermissions.super_admin,
       owner: state.rolePermissions.owner,
@@ -1772,12 +2227,24 @@ function listenAccounts() {
 
     if (state.isLoggedIn && state.currentUser.isRegistered && state.currentUser.accountId) {
       const myAcc = list.find((a) => a.accountId === state.currentUser.accountId);
-      if (myAcc && myAcc.rank && myAcc.rank !== state.currentUser.rank) {
-        state.currentUser.rank = myAcc.rank;
-        state.currentUser.blueVerified = Boolean(RANKS[myAcc.rank]?.verified);
-        syncUserCard();
-        syncPresenceToFirebase();
-        saveSessionState();
+      if (myAcc) {
+        let accChanged = false;
+        if (myAcc.rank && myAcc.rank !== state.currentUser.rank) {
+          state.currentUser.rank = myAcc.rank;
+          state.currentUser.blueVerified = Boolean(RANKS[myAcc.rank]?.verified);
+          accChanged = true;
+        }
+        if (typeof myAcc.diamonds === "number" && (myAcc.diamondsUpdatedAt || 0) > state.lastDiamondsSyncTs) {
+          state.lastDiamondsSyncTs = myAcc.diamondsUpdatedAt || Date.now();
+          state.currentUser.diamonds = Math.max(0, Number(myAcc.diamonds) || 0);
+          accChanged = true;
+        }
+        if (accChanged) {
+          syncUserCard();
+          syncPresenceToFirebase();
+          saveSessionState();
+          if (!document.getElementById("mainMenuModal")?.classList.contains("hidden")) renderMainMenu();
+        }
       }
     }
     if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
@@ -1808,6 +2275,49 @@ function compressImageDataUrl(file, maxDim = 720, quality = 0.78) {
 /* =====================================================================
    الحظر الصارم + الجلسة (10 دقائق غياب) + حماية الفلود
    ===================================================================== */
+function saveLocalKickLock(entry) {
+  const json = JSON.stringify(entry);
+  try { localStorage.setItem("zozo_kick_lock_v1", json); } catch { /* ignore */ }
+  writeCookie("zozo_kick_lock_v1", json);
+  idbPut("zozo_kick_lock_v1", json);
+}
+
+function readLocalKickLock() {
+  let raw = "";
+  try { raw = localStorage.getItem("zozo_kick_lock_v1") || ""; } catch { /* ignore */ }
+  if (!raw) raw = readCookie("zozo_kick_lock_v1");
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.expiresAt && Date.now() >= Number(parsed.expiresAt)) {
+      clearLocalKickLock();
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function clearLocalKickLock() {
+  try { localStorage.removeItem("zozo_kick_lock_v1"); } catch { /* ignore */ }
+  removeCookie("zozo_kick_lock_v1");
+  idbPut("zozo_kick_lock_v1", "");
+}
+
+function formatRemainingMs(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+let kickCountdownInterval = null;
+
 function saveSessionState() {
   if (!state.isLoggedIn) return;
   try {
@@ -1821,6 +2331,7 @@ function saveSessionState() {
         uid: u.uid,
         accountId: u.accountId || "",
         name: u.name,
+        age: u.age || "",
         bio: u.bio || "",
         avatarUrl: (u.avatarUrl || "").length < 180000 ? u.avatarUrl : "",
         color: u.color,
@@ -1838,9 +2349,20 @@ function saveSessionState() {
         blueVerified: Boolean(u.blueVerified),
         avatarAnim: u.avatarAnim || "none",
         font: u.font || "'Cairo', sans-serif",
+        publicMsgCount: u.publicMsgCount || 0,
         xp: u.xp || 0,
         level: u.level || 1,
+        diamonds: Number(u.diamonds ?? 0),
+        presenceStatus: u.presenceStatus || "online",
+        stealth: Boolean(u.stealth),
+        dmLocked: Boolean(u.dmLocked),
+        profileStyle: u.profileStyle || "enhanced",
+        isDj: Boolean(u.isDj),
+        friends: Array.isArray(u.friends) ? u.friends : [],
+        blockedUids: Array.isArray(u.blockedUids) ? u.blockedUids : [],
         muted: Boolean(u.muted),
+        mutedUntil: Number(u.mutedUntil || 0),
+        muteLabel: u.muteLabel || "",
         busy: Boolean(u.busy)
       }
     };
@@ -1854,13 +2376,14 @@ function clearSessionState() {
 
 function checkSessionTimeoutOnReturn() {
   if (!state.isLoggedIn) return false;
+  const timeoutMs = Math.max(1, Number(state.siteSettings.sessionTimeoutMin) || 10) * 60 * 1000;
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return false;
     const parsed = JSON.parse(raw);
-    if (parsed && Date.now() - (parsed.lastActiveAt || 0) >= SESSION_TIMEOUT_MS) {
+    if (parsed && Date.now() - (parsed.lastActiveAt || 0) >= timeoutMs) {
       logoutToLanding(true);
-      showToast("⏱️ انتهت الجلسة لمرور 10 دقائق على خروجك، يرجى تسجيل الدخول مجدداً");
+      showToast(`⏱️ انتهت الجلسة لمرور ${Math.round(timeoutMs / 60000)} دقائق على خروجك، يرجى تسجيل الدخول مجدداً`);
       return true;
     }
   } catch { /* ignore */ }
@@ -1869,12 +2392,13 @@ function checkSessionTimeoutOnReturn() {
 }
 
 function restoreSessionIfValid() {
+  const timeoutMs = Math.max(1, Number(state.siteSettings.sessionTimeoutMin) || 10) * 60 * 1000;
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return false;
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.isLoggedIn || !parsed.profile) return false;
-    if (Date.now() - (parsed.lastActiveAt || 0) >= SESSION_TIMEOUT_MS) {
+    if (Date.now() - (parsed.lastActiveAt || 0) >= timeoutMs) {
       clearSessionState();
       return false;
     }
@@ -1888,15 +2412,23 @@ function restoreSessionIfValid() {
 
 function checkIfCurrentUserBanned() {
   if (isSiteOwner(state.currentUser)) {
+    clearInterval(kickCountdownInterval);
+    kickCountdownInterval = null;
     el.banLockOverlay.classList.add("hidden");
     return false;
   }
 
-  const localLock = readLocalBanLock();
-  const deviceMatch = state.bannedDevices.find((b) => b.deviceFp === state.currentUser.deviceFp);
-  const ipMatch = state.bannedIps.find((b) => b.ip === state.currentUser.ip);
+  const now = Date.now();
+  let localLock = readLocalBanLock();
+  if (localLock && localLock.expiresAt && now >= Number(localLock.expiresAt)) {
+    clearLocalBanLock();
+    localLock = null;
+  }
+
+  const deviceMatch = state.bannedDevices.find((b) => b.deviceFp === state.currentUser.deviceFp && (!b.expiresAt || b.expiresAt > now));
+  const ipMatch = state.bannedIps.find((b) => b.ip === state.currentUser.ip && (!b.expiresAt || b.expiresAt > now));
   const nameMatch = state.bannedNames.find(
-    (b) => b.name.toLowerCase() === state.currentUser.name.trim().toLowerCase()
+    (b) => (b.name || "").toLowerCase() === state.currentUser.name.trim().toLowerCase() && (!b.expiresAt || b.expiresAt > now)
   );
 
   const activeBan = deviceMatch || ipMatch || nameMatch || localLock;
@@ -1906,14 +2438,17 @@ function checkIfCurrentUserBanned() {
       return false;
     }
     const reasonText = activeBan.reason || "مخالفة قوانين الدردشة";
+    const durText = activeBan.durationLabel || "دائم";
     saveLocalBanLock({
       target: activeBan.ip || activeBan.name || activeBan.deviceFp || state.currentUser.ip,
       reason: reasonText,
+      durationLabel: durText,
+      expiresAt: Number(activeBan.expiresAt || 0),
       bannedBy: activeBan.bannedBy || "الإدارة",
       bannedByRank: activeBan.bannedByRank || ""
     });
     clearSessionState();
-    el.banLockTitle.textContent = "تم حجب وصولك نهائياً من الموقع";
+    el.banLockTitle.textContent = activeBan.expiresAt ? `⛔ تم حجـبك مؤقتاً (${durText})` : "تم حجب وصولك نهائياً من الموقع";
     el.banLockReason.textContent = `السبب: ${reasonText} (بواسطة: ${activeBan.bannedBy || "الإدارة"})`;
     el.banLockTarget.textContent = activeBan.ip || activeBan.name || activeBan.target || state.currentUser.ip;
     el.banLockOverlay.classList.remove("hidden");
@@ -1924,7 +2459,51 @@ function checkIfCurrentUserBanned() {
     return true;
   }
 
+  const localKick = readLocalKickLock();
+  const remoteKick = state.kickedRecords.find(
+    (k) =>
+      Number(k.expiresAt || 0) > now &&
+      (k.deviceFp === state.currentUser.deviceFp ||
+        (k.ip && k.ip === state.currentUser.ip) ||
+        (k.accountId && state.currentUser.accountId && k.accountId === state.currentUser.accountId) ||
+        (k.name && k.name.toLowerCase() === state.currentUser.name.trim().toLowerCase()))
+  );
+  const activeKick = remoteKick || localKick;
+  if (activeKick && Number(activeKick.expiresAt || 0) > now) {
+    saveLocalKickLock(activeKick);
+    clearSessionState();
+    const updateKickOverlay = () => {
+      const rem = Number(activeKick.expiresAt) - Date.now();
+      if (rem <= 0) {
+        clearInterval(kickCountdownInterval);
+        kickCountdownInterval = null;
+        clearLocalKickLock();
+        el.banLockOverlay.classList.add("hidden");
+        if (!state.isLoggedIn) el.landingScreen.classList.remove("hidden");
+        showToast("✅ انتهت مدة الطرد، يمكنك الدخول الآن");
+        return;
+      }
+      el.banLockTitle.textContent = `🥾 تم طردك مؤقتاً (${activeKick.durationLabel || "مؤقت"})`;
+      el.banLockReason.textContent = `السبب: ${activeKick.reason || "مخالفة قوانين الدردشة"} • بواسطة: ${activeKick.kickedBy || "الإدارة"}`;
+      el.banLockTarget.textContent = `الوقت المتبقي للعودة: ${formatRemainingMs(rem)}`;
+    };
+    updateKickOverlay();
+    clearInterval(kickCountdownInterval);
+    kickCountdownInterval = setInterval(updateKickOverlay, 1000);
+    el.banLockOverlay.classList.remove("hidden");
+    el.landingScreen.classList.add("hidden");
+    el.appShell.classList.add("hidden");
+    state.isLoggedIn = false;
+    removePresenceFromFirebase();
+    return true;
+  }
+
+  clearInterval(kickCountdownInterval);
+  kickCountdownInterval = null;
   el.banLockOverlay.classList.add("hidden");
+  if (!state.isLoggedIn && el.maintenanceOverlay?.classList.contains("hidden")) {
+    el.landingScreen.classList.remove("hidden");
+  }
   return false;
 }
 
@@ -1952,28 +2531,14 @@ function renderTextWithSmileys(container, text) {
   }
 }
 
-function populateBirthdateSelects() {
-  el.guestDaySelect.innerHTML = `<option value="">اليوم</option>`;
-  for (let d = 1; d <= 31; d++) {
+function populateGuestAgeSelect() {
+  if (!el.guestAgeSelect) return;
+  el.guestAgeSelect.innerHTML = `<option value="">اختر العمر...</option>`;
+  for (let age = 18; age <= 65; age++) {
     const o = document.createElement("option");
-    o.value = String(d);
-    o.textContent = String(d);
-    el.guestDaySelect.appendChild(o);
-  }
-  const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-  el.guestMonthSelect.innerHTML = `<option value="">الشهر</option>`;
-  months.forEach((m, idx) => {
-    const o = document.createElement("option");
-    o.value = String(idx + 1);
-    o.textContent = m;
-    el.guestMonthSelect.appendChild(o);
-  });
-  el.guestYearSelect.innerHTML = `<option value="">السنة</option>`;
-  for (let y = 2008; y >= 1965; y--) {
-    const o = document.createElement("option");
-    o.value = String(y);
-    o.textContent = String(y);
-    el.guestYearSelect.appendChild(o);
+    o.value = String(age);
+    o.textContent = `${age} سنة`;
+    el.guestAgeSelect.appendChild(o);
   }
 }
 
@@ -1989,6 +2554,7 @@ function enterChatAsUser(profileUpdates, opts = {}) {
   syncUserCard();
   syncComposerFormatUI();
   updateAdminVisibility();
+  updateDmLockUI();
   rebuildMembersList();
   renderRooms();
   renderMembers();
@@ -1999,24 +2565,30 @@ function enterChatAsUser(profileUpdates, opts = {}) {
   listenUserPromotions();
   updateConnectionLabels();
 
-  if (!opts.silentJoin) {
-    pushRoomMessage(state.activeRoomId, {
-      kind: "join",
-      uid: state.currentUser.uid,
-      name: state.currentUser.name,
-      rank: state.currentUser.rank,
-      avatarUrl: state.currentUser.avatarUrl,
-      color: state.currentUser.color,
-      nickBg: state.currentUser.nickBg,
-      movingNick: state.currentUser.movingNick,
-      nickGif: state.currentUser.nickGif,
-      avatarAnim: state.currentUser.avatarAnim,
-      text: `انضم إلى غرفة ${state.rooms.find((r) => r.id === state.activeRoomId)?.name || "زوزو العرب"}`
-    });
+  if (!opts.silentJoin && !state.currentUser.stealth) {
+    if (state.displaySettings.joinAlerts !== false && state.aiBotSettings.welcomeBot !== false) {
+      pushRoomMessage(state.activeRoomId, {
+        kind: "join",
+        uid: state.currentUser.uid,
+        name: state.currentUser.name,
+        rank: state.currentUser.rank,
+        blueVerified: Boolean(state.currentUser.blueVerified || RANKS[state.currentUser.rank]?.verified),
+        avatarUrl: state.currentUser.avatarUrl,
+        color: state.currentUser.color,
+        ringColor: state.currentUser.ringColor,
+        nickBg: state.currentUser.nickBg,
+        movingNick: state.currentUser.movingNick,
+        nickGif: state.currentUser.nickGif,
+        avatarAnim: state.currentUser.avatarAnim,
+        text: `انضم إلى غرفة ${state.rooms.find((r) => r.id === state.activeRoomId)?.name || "زوزو العرب"}`
+      });
+    }
 
     if (state.currentUser.rank === "site_owner") {
       triggerSiteOwnerEntrance(state.activeRoomId);
     }
+  } else if (state.currentUser.stealth) {
+    showToast("👻 دخلت الغرفة بوضع متخفي بنجاح");
   }
 }
 
@@ -2027,6 +2599,7 @@ function logoutToLanding(clearSession = true) {
   Object.assign(state.currentUser, {
     accountId: "",
     name: "مستخدم",
+    age: "",
     bio: "",
     avatarUrl: "",
     nickBg: "",
@@ -2037,14 +2610,27 @@ function logoutToLanding(clearSession = true) {
     nickPerksGranted: false,
     blueVerified: false,
     avatarAnim: "none",
-    muted: false
+    isDj: false,
+    publicMsgCount: 0,
+    xp: 0,
+    level: 1,
+    diamonds: 0,
+    presenceStatus: "online",
+    stealth: false,
+    dmLocked: false,
+    muted: false,
+    mutedUntil: 0,
+    muteLabel: ""
   });
   el.headerAvatarMenu.classList.add("hidden");
   el.maintenanceOverlay?.classList.add("hidden");
   el.appShell.classList.add("hidden");
   closeModal("adminModal");
+  closeModal("mainMenuModal");
+  closeModal("featureSheetModal");
   closeModal("settingsModal");
   closeModal("nickCustomModal");
+  closeModal("stealthEntranceModal");
   if (!checkIfCurrentUserBanned()) {
     el.landingScreen.classList.remove("hidden");
   }
@@ -2160,7 +2746,7 @@ function switchRoom(room) {
   renderRooms();
   renderMessages();
   toggleSidebar(false);
-  if (state.isLoggedIn && state.currentUser.rank === "site_owner") {
+  if (state.isLoggedIn && state.currentUser.rank === "site_owner" && !state.currentUser.stealth) {
     triggerSiteOwnerEntrance(room.id);
   }
 }
@@ -2169,12 +2755,14 @@ function renderMembers() {
   const term = el.memberSearchInput.value.trim().toLowerCase();
   const seen = new Set();
   const all = [state.currentUser, ...state.members].filter((m) => {
-    if (!m || !m.uid || seen.has(m.uid)) return false;
+    if (!m || !m.uid || m.stealth || seen.has(m.uid)) return false;
     seen.add(m.uid);
+    const bioTxt = (m.bio || "").toLowerCase();
+    const rankTxt = (m.rank === "member" ? "عضو" : (RANKS[m.rank]?.label || "")).toLowerCase();
     return (
       m.name.toLowerCase().includes(term) ||
-      (m.bio || "").toLowerCase().includes(term) ||
-      (RANKS[m.rank]?.label || "").includes(term)
+      bioTxt.includes(term) ||
+      rankTxt.includes(term)
     );
   });
 
@@ -2218,7 +2806,11 @@ function renderMembers() {
       }
       const bioLine = document.createElement("div");
       bioLine.className = "member-bio-line";
-      bioLine.textContent = m.muted ? "🔇 مكتوم مؤقتاً" : `🟢 ${m.bio || rInfo.label}`;
+      const customBio = (m.bio || "").trim();
+      const fallbackRole = rKey === "member" ? "عضو" : rInfo.label;
+      bioLine.textContent = m.muted
+        ? `🔇 مكتوم (${m.muteLabel || "مؤقتاً"})`
+        : `🟢 ${customBio || fallbackRole}`;
       textCol.append(nameRow, bioLine);
       right.appendChild(textCol);
 
@@ -2236,10 +2828,56 @@ function renderMembers() {
 }
 
 /* =====================================================================
-   ملف الشخصي + بطاقة إجراءات العضو
+   ملف الشخصي + بطاقة إجراءات العضو + زوار ملفي
    ===================================================================== */
+function getProfileVisitorKey(userObj) {
+  return safeFbKey(userObj?.accountId || userObj?.uid);
+}
+
+function getMyProfileVisitors(u = state.currentUser) {
+  const keys = Array.from(new Set([getProfileVisitorKey(u), safeFbKey(u?.uid)].filter(Boolean)));
+  const merged = new Map();
+  for (const k of keys) {
+    const bucket = state.profileVisitors[k] || {};
+    for (const v of Object.values(bucket)) {
+      if (!v || !v.name) continue;
+      const dedupeKey = v.accountId || v.uid || v.name;
+      const prev = merged.get(dedupeKey);
+      if (!prev || (v.ts || 0) > (prev.ts || 0)) merged.set(dedupeKey, v);
+    }
+  }
+  return Array.from(merged.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+
+function logProfileVisit(target) {
+  if (!target || !target.uid || isMe(target.uid)) return;
+  if (state.currentUser.stealth) return;
+  if (state.siteSettings.enableProfileVisitors === false) return;
+  const key = getProfileVisitorKey(target);
+  const viewerKey = safeFbKey(state.currentUser.accountId || state.currentUser.uid);
+  const entry = {
+    uid: state.currentUser.uid,
+    accountId: state.currentUser.accountId || "",
+    name: state.currentUser.name,
+    rank: state.currentUser.rank,
+    avatarUrl: state.currentUser.avatarUrl || "",
+    color: state.currentUser.color || "#0284c7",
+    time: formatNow(),
+    ts: Date.now()
+  };
+  const bucket = state.profileVisitors[key] || (state.profileVisitors[key] = {});
+  bucket[viewerKey] = entry;
+  if (rtdb.ready) {
+    const { ref, set } = rtdb.api;
+    set(ref(rtdb.db, `profileVisitors/${key}/${viewerKey}`), stripUndefined(entry)).catch(() => {});
+  }
+}
+
 function openUserProfileModal(member) {
   const target = isMe(member.uid) ? state.currentUser : member;
+  state.profileTargetUid = target.uid;
+  logProfileVisit(target);
+
   el.profileModalAvatar.className = `avatar avatar-xl ${getAvatarAnimClass(target)}`.trim();
   fillAvatarElement(el.profileModalAvatar, target);
 
@@ -2251,19 +2889,32 @@ function openUserProfileModal(member) {
     el.profileModalNameWrap.appendChild(tick);
   }
 
+  const presenceLabels = {
+    online: "متصل أونلاين 🟢",
+    away: "بعيد 🌙",
+    busy: "مشغول ⛔"
+  };
+
+  const roleLabel = target.rank === "member" ? "عضو" : (RANKS[target.rank]?.label || "عضو");
   el.profileModalRank.className = `rank-badge rank-${target.rank || "member"}`;
-  el.profileModalRank.textContent = RANKS[target.rank]?.label || "عضو";
+  el.profileModalRank.textContent = roleLabel;
   el.profileModalStatus.textContent = target.muted
-    ? "🔇 مكتوم"
-    : (target.isRegistered ? "عضو مسجل ✓" : (target.nickPerksGranted ? "زائر ممنوح ✨" : "زائر"));
-  el.profileModalBio.textContent = target.bio || "لا توجد نبذة شخصية بعد.";
+    ? `🔇 مكتوم (${target.muteLabel || "مؤقت"})`
+    : roleLabel;
+  el.profileModalBio.textContent = (target.bio || "").trim() || "لا توجد سيرة ذاتية بعد.";
+
+  const targetLikeKey = safeFbKey(target.uid);
+  const likeObj = state.profileLikes[targetLikeKey] || {};
+  const likesCount = Object.keys(likeObj).length;
+  const iLiked = Boolean(likeObj[safeFbKey(state.currentUser.uid)]);
+  const pubCount = Number(target.publicMsgCount || 0);
 
   el.profileModalStats.textContent = "";
   const stats = [
-    { label: "الرتبة", value: RANKS[target.rank]?.label || "عضو" },
-    { label: "التفاعل", value: `المستوى ${target.level || 1} • ${target.xp || 0} XP` },
-    { label: "الحالة", value: target.busy ? "مشغول 🔴" : "متصل أونلاين 🟢" },
-    { label: "الإطار", value: canUseFramePerks(target) ? "مفتوح (نجمة/تاج+) ✨" : "للرتب المرقّاة ⭐" }
+    { label: "الرتبة", value: roleLabel },
+    { label: "المستوى", value: `المستوى ${target.level || 1} • ${pubCount % 10}/10 بالعام` },
+    { label: "الحالة", value: presenceLabels[target.presenceStatus || (target.busy ? "busy" : "online")] || "متصل 🟢" },
+    { label: "الإعجابات ❤️", value: `${likesCount} إعجاب` }
   ];
   for (const st of stats) {
     const box = document.createElement("div");
@@ -2310,6 +2961,71 @@ function openUserProfileModal(member) {
     });
     el.profileModalActions.appendChild(dmBtn);
 
+    if (state.modules.profileLikes !== false) {
+      const likeBtn = document.createElement("button");
+      likeBtn.type = "button";
+      likeBtn.className = `action-popup-btn ${iLiked ? "danger" : "grant"}`;
+      likeBtn.textContent = iLiked ? `💔 إلغاء الإعجاب (${likesCount})` : `❤️ إعجاب بالملف (${likesCount})`;
+      likeBtn.addEventListener("click", () => {
+        const meKey = safeFbKey(state.currentUser.uid);
+        const curBucket = state.profileLikes[targetLikeKey] || (state.profileLikes[targetLikeKey] = {});
+        if (curBucket[meKey]) {
+          delete curBucket[meKey];
+          if (rtdb.ready) {
+            const { ref, remove } = rtdb.api;
+            remove(ref(rtdb.db, `profileLikes/${targetLikeKey}/${meKey}`)).catch(() => {});
+          }
+          showToast("تم إلغاء الإعجاب");
+        } else {
+          curBucket[meKey] = { name: state.currentUser.name, ts: Date.now() };
+          if (rtdb.ready) {
+            const { ref, set } = rtdb.api;
+            set(ref(rtdb.db, `profileLikes/${targetLikeKey}/${meKey}`), { name: state.currentUser.name, ts: Date.now() }).catch(() => {});
+          }
+          showToast(`❤️ تم الإعجاب بملف ${target.name}`);
+        }
+        openUserProfileModal(target);
+      });
+      el.profileModalActions.appendChild(likeBtn);
+    }
+
+    const isFriend = (state.currentUser.friends || []).some((f) => f.uid === target.uid);
+    const friendBtn = document.createElement("button");
+    friendBtn.type = "button";
+    friendBtn.className = "action-popup-btn profile";
+    friendBtn.textContent = isFriend ? "✓ في الأصدقاء (إزالة)" : "👥 إضافة صديق";
+    friendBtn.addEventListener("click", () => {
+      if (isFriend) {
+        state.currentUser.friends = (state.currentUser.friends || []).filter((f) => f.uid !== target.uid);
+        showToast(`تمت إزالة ${target.name} من قائمة الأصدقاء`);
+      } else {
+        state.currentUser.friends = [...(state.currentUser.friends || []), { uid: target.uid, name: target.name, rank: target.rank }];
+        showToast(`👥 تمت إضافة ${target.name} لقائمة أصدقائك`);
+      }
+      saveSessionState();
+      openUserProfileModal(target);
+    });
+    el.profileModalActions.appendChild(friendBtn);
+
+    const isBlocked = (state.currentUser.blockedUids || []).includes(target.uid);
+    const ignoreBtn = document.createElement("button");
+    ignoreBtn.type = "button";
+    ignoreBtn.className = "action-popup-btn";
+    ignoreBtn.textContent = isBlocked ? "🔓 إلغاء التجاهل" : "🚫 تجاهل المستخدم";
+    ignoreBtn.addEventListener("click", () => {
+      if (isBlocked) {
+        state.currentUser.blockedUids = state.currentUser.blockedUids.filter((x) => x !== target.uid);
+        showToast(`تم فك التجاهل عن ${target.name}`);
+      } else {
+        state.currentUser.blockedUids = [...(state.currentUser.blockedUids || []), target.uid];
+        showToast(`🚫 تم تجاهل رسائل ${target.name}`);
+      }
+      saveSessionState();
+      renderMessages();
+      openUserProfileModal(target);
+    });
+    el.profileModalActions.appendChild(ignoreBtn);
+
     if (canActOnTarget(state.currentUser, target) && (hasPerm("mute") || hasPerm("kick") || hasPerm("ban") || hasPerm("grantNickPerks") || hasPerm("editRanks"))) {
       const manageBtn = document.createElement("button");
       manageBtn.type = "button";
@@ -2348,6 +3064,113 @@ function applyRankChangeToTarget(target, nextRank, notifyPromo = true) {
   }
 }
 
+function openChatAvatarCard(member) {
+  if (!el.chatAvatarCardModal) {
+    openMemberActionPopup(member);
+    return;
+  }
+  const target = isMe(member.uid)
+    ? state.currentUser
+    : (state.members.find((m) => m.uid === member.uid) || member);
+  const selfMode = isMe(target.uid);
+  const rKey = RANKS[target.rank] ? target.rank : "member";
+  const rInfo = RANKS[rKey];
+
+  if (el.chatAvatarHeroBg) {
+    if (target.avatarUrl) {
+      el.chatAvatarHeroBg.style.backgroundImage = `url("${target.avatarUrl}")`;
+      el.chatAvatarHeroBg.style.background = "";
+      el.chatAvatarHeroBg.style.backgroundImage = `url("${target.avatarUrl}")`;
+    } else {
+      el.chatAvatarHeroBg.style.backgroundImage = "none";
+      el.chatAvatarHeroBg.style.background = `linear-gradient(135deg, ${target.color || "#0f172a"}, #1e293b)`;
+    }
+  }
+
+  if (el.chatCardAvatar) {
+    el.chatCardAvatar.className = `avatar avatar-xl ${getAvatarAnimClass(target)}`.trim();
+    fillAvatarElement(el.chatCardAvatar, target);
+  }
+
+  if (el.chatCardNameWrap) {
+    el.chatCardNameWrap.textContent = "";
+    el.chatCardNameWrap.appendChild(createStyledNameElement(target, "strong"));
+    if (target.blueVerified || rInfo.verified) {
+      const tick = document.createElement("span");
+      tick.className = "blue-verified-badge";
+      el.chatCardNameWrap.appendChild(tick);
+    }
+  }
+
+  if (el.chatCardSubtitle) {
+    const customBio = (target.bio || "").trim();
+    el.chatCardSubtitle.textContent = customBio || (rKey === "member" ? "عضو" : rInfo.label);
+  }
+
+  if (el.chatCardFlag) {
+    const showFlag = state.modules.geoLocation !== false && state.displaySettings.geoFlag !== false;
+    el.chatCardFlag.classList.toggle("hidden", !showFlag);
+    el.chatCardFlag.textContent = target.countryFlag || "🇮🇶";
+  }
+
+  if (el.chatCardActions) {
+    el.chatCardActions.textContent = "";
+    const addRowBtn = (label, icoChar, icoClass, onClick, extraCls = "") => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `chat-avatar-action-btn ${extraCls}`.trim();
+      const lbl = document.createElement("span");
+      lbl.className = "caa-label";
+      lbl.textContent = label;
+      const ico = document.createElement("span");
+      ico.className = `caa-ico ${icoClass}`;
+      ico.textContent = icoChar;
+      btn.append(lbl, ico);
+      btn.addEventListener("click", onClick);
+      el.chatCardActions.appendChild(btn);
+    };
+
+    if (selfMode) {
+      addRowBtn("عرض الملف الشخصي", "👤", "caa-profile", () => {
+        closeModal("chatAvatarCardModal");
+        openUserProfileModal(state.currentUser);
+      });
+      addRowBtn("تعديل الملف الشخصي", "⚙️", "caa-dm", () => {
+        closeModal("chatAvatarCardModal");
+        openSettingsStudio();
+      });
+      if (isTopAdmin(state.currentUser) || canModerate() || rankLevel(state.currentUser.rank) >= RANKS.host.level) {
+        addRowBtn("الأوامر والصلاحيات", "🛡️", "caa-cmd", () => {
+          closeModal("chatAvatarCardModal");
+          openMemberActionPopup(state.currentUser);
+        }, "staff-cmd");
+      }
+    } else {
+      addRowBtn("عرض الملف الشخصي", "👤", "caa-profile", () => {
+        closeModal("chatAvatarCardModal");
+        openUserProfileModal(target);
+      });
+      addRowBtn("خاص", "💬", "caa-dm", () => {
+        closeModal("chatAvatarCardModal");
+        openDmWithMember(target);
+      });
+
+      const hasStaffCommands =
+        isTopAdmin(state.currentUser) ||
+        canModerate() ||
+        rankLevel(state.currentUser.rank) >= RANKS.host.level;
+      if (hasStaffCommands) {
+        addRowBtn("الأوامر (كتم • طرد • حجب • رتب)", "🛡️", "caa-cmd", () => {
+          closeModal("chatAvatarCardModal");
+          openMemberActionPopup(target);
+        }, "staff-cmd");
+      }
+    }
+  }
+
+  openModal("chatAvatarCardModal");
+}
+
 function openMemberActionPopup(member) {
   const selfMode = isMe(member.uid);
   const target = selfMode ? state.currentUser : member;
@@ -2363,10 +3186,13 @@ function openMemberActionPopup(member) {
     el.actionTargetNameWrap.appendChild(t);
   }
 
+  const targetRoleLabel = target.rank === "member" ? "عضو" : (RANKS[target.rank]?.label || "عضو");
   el.actionTargetRankBadge.className = `rank-badge rank-${target.rank || "member"}`;
-  el.actionTargetRankBadge.textContent = RANKS[target.rank]?.label || "عضو";
-  el.actionTargetStatusTag.textContent = target.isRegistered ? "عضو مسجل" : (target.nickPerksGranted ? "زائر ممنوح اللينك ✨" : "زائر");
-  el.actionTargetBio.textContent = target.bio || "لا توجد نبذة";
+  el.actionTargetRankBadge.textContent = targetRoleLabel;
+  el.actionTargetStatusTag.textContent = target.muted
+    ? `🔇 مكتوم (${target.muteLabel || "مؤقت"})`
+    : (target.nickPerksGranted && target.rank === "member" ? "عضو • لديه اللينك ✨" : targetRoleLabel);
+  el.actionTargetBio.textContent = (target.bio || "").trim() || "لا توجد سيرة ذاتية";
 
   el.memberActionButtonsGrid.textContent = "";
 
@@ -2386,7 +3212,7 @@ function openMemberActionPopup(member) {
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "action-popup-btn primary";
-    editBtn.textContent = "✏️ تعديل الملف وكلمة السر";
+    editBtn.textContent = "✏️ تعديل الملف والسيرة الذاتية";
     editBtn.addEventListener("click", () => {
       closeModal("memberActionModal");
       openSettingsStudio();
@@ -2403,6 +3229,18 @@ function openMemberActionPopup(member) {
         openNickStudio();
       });
       el.memberActionButtonsGrid.appendChild(nickBtn);
+    }
+
+    if (isSiteOwner(state.currentUser) || state.currentUser.rank === "super_admin") {
+      const myDiamondsBtn = document.createElement("button");
+      myDiamondsBtn.type = "button";
+      myDiamondsBtn.className = "action-popup-btn grant";
+      myDiamondsBtn.textContent = `💎 ألماسي (${Number(state.currentUser.diamonds || 0)})`;
+      myDiamondsBtn.addEventListener("click", () => {
+        closeModal("memberActionModal");
+        openAdminDiamondsModal(state.currentUser);
+      });
+      el.memberActionButtonsGrid.appendChild(myDiamondsBtn);
     }
 
     if (isTopAdmin()) {
@@ -2556,18 +3394,31 @@ function openMemberActionPopup(member) {
     el.memberActionButtonsGrid.appendChild(grantBtn);
   }
 
+  if (isSiteOwner(state.currentUser) || state.currentUser.rank === "super_admin") {
+    const diamondsBtn = document.createElement("button");
+    diamondsBtn.type = "button";
+    diamondsBtn.className = "action-popup-btn grant";
+    diamondsBtn.textContent = `💎 منح / تصفير الألماس (${Number(target.diamonds || 0)})`;
+    diamondsBtn.addEventListener("click", () => {
+      closeModal("memberActionModal");
+      openAdminDiamondsModal(target);
+    });
+    el.memberActionButtonsGrid.appendChild(diamondsBtn);
+  }
+
   if (hasPerm("mute") && canAct) {
     const muteBtn = document.createElement("button");
     muteBtn.type = "button";
     muteBtn.className = "action-popup-btn";
-    muteBtn.textContent = target.muted ? "🔊 فك الكتم" : "🔇 كتم";
+    muteBtn.textContent = target.muted ? "🔊 فك الكتم" : "🔇 كتم بمدة";
     muteBtn.addEventListener("click", () => {
-      target.muted = !target.muted;
-      updateRemoteMemberInFirebase(target.uid, { muted: target.muted });
-      addAdminLog(`${target.muted ? "كتم" : "فك كتم"} ${target.name}`);
-      renderMembers();
-      openMemberActionPopup(target);
-      showToast(`${target.muted ? "🔇 تم كتم" : "🔊 تم فك كتم"} ${target.name}`);
+      if (target.muted) {
+        unmuteMember(target);
+        openMemberActionPopup(target);
+      } else {
+        closeModal("memberActionModal");
+        openBanReasonPrompt({ mode: "mute", member: target });
+      }
     });
     el.memberActionButtonsGrid.appendChild(muteBtn);
   }
@@ -2576,14 +3427,10 @@ function openMemberActionPopup(member) {
     const kickBtn = document.createElement("button");
     kickBtn.type = "button";
     kickBtn.className = "action-popup-btn danger";
-    kickBtn.textContent = "🥾 طرد";
+    kickBtn.textContent = "🥾 طرد بمدة محددة";
     kickBtn.addEventListener("click", () => {
-      updateRemoteMemberInFirebase(target.uid, { kicked: true });
-      state.members = state.members.filter((x) => x.uid !== target.uid);
-      addAdminLog(`طرد ${target.name} من الشات`);
       closeModal("memberActionModal");
-      renderMembers();
-      showToast(`🥾 تم طرد ${target.name}`);
+      openBanReasonPrompt({ mode: "kick", member: target });
     });
     el.memberActionButtonsGrid.appendChild(kickBtn);
   }
@@ -2616,9 +3463,142 @@ function openMemberActionPopup(member) {
 /* =====================================================================
    صندوق الرسائل الخاصة (الوارد / طلبات فقط — بدون مجموعات) + الخاص الفعلي
    ===================================================================== */
+function updateDmLockUI() {
+  const myLocked = Boolean(state.currentUser.dmLocked);
+  if (el.mmDmLockBadge) {
+    el.mmDmLockBadge.textContent = myLocked ? "مقفول 🔒" : "مفتوح 🔓";
+    el.mmDmLockBadge.classList.toggle("locked", myLocked);
+  }
+  if (el.mmDmLockText) {
+    el.mmDmLockText.textContent = myLocked ? "فتح الخاص (الخاص مقفول)" : "قفل الخاص";
+  }
+  if (el.dmInboxLockBtn) {
+    el.dmInboxLockBtn.textContent = myLocked ? "🔒 الخاص مقفول — اضغط لفتحه" : "🔓 الخاص مفتوح — اضغط لقفله";
+    el.dmInboxLockBtn.classList.toggle("locked", myLocked);
+  }
+  if (el.dmLockToggleHeaderBtn) {
+    el.dmLockToggleHeaderBtn.textContent = myLocked ? "🔒 الخاص مقفول" : "🔓 خاص مفتوح";
+    el.dmLockToggleHeaderBtn.classList.toggle("locked", myLocked);
+  }
+
+  const dmOpen = el.dmMessagesViewport && !document.getElementById("dmWindowModal")?.classList.contains("hidden");
+  if (dmOpen && state.activeDmUid && state.activeDmUid !== "__system__") {
+    const peer = state.members.find((m) => m.uid === state.activeDmUid);
+    const peerLocked = Boolean(peer?.dmLocked);
+    const blocked = myLocked || peerLocked;
+    if (el.dmLockedNoticeBanner) {
+      el.dmLockedNoticeBanner.classList.toggle("hidden", !blocked);
+      el.dmLockedNoticeBanner.textContent = myLocked
+        ? "🔒 قمت بقفل الخاص حالياً — افتح الخاص لإرسال واستقبال الرسائل الخاصة."
+        : (peerLocked ? `🔒 قام ${peer?.name || "العضو"} بقفل الخاص حالياً — لا يمكن إرسال رسائل له.` : "");
+    }
+    const disableDmInputs = blocked;
+    if (el.dmMessageInput) el.dmMessageInput.disabled = disableDmInputs;
+    if (el.dmPhotoBtn) el.dmPhotoBtn.disabled = disableDmInputs;
+    if (el.dmVideoBtn) el.dmVideoBtn.disabled = disableDmInputs;
+    if (el.dmEmojiBtn) el.dmEmojiBtn.disabled = disableDmInputs;
+    if (el.dmVoiceBtn) el.dmVoiceBtn.disabled = disableDmInputs;
+    const submitBtn = el.dmMessageForm?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = disableDmInputs;
+  } else if (el.dmLockedNoticeBanner) {
+    el.dmLockedNoticeBanner.classList.add("hidden");
+  }
+}
+
+function toggleDmLock() {
+  state.currentUser.dmLocked = !state.currentUser.dmLocked;
+  if (state.currentUser.isRegistered && state.currentUser.accountId) {
+    updateAccountInFirebase(state.currentUser.accountId, { dmLocked: state.currentUser.dmLocked });
+  }
+  saveSessionState();
+  syncPresenceToFirebase();
+  updateDmLockUI();
+  showToast(
+    state.currentUser.dmLocked
+      ? "🔒 تم قفل الخاص — لن يستطيع الأعضاء مراسلتك الآن"
+      : "🔓 تم فتح الخاص — يمكنك الآن إرسال واستقبال الرسائل"
+  );
+}
+
+function renderDmEmojiGrid() {
+  if (!el.dmEmojiGrid) return;
+  el.dmEmojiGrid.textContent = "";
+  for (const token of Object.keys(CLASSIC_SMILEYS)) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "emoji-item";
+    const img = document.createElement("img");
+    img.className = "chat-smiley-img";
+    img.src = CLASSIC_SMILEYS[token];
+    img.alt = token;
+    btn.appendChild(img);
+    btn.addEventListener("click", () => {
+      if (el.dmMessageInput) {
+        el.dmMessageInput.value = `${el.dmMessageInput.value} ${token} `.trimStart();
+        el.dmMessageInput.focus();
+      }
+    });
+    el.dmEmojiGrid.appendChild(btn);
+  }
+  for (const wToken of Object.keys(ANIMATED_WORDS).slice(0, 6)) {
+    const wCfg = ANIMATED_WORDS[wToken];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "word-picker-btn";
+    const span = document.createElement("span");
+    span.className = `chat-word-sticker word-style-${wCfg.style}`;
+    span.textContent = wCfg.text;
+    btn.appendChild(span);
+    btn.addEventListener("click", () => {
+      if (el.dmMessageInput) {
+        el.dmMessageInput.value = `${el.dmMessageInput.value} ${wToken} `.trimStart();
+        el.dmMessageInput.focus();
+      }
+    });
+    el.dmEmojiGrid.appendChild(btn);
+  }
+  const emojis = ["❤️", "😘", "😂", "😍", "🔥", "✨", "💎", "👑", "🌹", "🥳", "🤗", "💯"];
+  for (const em of emojis) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "emoji-item";
+    btn.textContent = em;
+    btn.addEventListener("click", () => {
+      if (el.dmMessageInput) {
+        el.dmMessageInput.value += em;
+        el.dmMessageInput.focus();
+      }
+    });
+    el.dmEmojiGrid.appendChild(btn);
+  }
+}
+
+function sendDmMedia(kind, mediaUrl) {
+  if (!state.activeDmUid || state.activeDmUid === "__system__") return;
+  const peer = state.members.find((m) => m.uid === state.activeDmUid);
+  if (state.currentUser.dmLocked) {
+    showToast("🔒 الخاص لديك مقفول حالياً — افتحه أولاً للإرسال");
+    return;
+  }
+  if (peer?.dmLocked) {
+    showToast(`🔒 قام ${peer.name} بقفل الخاص حالياً`);
+    return;
+  }
+  sendDmPayload({
+    uid: state.currentUser.uid,
+    senderName: state.currentUser.name,
+    kind,
+    mediaUrl,
+    text: kind === "image" ? "🖼️ صورة" : "🎬 مقطع فيديو",
+    time: formatNow(),
+    createdAt: Date.now()
+  });
+}
+
 function renderDmInboxModal() {
   if (!el.dmInboxList) return;
   el.dmInboxList.textContent = "";
+  updateDmLockUI();
 
   const threadKeys = Object.keys(state.dmThreads);
   const rows = [];
@@ -2647,12 +3627,16 @@ function renderDmInboxModal() {
       color: "#0284c7"
     };
     const last = msgs[msgs.length - 1];
+    let snippetTxt = last.text || "";
+    if (last.kind === "voice") snippetTxt = "🎙️ بصمة صوتية";
+    else if (last.kind === "image") snippetTxt = "🖼️ صورة";
+    else if (last.kind === "video") snippetTxt = "🎬 مقطع فيديو";
     rows.push({
       uid: peerUid,
       peer,
       name: peer.name,
-      status: state.members.some((m) => m.uid === peerUid) ? "متصل الآن" : "غير متصل",
-      snippet: last.kind === "voice" ? "🎙️ بصمة صوتية" : (last.text || ""),
+      status: state.members.some((m) => m.uid === peerUid) ? (peer.dmLocked ? "🔒 خاصه مقفول" : "متصل الآن") : "غير متصل",
+      snippet: snippetTxt,
       count: msgs.length,
       isSystem: false
     });
@@ -2660,13 +3644,13 @@ function renderDmInboxModal() {
 
   if (rows.length <= 1 && state.inboxTab === "incoming") {
     for (const m of state.members) {
-      if (rows.some((r) => r.uid === m.uid)) continue;
+      if (m.stealth || rows.some((r) => r.uid === m.uid)) continue;
       rows.push({
         uid: m.uid,
         peer: m,
         name: m.name,
-        status: "متصل الآن",
-        snippet: "اضغط لبدء محادثة خاصة فورية",
+        status: m.dmLocked ? "🔒 خاصه مقفول" : "متصل الآن",
+        snippet: m.dmLocked ? "قام العضو بقفل الخاص" : "اضغط لبدء محادثة خاصة بالصور والفيديو والبصمة",
         count: 0,
         isSystem: false
       });
@@ -2694,7 +3678,7 @@ function renderDmInboxModal() {
       av = document.createElement("span");
       av.className = "avatar";
       av.style.background = "linear-gradient(135deg, #16a34a, #047857)";
-      av.textContent = "🤖";
+      av.textContent = "🛡️";
     } else {
       av = createStyledAvatar(r.peer);
     }
@@ -2736,22 +3720,28 @@ function renderDmInboxModal() {
 }
 
 function openDmWithMember(member) {
-  state.activeDmUid = member.uid;
+  const peer = member.systemThread
+    ? member
+    : (state.members.find((m) => m.uid === member.uid) || member);
+  state.activeDmUid = peer.uid;
   state.dmUnreadTotal = 0;
   updateDmBadge();
-  el.dmPeerAvatar.className = `avatar clickable-avatar ${getAvatarAnimClass(member)}`.trim();
-  if (member.systemThread) {
-    el.dmPeerAvatar.textContent = "🤖";
+  el.dmPeerAvatar.className = `avatar clickable-avatar ${getAvatarAnimClass(peer)}`.trim();
+  if (peer.systemThread) {
+    el.dmPeerAvatar.textContent = "🛡️";
     el.dmPeerAvatar.style.background = "#16a34a";
     el.dmPeerAvatar.onclick = null;
   } else {
-    fillAvatarElement(el.dmPeerAvatar, member);
-    el.dmPeerAvatar.onclick = () => openMemberActionPopup(member);
+    fillAvatarElement(el.dmPeerAvatar, peer);
+    el.dmPeerAvatar.onclick = () => openMemberActionPopup(peer);
   }
-  el.dmPeerName.textContent = `💬 خاص: ${member.name}`;
-  el.dmMessageForm.classList.toggle("hidden", Boolean(member.systemThread));
+  el.dmPeerName.textContent = `💬 خاص: ${peer.name}`;
+  el.dmMessageForm.classList.toggle("hidden", Boolean(peer.systemThread));
+  el.dmEmojiPicker?.classList.add("hidden");
+  renderDmEmojiGrid();
   renderDmMessages();
   openModal("dmWindowModal");
+  updateDmLockUI();
   toggleSidebar(false);
 }
 
@@ -2762,7 +3752,7 @@ function renderDmMessages() {
     const empty = document.createElement("p");
     empty.className = "panel-hint";
     empty.style.textAlign = "center";
-    empty.textContent = "ابدأ المحادثة الخاصة المباشرة الآن... (يمكنك إرسال نص أو بصمة صوتية 🎙️)";
+    empty.textContent = "ابدأ المحادثة الخاصة الآن — يمكنك إرسال نص، سمايلات 😊، صور 📷، فيديو 🎬، أو بصمة صوتية 🎙️";
     el.dmMessagesViewport.appendChild(empty);
     return;
   }
@@ -2770,7 +3760,26 @@ function renderDmMessages() {
     const div = document.createElement("div");
     div.className = `dm-msg ${isMe(m.uid) ? "own" : "other"}`;
 
-    if (m.kind === "voice") {
+    if (m.kind === "image" && m.mediaUrl) {
+      const img = document.createElement("img");
+      img.className = "dm-media-img";
+      img.src = m.mediaUrl;
+      img.alt = "صورة خاصة";
+      img.addEventListener("click", () => {
+        if (el.lightboxImage) {
+          el.lightboxImage.src = m.mediaUrl;
+          openModal("mediaLightbox");
+        }
+      });
+      div.appendChild(img);
+    } else if (m.kind === "video" && m.mediaUrl) {
+      const vid = document.createElement("video");
+      vid.className = "dm-media-video";
+      vid.src = m.mediaUrl;
+      vid.controls = true;
+      vid.playsInline = true;
+      div.appendChild(vid);
+    } else if (m.kind === "voice") {
       if (m.audioUrl) {
         const audio = document.createElement("audio");
         audio.className = "dm-audio-player";
@@ -2810,16 +3819,16 @@ function renderNotificationsModal() {
     const li = document.createElement("li");
     li.className = "notify-card-item";
     const strong = document.createElement("strong");
-    strong.textContent = "🤖 زوزو العرب";
+    strong.textContent = "🔔 زوزو العرب";
     const p = document.createElement("p");
-    p.textContent = "لا توجد إشعارات جديدة حالياً. ستظهر هنا إشعارات الترقية ودخول مالك الموقع.";
+    p.textContent = "لا توجد إشعارات جديدة حالياً. ستظهر هنا إشعارات الترقية وتنبيهات حسابك.";
     li.append(strong, p);
     el.notificationsList.appendChild(li);
     return;
   }
   for (const n of state.notifications) {
     const li = document.createElement("li");
-    li.className = `notify-card-item ${n.type === "promo" ? "promo" : (n.type === "owner" ? "owner" : "")}`;
+    li.className = `notify-card-item ${n.type === "promo" ? "promo" : ""}`;
     const strong = document.createElement("strong");
     strong.textContent = n.title;
     const p = document.createElement("p");
@@ -2836,7 +3845,7 @@ function renderVipMembersModal() {
   const seen = new Set();
   const vips = [state.currentUser, ...state.members]
     .filter((m) => {
-      if (!m || !m.uid || seen.has(m.uid)) return false;
+      if (!m || !m.uid || m.stealth || seen.has(m.uid)) return false;
       seen.add(m.uid);
       return (RANKS[m.rank]?.level || 1) >= 2;
     })
@@ -2953,7 +3962,7 @@ function attachMessageLongPress(bubble, msg, isOwn) {
   };
 
   bubble.addEventListener("touchstart", (e) => {
-    if (e.target.closest("video, .sender-name, .chat-media-img, a")) return;
+    if (e.target.closest("video, .sender-name, .nick-pill-wrap, .chat-media-img, a")) return;
     const t = e.touches[0];
     if (!t) return;
     startX = t.clientX;
@@ -2977,7 +3986,7 @@ function attachMessageLongPress(bubble, msg, isOwn) {
   bubble.addEventListener("touchcancel", cancel);
 
   bubble.addEventListener("mousedown", (e) => {
-    if (e.button !== 0 || e.target.closest("video, .sender-name, .chat-media-img, a")) return;
+    if (e.button !== 0 || e.target.closest("video, .sender-name, .nick-pill-wrap, .chat-media-img, a")) return;
     cancel();
     pressTimer = setTimeout(() => {
       pressTimer = null;
@@ -2997,9 +4006,14 @@ function attachMessageLongPress(bubble, msg, isOwn) {
 
 function renderMessages() {
   const rawList = state.messagesByRoom[state.activeRoomId] || [];
-  const filtered = state.searchTerm
-    ? rawList.filter((m) => (m.text || "").toLowerCase().includes(state.searchTerm.toLowerCase()))
-    : rawList;
+  const blockedSet = new Set(state.currentUser.blockedUids || []);
+  const showJoin = state.chatPrefs.showJoinAlerts !== false && state.displaySettings.joinAlerts !== false;
+  const filtered = rawList.filter((m) => {
+    if (m.uid && blockedSet.has(m.uid) && m.uid !== state.currentUser.uid) return false;
+    if (m.kind === "join" && !showJoin) return false;
+    if (state.searchTerm && !(m.text || "").toLowerCase().includes(state.searchTerm.toLowerCase())) return false;
+    return true;
+  });
 
   el.messagesContainer.textContent = "";
 
@@ -3015,21 +4029,122 @@ function renderMessages() {
     el.messagesContainer.appendChild(emptyRow);
   }
 
+  const uniformLog = state.displaySettings.logStyle === "uniform";
+
   for (const msg of filtered) {
     if (msg.kind === "broadcast") continue;
 
+    if (msg.kind === "system_action") {
+      const row = document.createElement("div");
+      row.className = "message-row system-mod-row";
+      const card = document.createElement("div");
+      card.className = "system-mod-card";
+
+      const head = document.createElement("div");
+      head.className = "system-mod-head";
+      const sysTitle = document.createElement("span");
+      sysTitle.textContent = "🛡️ النظام الرسمي — زوزو العرب";
+      const badge = document.createElement("span");
+      badge.className = `system-mod-badge ${msg.relief ? "relief" : ""}`;
+      badge.textContent = msg.actionLabel || "إجراء إداري";
+      head.append(sysTitle, badge);
+
+      const body = document.createElement("div");
+      body.className = "system-mod-body";
+      body.textContent = msg.text || "";
+
+      const meta = document.createElement("div");
+      meta.className = "system-mod-meta";
+      if (msg.durationLabel) {
+        const dEl = document.createElement("span");
+        dEl.textContent = `⏱️ المدة: ${msg.durationLabel}`;
+        meta.appendChild(dEl);
+      }
+      if (msg.reason) {
+        const rEl = document.createElement("span");
+        rEl.textContent = `📋 السبب: ${msg.reason}`;
+        meta.appendChild(rEl);
+      }
+      if (msg.time) {
+        const tEl = document.createElement("span");
+        tEl.textContent = `🕒 ${msg.time}`;
+        meta.appendChild(tEl);
+      }
+
+      card.append(head, body, meta);
+      row.appendChild(card);
+      el.messagesContainer.appendChild(row);
+      continue;
+    }
+
     if (msg.kind === "join") {
+      const isOwnJoin = isMe(msg.uid);
+      const jRankKey = RANKS[msg.rank] ? msg.rank : "member";
+      const jRankInfo = RANKS[jRankKey];
       const row = document.createElement("div");
       row.className = "message-row join-row";
-      const liveDot = document.createElement("span");
-      liveDot.className = "join-live-dot";
-      const nm = createStyledNameElement(msg, "span");
-      nm.addEventListener("click", () => {
-        openMemberActionPopup(isMe(msg.uid) ? state.currentUser : resolvePeerFromMessage(msg));
+
+      const av = createStyledAvatar(msg);
+      av.classList.add("clickable-avatar");
+      av.title = "عرض الخيارات";
+      av.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openChatAvatarCard(isOwnJoin ? state.currentUser : resolvePeerFromMessage(msg));
       });
-      const txt = document.createElement("span");
-      txt.textContent = msg.text || "انضم للغرفة";
-      row.append(liveDot, nm, txt);
+
+      const col = document.createElement("div");
+      col.className = "join-card-col";
+
+      const nameLine = document.createElement("div");
+      nameLine.className = "join-name-line";
+      if (jRankInfo.level >= 2 && state.displaySettings.rankBorders !== false) {
+        const rankIco = document.createElement("span");
+        rankIco.className = "msg-rank-icon";
+        rankIco.title = jRankInfo.label;
+        rankIco.textContent = jRankInfo.emblem;
+        nameLine.appendChild(rankIco);
+      }
+      const nm = createStyledNameElement(msg, "span");
+      nm.style.cursor = "pointer";
+      nm.title = "اضغط للرد";
+      nm.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setReply({ name: msg.name, text: "أهلاً وسهلاً بك في الغرفة" });
+      });
+      nameLine.appendChild(nm);
+      if (msg.blueVerified || jRankInfo.verified) {
+        const tick = document.createElement("span");
+        tick.className = "blue-verified-badge";
+        nameLine.appendChild(tick);
+      }
+      const colonEl = document.createElement("span");
+      colonEl.className = "message-colon";
+      colonEl.textContent = ":";
+      nameLine.appendChild(colonEl);
+
+      const pillTop = document.createElement("div");
+      pillTop.className = "join-lilac-pill";
+      const bracket1 = document.createElement("span");
+      bracket1.className = "join-bracket-red";
+      bracket1.textContent = "[ رتبة ]";
+      const msgTxt = document.createElement("span");
+      msgTxt.className = "join-msg-violet";
+      msgTxt.textContent = "هذا المستخدم انضم للغرفة";
+      const chk = document.createElement("span");
+      chk.className = "join-check-green";
+      chk.textContent = "✓";
+      pillTop.append(bracket1, msgTxt, chk);
+
+      const pillSub = document.createElement("div");
+      pillSub.className = "join-lilac-pill join-lilac-sub";
+      const bracket2 = document.createElement("span");
+      bracket2.className = "join-bracket-red";
+      const displayRankName = jRankKey === "member" ? "عضو" : jRankInfo.label;
+      bracket2.textContent = `[ ${jRankInfo.emblem} ${displayRankName} ]`;
+      pillSub.appendChild(bracket2);
+
+      col.append(nameLine, pillTop, pillSub);
+      row.append(av, col);
       el.messagesContainer.appendChild(row);
       continue;
     }
@@ -3037,18 +4152,19 @@ function renderMessages() {
     const isOwn = isMe(msg.uid);
     const row = document.createElement("article");
     row.className = "message-row";
+    if (uniformLog) row.style.background = "transparent";
 
     const avatarEl = createStyledAvatar(msg);
     avatarEl.classList.add("clickable-avatar");
-    avatarEl.title = isOwn ? "ملفي الشخصي" : "ملفه الشخصي";
+    avatarEl.title = isOwn ? "ملفي الشخصي" : "عرض الملف الشخصي وخاص";
     avatarEl.addEventListener("click", (e) => {
       e.stopPropagation();
-      openMemberActionPopup(isOwn ? state.currentUser : resolvePeerFromMessage(msg));
+      openChatAvatarCard(isOwn ? state.currentUser : resolvePeerFromMessage(msg));
     });
     row.appendChild(avatarEl);
 
     const rInfo = RANKS[msg.rank] || RANKS.member;
-    if (rInfo.level >= 2) {
+    if (rInfo.level >= 2 && state.displaySettings.rankBorders !== false) {
       const rankIco = document.createElement("span");
       rankIco.className = "msg-rank-icon";
       rankIco.title = rInfo.label;
@@ -3058,7 +4174,7 @@ function renderMessages() {
 
     const bubble = document.createElement("div");
     bubble.className = `message-bubble ${msg.msgBgColor ? "has-custom-bg" : ""}`.trim();
-    if (msg.font) bubble.style.fontFamily = msg.font;
+    if (msg.font && state.addons.fontChanger !== false) bubble.style.fontFamily = msg.font;
     if (msg.msgBgColor) {
       bubble.style.background = msg.msgBgColor;
     }
@@ -3074,11 +4190,20 @@ function renderMessages() {
     line.className = "message-inline-line";
 
     const nameEl = createStyledNameElement(msg, "span");
+    nameEl.style.cursor = "pointer";
+    nameEl.title = "اضغط للرد على الكلام";
     nameEl.addEventListener("click", (e) => {
       e.stopPropagation();
-      openMemberActionPopup(isOwn ? state.currentUser : resolvePeerFromMessage(msg));
+      setReply(msg);
     });
     line.appendChild(nameEl);
+
+    if (msg.isDj && state.siteSettings.enableDjSystem !== false) {
+      const djPill = document.createElement("span");
+      djPill.className = "dj-inline-pill";
+      djPill.textContent = "🎵 DJ";
+      line.appendChild(djPill);
+    }
 
     const colon = document.createElement("span");
     colon.className = "message-colon";
@@ -3328,13 +4453,313 @@ function syncComposerFormatUI() {
 /* =====================================================================
    مركز إدارة وصيانة الموقع (تفتح كصفحة كاملة للمالك / سوبر إدارة / أونر)
    ===================================================================== */
+/* =====================================================================
+   مركز إدارة وصيانة الموقع الاحترافي (مطابق للتصميم الواقعي بالكامل)
+   ===================================================================== */
+function toggleAdminDrawer(forceState) {
+  if (!el.adminSideDrawer) return;
+  const isOpen = typeof forceState === "boolean"
+    ? forceState
+    : !el.adminSideDrawer.classList.contains("open");
+  el.adminSideDrawer.classList.toggle("open", isOpen);
+  el.adminDrawerBackdrop?.classList.toggle("visible", isOpen);
+}
+
+function switchAdminSection(secKey) {
+  const key = ADMIN_SECTION_TITLES[secKey] ? secKey : "dashboard";
+  state.activeAdminSec = key;
+
+  document.querySelectorAll(".admin-sec-panel").forEach((sec) => {
+    sec.classList.toggle("hidden", sec.id !== `adminSec-${key}`);
+  });
+  document.querySelectorAll("[data-adminsec]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.adminsec === key);
+  });
+  if (key.startsWith("sys-") && el.adminSystemSubmenu) {
+    el.adminSystemSubmenu.classList.remove("hidden");
+    el.adminSystemAccordionBtn?.setAttribute("aria-expanded", "true");
+  }
+  if (el.adminSectionHeading) {
+    el.adminSectionHeading.textContent = ADMIN_SECTION_TITLES[key] || "لوحة التحكم";
+  }
+  if (window.innerWidth < 860) toggleAdminDrawer(false);
+}
+
+function switchRegSubTab(subKey) {
+  state.activeRegSubTab = subKey;
+  document.querySelectorAll("[data-regtab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.regtab === subKey);
+  });
+  document.getElementById("regSubGeneral")?.classList.toggle("hidden", subKey !== "general");
+  document.getElementById("regSubGuest")?.classList.toggle("hidden", subKey !== "guest");
+  document.getElementById("regSubCommands")?.classList.toggle("hidden", subKey !== "commands");
+  document.getElementById("regSubBridge")?.classList.toggle("hidden", subKey !== "bridge");
+}
+
+function renderAdminAddonsList() {
+  if (!el.adminAddonsList) return;
+  el.adminAddonsList.textContent = "";
+  for (const addon of DEFAULT_ADDONS) {
+    const enabled = state.addons[addon.id] !== false;
+    const row = document.createElement("div");
+    row.className = "addon-item-card";
+
+    const actions = document.createElement("div");
+    actions.className = "addon-actions-left";
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = `addon-sq-btn ${enabled ? "del" : "enable"}`;
+    toggleBtn.title = enabled ? "إيقاف الإضافة" : "تفعيل الإضافة";
+    toggleBtn.textContent = enabled ? "⏻" : "✓";
+    toggleBtn.addEventListener("click", () => {
+      state.addons[addon.id] = !enabled;
+      syncSystemToFirebase();
+      applyRuntimeAddonModuleUI();
+      addAdminLog(`${state.addons[addon.id] ? "تفعيل" : "إيقاف"} إضافة (${addon.name})`);
+      renderAdminAddonsList();
+      showToast(`${state.addons[addon.id] ? "✅ تم تفعيل" : "⛔ تم إيقاف"} ${addon.name}`);
+    });
+
+    const gearBtn = document.createElement("button");
+    gearBtn.type = "button";
+    gearBtn.className = "addon-sq-btn gear";
+    gearBtn.title = "إعدادات الإضافة";
+    gearBtn.textContent = "⚙";
+    gearBtn.addEventListener("click", () => {
+      if (addon.id === "voiceRooms") switchAdminSection("music");
+      else if (addon.id === "sakratLogin") switchAdminSection("sys-registration");
+      else if (addon.id === "sakratRoom") switchAdminSection("rooms");
+      else switchAdminSection("sys-chat");
+    });
+
+    actions.append(toggleBtn, gearBtn);
+
+    const info = document.createElement("div");
+    info.className = "addon-info-right";
+    const textWrap = document.createElement("div");
+    textWrap.className = "addon-title-wrap";
+    const nm = document.createElement("strong");
+    nm.textContent = addon.name;
+    const ds = document.createElement("small");
+    ds.textContent = `${addon.desc} • ${enabled ? "مفعّلة" : "متوقفة"}`;
+    textWrap.append(nm, ds);
+
+    const thumb = document.createElement("span");
+    thumb.className = "addon-thumb-box";
+    thumb.textContent = addon.icon;
+
+    info.append(textWrap, thumb);
+    row.append(actions, info);
+    el.adminAddonsList.appendChild(row);
+  }
+}
+
+function renderAdminActiveKicks() {
+  if (!el.adminActiveKicksList) return;
+  el.adminActiveKicksList.textContent = "";
+  const now = Date.now();
+  const activeKicks = state.kickedRecords.filter((k) => Number(k.expiresAt || 0) > now);
+  if (!activeKicks.length) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    li.textContent = "✅ لا يوجد أي عضو مطرود حالياً.";
+    el.adminActiveKicksList.appendChild(li);
+    return;
+  }
+  for (const k of activeKicks) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    const infoWrap = document.createElement("div");
+    const txt = document.createElement("div");
+    txt.innerHTML = `🥾 <strong>${k.name || "مستخدم"}</strong> (${k.durationLabel || "مؤقت"}) • المتبقي: <strong>${formatRemainingMs(Number(k.expiresAt) - now)}</strong>`;
+    const meta = document.createElement("span");
+    meta.className = "ban-reason-pill";
+    meta.textContent = `السبب: ${k.reason || "مخالفة القوانين"} • بواسطة: ${k.kickedBy || "الإدارة"}`;
+    infoWrap.append(txt, meta);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mini-action-btn gold";
+    btn.textContent = "فك الطرد";
+    btn.disabled = !hasPerm("kick");
+    btn.addEventListener("click", () => unkickRecord(k));
+    li.append(infoWrap, btn);
+    el.adminActiveKicksList.appendChild(li);
+  }
+}
+
+function renderAdminActiveMutes() {
+  if (!el.adminActiveMutesList) return;
+  el.adminActiveMutesList.textContent = "";
+  const now = Date.now();
+  const mutedList = state.members.filter((m) => m.muted && (!m.mutedUntil || m.mutedUntil > now));
+  if (!mutedList.length) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    li.textContent = "✅ لا يوجد أي عضو مكتوم حالياً.";
+    el.adminActiveMutesList.appendChild(li);
+    return;
+  }
+  for (const m of mutedList) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    const info = document.createElement("span");
+    const remTxt = m.mutedUntil > now ? ` • المتبقي ${formatRemainingMs(m.mutedUntil - now)}` : "";
+    info.textContent = `🔇 ${m.name} (${RANKS[m.rank]?.label || "عضو"}) — ${m.muteLabel || "دائم"}${remTxt}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mini-action-btn";
+    btn.textContent = "فك الكتم";
+    btn.disabled = !canActOnTarget(state.currentUser, m) || !hasPerm("mute");
+    btn.addEventListener("click", () => unmuteMember(m));
+    li.append(info, btn);
+    el.adminActiveMutesList.appendChild(li);
+  }
+}
+
+function renderAdminContacts() {
+  if (!el.adminContactsList) return;
+  el.adminContactsList.textContent = "";
+  if (!state.supportContacts.length) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    li.textContent = "لا توجد رسائل تواصل أو بلاغات واردة من الأعضاء حالياً.";
+    el.adminContactsList.appendChild(li);
+    return;
+  }
+  for (const c of state.supportContacts) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    li.style.flexDirection = "column";
+    li.style.alignItems = "stretch";
+    li.style.gap = "6px";
+
+    const head = document.createElement("div");
+    head.style.display = "flex";
+    head.style.justifyContent = "space-between";
+    head.style.alignItems = "center";
+    const sender = document.createElement("strong");
+    sender.textContent = `✉️ ${c.name || "مستخدم"} (${c.time || ""})`;
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "mini-action-btn danger";
+    delBtn.textContent = "حذف";
+    delBtn.addEventListener("click", () => {
+      state.supportContacts = state.supportContacts.filter((x) => x.id !== c.id);
+      if (rtdb.ready && c.id) {
+        const { ref, remove } = rtdb.api;
+        remove(ref(rtdb.db, `supportContacts/${c.id}`)).catch(() => {});
+      }
+      renderAdminContacts();
+    });
+    head.append(sender, delBtn);
+
+    const body = document.createElement("div");
+    body.style.fontSize = "0.84rem";
+    body.textContent = c.message || "";
+    li.append(head, body);
+    el.adminContactsList.appendChild(li);
+  }
+}
+
+function renderAdminDjMembers(allTargets) {
+  if (!el.adminDjMembersList) return;
+  el.adminDjMembersList.textContent = "";
+  for (const m of allTargets) {
+    const li = document.createElement("li");
+    li.className = "board-item";
+    const nm = document.createElement("span");
+    nm.textContent = `${m.isDj ? "🎵 " : ""}${m.name} (${RANKS[m.rank]?.label || "عضو"})`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `mini-action-btn ${m.isDj ? "danger" : "gold"}`;
+    btn.textContent = m.isDj ? "إزالة شارة DJ" : "منح شارة DJ 🎵";
+    btn.addEventListener("click", () => {
+      m.isDj = !m.isDj;
+      if (isMe(m.uid)) {
+        syncPresenceToFirebase();
+        saveSessionState();
+      } else {
+        updateRemoteMemberInFirebase(m.uid, { isDj: m.isDj });
+      }
+      addAdminLog(`${m.isDj ? "منح" : "إزالة"} شارة DJ لـ ${m.name}`);
+      renderAdminDjMembers(allTargets);
+      showToast(`${m.isDj ? "🎵 تم منح" : "تمت إزالة"} شارة DJ لـ ${m.name}`);
+    });
+    li.append(nm, btn);
+    el.adminDjMembersList.appendChild(li);
+  }
+}
+
 function renderAdminModal() {
+  if (el.adminTopAvatar) {
+    el.adminTopAvatar.className = `avatar avatar-sm ${getAvatarAnimClass(state.currentUser)}`.trim();
+    fillAvatarElement(el.adminTopAvatar, state.currentUser);
+  }
+
+  /* مزامنة كافة حقول الإعدادات */
   if (el.maintenanceModeToggle) el.maintenanceModeToggle.checked = state.maintenanceMode;
+  if (el.maintenanceModeSelect) el.maintenanceModeSelect.value = state.maintenanceMode ? "on" : "off";
   if (el.maintenanceMessageInput) el.maintenanceMessageInput.value = state.maintenanceMessage;
+  if (el.adminSiteNameInput) el.adminSiteNameInput.value = state.siteSettings.siteName || "شات زوزو العرب";
+  if (el.adminSiteSloganInput) el.adminSiteSloganInput.value = state.siteSettings.slogan || "";
+
+  if (el.allowRegistrationSelect) el.allowRegistrationSelect.value = state.siteSettings.allowRegistration === false ? "no" : "yes";
+  if (el.minPassLenSelect) el.minPassLenSelect.value = String(state.siteSettings.minPassLen || 4);
   if (el.allowGuestsToggle) el.allowGuestsToggle.checked = state.allowGuests;
+  if (el.allowGuestsSelect) el.allowGuestsSelect.value = state.allowGuests ? "yes" : "no";
+  if (el.maxGuestIpPerDaySelect) el.maxGuestIpPerDaySelect.value = String(state.siteSettings.maxGuestsPerIpDay || 5);
+
+  if (el.displayLogStyleSelect) el.displayLogStyleSelect.value = state.displaySettings.logStyle || "bicolor";
+  if (el.displayRankBordersSelect) el.displayRankBordersSelect.value = state.displaySettings.rankBorders === false ? "no" : "yes";
+  if (el.displayGeoFlagSelect) el.displayGeoFlagSelect.value = state.displaySettings.geoFlag === false ? "no" : "yes";
+  if (el.displayJoinAlertsSelect) el.displayJoinAlertsSelect.value = state.displaySettings.joinAlerts === false ? "no" : "yes";
+
   if (el.slowModeToggle) el.slowModeToggle.checked = state.slowMode;
   if (el.blockLinksToggle) el.blockLinksToggle.checked = state.blockLinks;
+  if (el.securityFloodSecSelect) el.securityFloodSecSelect.value = String(state.siteSettings.floodMs || 1600);
+  if (el.securityMaxLoginSelect) el.securityMaxLoginSelect.value = String(state.siteSettings.maxLoginAttempts || 10);
+
+  if (el.aiWelcomeBotToggle) el.aiWelcomeBotToggle.checked = state.aiBotSettings.welcomeBot !== false;
+  if (el.aiAutoModToggle) el.aiAutoModToggle.checked = state.aiBotSettings.autoMod !== false;
+
   if (el.allowPublicMediaToggle) el.allowPublicMediaToggle.checked = state.allowPublicMedia;
+  if (el.allowYoutubeShareToggle) el.allowYoutubeShareToggle.checked = state.siteSettings.allowYoutube !== false;
+  if (el.allowDmVoiceToggle) el.allowDmVoiceToggle.checked = state.siteSettings.allowDmVoice !== false;
+
+  if (el.delaySessionMinSelect) el.delaySessionMinSelect.value = String(state.siteSettings.sessionTimeoutMin || 10);
+  if (el.delayAnnounceSecSelect) el.delayAnnounceSecSelect.value = String(state.siteSettings.announceDurationMs || 8000);
+
+  if (el.modProfileLikesSelect) el.modProfileLikesSelect.value = state.modules.profileLikes === false ? "off" : "on";
+  if (el.modChatRoomsSelect) el.modChatRoomsSelect.value = state.modules.chatRooms === false ? "off" : "on";
+  if (el.modGeoLocationSelect) el.modGeoLocationSelect.value = state.modules.geoLocation === false ? "off" : "on";
+  if (el.modCookiesSelect) el.modCookiesSelect.value = state.modules.cookies === false ? "off" : "on";
+
+  const canEditStore = isSiteOwner(state.currentUser) || state.currentUser.rank === "super_admin";
+  if (el.priceVerifyInput) { el.priceVerifyInput.value = String(state.storePrices.verify ?? 80); el.priceVerifyInput.disabled = !canEditStore; }
+  if (el.priceRoomInput) { el.priceRoomInput.value = String(state.storePrices.room ?? 60); el.priceRoomInput.disabled = !canEditStore; }
+  if (el.priceGlowInput) { el.priceGlowInput.value = String(state.storePrices.glow ?? 35); el.priceGlowInput.disabled = !canEditStore; }
+  if (el.priceLinkInput) { el.priceLinkInput.value = String(state.storePrices.link ?? 45); el.priceLinkInput.disabled = !canEditStore; }
+  if (el.priceStarRankInput) { el.priceStarRankInput.value = String(state.storePrices.starRank ?? 120); el.priceStarRankInput.disabled = !canEditStore; }
+  if (el.saveStorePricesBtn) el.saveStorePricesBtn.disabled = !canEditStore;
+
+  if (el.defaultProfileModeSelect) el.defaultProfileModeSelect.value = state.siteSettings.defaultProfileMode || "enhanced";
+  if (el.enableProfileVisitorsToggle) el.enableProfileVisitorsToggle.checked = state.siteSettings.enableProfileVisitors !== false;
+  if (el.enableAvatarGlowToggle) el.enableAvatarGlowToggle.checked = state.siteSettings.enableAvatarGlow !== false;
+
+  if (el.enableRadioPlayerToggle) el.enableRadioPlayerToggle.checked = state.siteSettings.enableRadio !== false;
+  if (el.radioStationSelect) el.radioStationSelect.value = state.siteSettings.radioStation || "chill";
+  if (el.enableDjSystemToggle) el.enableDjSystemToggle.checked = state.siteSettings.enableDjSystem !== false;
+
+  if (el.pageRulesInput) el.pageRulesInput.value = state.siteSettings.rulesPage || "";
+  if (el.pageAboutInput) el.pageAboutInput.value = state.siteSettings.aboutPage || "";
+  if (el.phantomCountInput) el.phantomCountInput.value = String(state.siteSettings.phantomCount || 0);
+
+  if (el.cacheInfoSummary) {
+    const totalMsgs = Object.values(state.messagesByRoom).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+    el.cacheInfoSummary.textContent = `📦 الرسائل المخزنة بالذاكرة: ${totalMsgs} رسالة • الحسابات المخزنة مؤقتاً: ${state.registeredAccounts.length} حساب.`;
+  }
 
   if (el.adminStatsGrid) {
     el.adminStatsGrid.textContent = "";
@@ -3358,12 +4783,24 @@ function renderAdminModal() {
     }
   }
 
+  if (el.adminDashboardRecentLogs) {
+    el.adminDashboardRecentLogs.textContent = "";
+    for (const log of state.adminLogs.slice(0, 5)) {
+      const li = document.createElement("li");
+      li.className = "board-item";
+      li.style.fontSize = "0.78rem";
+      li.textContent = log;
+      el.adminDashboardRecentLogs.appendChild(li);
+    }
+  }
+
+  const memberTerm = (el.adminMemberSearchInput?.value || "").trim().toLowerCase();
   el.adminMembersList.textContent = "";
   const seen = new Set();
   const allTargets = [state.currentUser, ...state.members].filter((m) => {
     if (!m || !m.uid || seen.has(m.uid)) return false;
     seen.add(m.uid);
-    return true;
+    return !memberTerm || (m.name || "").toLowerCase().includes(memberTerm);
   });
 
   const canChangeAnyPass = isSiteOwner(state.currentUser) || (state.currentUser.rank === "super_admin" && hasPerm("changePasswords"));
@@ -3394,7 +4831,7 @@ function renderAdminModal() {
 
     const metaTag = document.createElement("span");
     metaTag.style.fontSize = "0.72rem";
-    metaTag.style.color = m.rank === "site_owner" ? "#fde68a" : "#94a3b8";
+    metaTag.style.color = m.rank === "site_owner" ? "#b45309" : "#64748b";
     metaTag.textContent = m.rank === "site_owner"
       ? "🔱 مالك الموقع (رتبة واحدة محصّنة)"
       : `IP: ${m.ip || "—"}`;
@@ -3469,17 +4906,26 @@ function renderAdminModal() {
       controls.appendChild(passBtn);
     }
 
+    if (isSiteOwner(state.currentUser) || state.currentUser.rank === "super_admin") {
+      const diamondsBtn = document.createElement("button");
+      diamondsBtn.type = "button";
+      diamondsBtn.className = "mini-action-btn gold";
+      diamondsBtn.textContent = `💎 ألماس (${Number(m.diamonds || 0)})`;
+      diamondsBtn.addEventListener("click", () => openAdminDiamondsModal(m));
+      controls.appendChild(diamondsBtn);
+    }
+
     const muteBtn = document.createElement("button");
     muteBtn.type = "button";
     muteBtn.className = "mini-action-btn";
-    muteBtn.textContent = m.muted ? "فك كتم" : "كتم";
+    muteBtn.textContent = m.muted ? "فك كتم" : "كتم بمدة";
     muteBtn.disabled = !canAct || !hasPerm("mute");
     muteBtn.addEventListener("click", () => {
-      m.muted = !m.muted;
-      updateRemoteMemberInFirebase(m.uid, { muted: m.muted });
-      addAdminLog(`${m.muted ? "كتم" : "فك كتم"} ${m.name}`);
-      renderMembers();
-      renderAdminModal();
+      if (m.muted) {
+        unmuteMember(m);
+      } else {
+        openBanReasonPrompt({ mode: "mute", member: m });
+      }
     });
     controls.appendChild(muteBtn);
 
@@ -3487,16 +4933,9 @@ function renderAdminModal() {
       const kickBtn = document.createElement("button");
       kickBtn.type = "button";
       kickBtn.className = "mini-action-btn danger";
-      kickBtn.textContent = "طرد";
+      kickBtn.textContent = "طرد بمدة";
       kickBtn.disabled = !canAct || !hasPerm("kick");
-      kickBtn.addEventListener("click", () => {
-        updateRemoteMemberInFirebase(m.uid, { kicked: true });
-        state.members = state.members.filter((x) => x.uid !== m.uid);
-        addAdminLog(`طرد ${m.name} من الغرفة`);
-        renderMembers();
-        renderAdminModal();
-        showToast(`تم طرد ${m.name}`);
-      });
+      kickBtn.addEventListener("click", () => openBanReasonPrompt({ mode: "kick", member: m }));
       controls.appendChild(kickBtn);
     }
 
@@ -3520,9 +4959,11 @@ function renderAdminModal() {
     el.adminMembersList.appendChild(card);
   }
 
-  /* حسابات مسجلة غير متصلة حالياً (للترقية أو سحب الرتبة أو تغيير كلمة السر) */
+  /* حسابات مسجلة غير متصلة حالياً */
   const offlineAccounts = state.registeredAccounts.filter(
-    (acc) => acc.rank !== "site_owner" && !allTargets.some((m) => (m.accountId && m.accountId === acc.accountId) || m.name === acc.name)
+    (acc) => acc.rank !== "site_owner"
+      && !allTargets.some((m) => (m.accountId && m.accountId === acc.accountId) || m.name === acc.name)
+      && (!memberTerm || (acc.name || "").toLowerCase().includes(memberTerm))
   );
   if (offlineAccounts.length) {
     const sep = document.createElement("li");
@@ -3546,7 +4987,7 @@ function renderAdminModal() {
       left.append(nm, offPill);
       const meta = document.createElement("span");
       meta.style.fontSize = "0.72rem";
-      meta.style.color = "#94a3b8";
+      meta.style.color = "#64748b";
       meta.textContent = `${RANKS[acc.rank]?.emblem || ""} ${RANKS[acc.rank]?.label || "عضو"}`;
       top.append(left, meta);
 
@@ -3587,6 +5028,15 @@ function renderAdminModal() {
           showToast(`⬇️ تم سحب الرتبة من حساب ${acc.name}`);
         });
         controls.appendChild(stripBtn);
+      }
+
+      if (isSiteOwner(state.currentUser) || state.currentUser.rank === "super_admin") {
+        const dBtn = document.createElement("button");
+        dBtn.type = "button";
+        dBtn.className = "mini-action-btn gold";
+        dBtn.textContent = `💎 ألماس (${Number(acc.diamonds || 0)})`;
+        dBtn.addEventListener("click", () => openAdminDiamondsModal(acc));
+        controls.appendChild(dBtn);
       }
 
       if (canChangeAnyPass && (isSiteOwner(state.currentUser) || acc.rank !== "super_admin")) {
@@ -3905,12 +5355,489 @@ function renderAdminModal() {
     li.textContent = log;
     el.adminLogsList.appendChild(li);
   }
+
+  renderAdminActiveKicks();
+  renderAdminActiveMutes();
+  renderAdminContacts();
+  renderAdminAddonsList();
+  renderAdminDjMembers(allTargets);
+  switchAdminSection(state.activeAdminSec || "dashboard");
+}
+
+/* =====================================================================
+   القائمة الرئيسية والنوافذ الواقعية (بدون ثيمات وبدون وضع ليلي)
+   ===================================================================== */
+function renderMainMenu() {
+  const u = state.currentUser;
+  if (el.menuHeroName) el.menuHeroName.textContent = u.name;
+  const statusLabels = { online: "متصل الآن 🟢", away: "بعيد 🌙", busy: "مشغول ⛔" };
+  const activePresence = statusLabels[u.presenceStatus] ? u.presenceStatus : "online";
+  if (el.menuHeroPresence) el.menuHeroPresence.textContent = statusLabels[activePresence];
+  if (el.menuHeroAvatar) {
+    el.menuHeroAvatar.className = `avatar avatar-lg ${getAvatarAnimClass(u)}`.trim();
+    fillAvatarElement(el.menuHeroAvatar, u);
+  }
+  if (el.menuHeroDiamonds) el.menuHeroDiamonds.textContent = String(Number(u.diamonds || 0));
+  const pubCount = Number(u.publicMsgCount || 0);
+  const prog = pubCount % 10;
+  if (el.menuHeroLevelText) el.menuHeroLevelText.textContent = `المستوى ${u.level || 1} • ${prog}/10 بالعام`;
+  if (el.menuHeroXpFill) el.menuHeroXpFill.style.width = `${prog * 10}%`;
+  if (el.mmProfileStyleTag) el.mmProfileStyleTag.textContent = u.profileStyle === "standard" ? "عادي" : "مطوّر";
+
+  const visitorsCount = getMyProfileVisitors(u).length;
+  if (el.mmVisitorsCountBadge) {
+    el.mmVisitorsCountBadge.classList.toggle("hidden", visitorsCount === 0);
+    el.mmVisitorsCountBadge.textContent = String(visitorsCount);
+  }
+
+  document.querySelectorAll("#menuStatusPills .mstatus-pill").forEach((pill) => {
+    pill.classList.toggle("active", pill.dataset.ustatus === activePresence);
+  });
+  updateDmLockUI();
+  updateAdminVisibility();
+}
+
+function openMainMenu() {
+  renderMainMenu();
+  openModal("mainMenuModal");
+}
+
+function openFeatureSheet(sheetType) {
+  if (!el.featureSheetModal || !el.featureSheetBody) return;
+  const u = state.currentUser;
+  el.featureSheetBody.textContent = "";
+
+  const setHead = (ico, title) => {
+    if (el.featureSheetIcon) el.featureSheetIcon.textContent = ico;
+    if (el.featureSheetTitle) el.featureSheetTitle.textContent = title;
+  };
+
+  if (sheetType === "shop") {
+    setHead("💎", "متجر المميزات الملكي بالألماس");
+    const prices = state.storePrices || DEFAULT_STORE_PRICES;
+    const items = [
+      { id: "verify", icon: "☑️", title: "شارة التوثيق الزرقاء ✓", desc: "تظهر بجانب اسمك في الغرف وقائمة الأعضاء", cost: Number(prices.verify ?? 80), owned: Boolean(u.blueVerified) },
+      { id: "room", icon: "🏠", title: "امتلاك وإنشاء غرفة خاصة", desc: "افتح غرفة دردشة باسمك وإدارتك الكاملة", cost: Number(prices.room ?? 60), owned: false },
+      { id: "glow", icon: "✨", title: "إطار ماسي وهالة مضيئة", desc: "إطار أنيق متحرك حول صورتك الشخصية", cost: Number(prices.glow ?? 35), owned: u.avatarAnim === "crystal-ice" },
+      { id: "link", icon: "🌟", title: "فتح استوديو النك والزخارف", desc: "تحكم كامل في ألوان الاسم والخلفيات والزخارف", cost: Number(prices.link ?? 45), owned: canUseNickStudio(u) },
+      { id: "starRank", icon: "⭐", title: "ترقية فورية إلى رتبة نجمة", desc: "رتبة مميزة مع توثيق أزرق دائم بالحساب", cost: Number(prices.starRank ?? 120), owned: rankLevel(u.rank) >= RANKS.verified.level }
+    ];
+
+    const hero = document.createElement("div");
+    hero.className = "store-hero-wallet";
+    hero.innerHTML = `
+      <div>
+        <small>رصيد محفظتك الحالي</small>
+        <strong>${Number(u.diamonds || 0)} 💎 ألماسة</strong>
+      </div>
+      <span class="store-hero-badge">الشراء بالألماس فقط</span>`;
+    el.featureSheetBody.appendChild(hero);
+
+    const grid = document.createElement("div");
+    grid.className = "store-pro-grid";
+    for (const item of items) {
+      const card = document.createElement("div");
+      card.className = "store-pro-card";
+
+      const main = document.createElement("div");
+      main.className = "store-pro-main";
+      const ico = document.createElement("div");
+      ico.className = "store-pro-icon";
+      ico.textContent = item.icon;
+      const txt = document.createElement("div");
+      txt.className = "store-pro-text";
+      txt.innerHTML = `<strong>${item.title}</strong><small>${item.desc}</small>`;
+      main.append(ico, txt);
+
+      const act = document.createElement("div");
+      act.className = "store-pro-actions";
+      const pricePill = document.createElement("span");
+      pricePill.className = "store-price-pill";
+      pricePill.textContent = `${item.cost} 💎`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "store-buy-btn";
+      btn.textContent = item.owned ? "مملوك ✓" : "شراء";
+      btn.disabled = item.owned;
+      btn.addEventListener("click", () => {
+        if ((u.diamonds || 0) < item.cost) {
+          showToast(`💎 رصيد الألماس لا يكفي (تحتاج ${item.cost} 💎 — تُمنح من المالك أو سوبر الإدارة)`);
+          return;
+        }
+        u.diamonds -= item.cost;
+        if (item.id === "verify") u.blueVerified = true;
+        if (item.id === "glow") u.avatarAnim = "crystal-ice";
+        if (item.id === "link") u.nickPerksGranted = true;
+        if (item.id === "starRank") {
+          u.rank = "verified";
+          u.blueVerified = true;
+        }
+        if (u.isRegistered && u.accountId) {
+          updateAccountInFirebase(u.accountId, {
+            diamonds: u.diamonds,
+            diamondsUpdatedAt: Date.now(),
+            blueVerified: u.blueVerified,
+            avatarAnim: u.avatarAnim,
+            nickPerksGranted: u.nickPerksGranted,
+            rank: u.rank
+          });
+        }
+        saveSessionState();
+        syncUserCard();
+        syncPresenceToFirebase();
+        renderMembers();
+        renderMainMenu();
+        if (item.id === "room") {
+          closeModal("featureSheetModal");
+          closeModal("mainMenuModal");
+          openModal("createRoomModal");
+          showToast(`🏠 تم خصم ${item.cost} 💎 — أنشئ غرفتك الآن!`);
+          return;
+        }
+        openFeatureSheet("shop");
+        showToast(`🎉 تم الشراء بنجاح! المتبقي ${u.diamonds} 💎`);
+      });
+      act.append(pricePill, btn);
+      card.append(main, act);
+      grid.appendChild(card);
+    }
+    el.featureSheetBody.appendChild(grid);
+  } else if (sheetType === "friends") {
+    setHead("👥", "قائمة الأصدقاء");
+    const list = u.friends || [];
+    if (!list.length) {
+      el.featureSheetBody.innerHTML = `<p class="admin-muted-note">لا يوجد أصدقاء مضافون بعد. افتح الملف الشخصي لأي عضو واضغط "إضافة صديق".</p>`;
+    } else {
+      for (const f of list) {
+        const row = document.createElement("div");
+        row.className = "sheet-item-card";
+        const nm = document.createElement("strong");
+        nm.textContent = `👤 ${f.name}`;
+        const btns = document.createElement("div");
+        btns.style.display = "flex";
+        btns.style.gap = "6px";
+        const dmBtn = document.createElement("button");
+        dmBtn.type = "button";
+        dmBtn.className = "mini-action-btn";
+        dmBtn.textContent = "مراسلة";
+        dmBtn.addEventListener("click", () => {
+          closeModal("featureSheetModal");
+          closeModal("mainMenuModal");
+          openDmWithMember(f);
+        });
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-action-btn danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => {
+          u.friends = u.friends.filter((x) => x.uid !== f.uid);
+          saveSessionState();
+          openFeatureSheet("friends");
+        });
+        btns.append(dmBtn, delBtn);
+        row.append(nm, btns);
+        el.featureSheetBody.appendChild(row);
+      }
+    }
+  } else if (sheetType === "visitors") {
+    setHead("👁️", "زوار ملفي الشخصي");
+    const visitors = getMyProfileVisitors(u);
+    if (!visitors.length) {
+      el.featureSheetBody.innerHTML = `<p class="admin-muted-note">لم يزر ملفك الشخصي أحد حتى الآن. عند زيارة أي عضو لملفك سيظهر اسمه هنا فوراً.</p>`;
+    } else {
+      const banner = document.createElement("div");
+      banner.className = "sheet-stat-banner";
+      banner.textContent = `👁️ إجمالي من زار ملفك الشخصي: ${visitors.length}`;
+      el.featureSheetBody.appendChild(banner);
+      for (const v of visitors) {
+        const row = document.createElement("div");
+        row.className = "sheet-item-card";
+        row.style.cursor = "pointer";
+        const left = document.createElement("div");
+        const rLbl = RANKS[v.rank]?.label || "عضو";
+        left.innerHTML = `<strong>👀 ${v.name}</strong><small>${rLbl} • زار ملفك: ${v.time || "الآن"}</small>`;
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "mini-action-btn";
+        viewBtn.textContent = "الملف";
+        const openVisProfile = () => {
+          const matched = state.members.find((m) => m.uid === v.uid || m.name === v.name)
+            || { uid: v.uid, name: v.name, rank: v.rank || "member", avatarUrl: v.avatarUrl || "" };
+          closeModal("featureSheetModal");
+          closeModal("mainMenuModal");
+          openUserProfileModal(matched);
+        };
+        row.addEventListener("click", openVisProfile);
+        viewBtn.addEventListener("click", (e) => { e.stopPropagation(); openVisProfile(); });
+        row.append(left, viewBtn);
+        el.featureSheetBody.appendChild(row);
+      }
+    }
+  } else if (sheetType === "wallet") {
+    setHead("💼", "المحفظة وإهداء الألماس");
+    const banner = document.createElement("div");
+    banner.className = "sheet-stat-banner";
+    banner.textContent = `💎 رصيد الألماس الحالي: ${Number(u.diamonds || 0)} ألماسة`;
+    el.featureSheetBody.appendChild(banner);
+
+    const others = state.members.filter((m) => !isMe(m.uid) && !m.stealth);
+    if (others.length) {
+      const form = document.createElement("form");
+      form.className = "admin-white-card";
+      const sel = document.createElement("select");
+      sel.className = "admin-light-select";
+      for (const m of others) {
+        const opt = document.createElement("option");
+        opt.value = m.uid;
+        opt.textContent = m.name;
+        sel.appendChild(opt);
+      }
+      const amt = document.createElement("input");
+      amt.type = "number";
+      amt.min = "5";
+      amt.max = String(Math.max(5, Number(u.diamonds || 0)));
+      amt.value = "10";
+      amt.className = "admin-light-input";
+      const submitBtn = document.createElement("button");
+      submitBtn.type = "submit";
+      submitBtn.className = "admin-blue-btn";
+      submitBtn.textContent = "🎁 إهداء ألماس للعضو";
+      form.append(sel, amt, submitBtn);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const giftVal = Math.max(1, Number(amt.value) || 0);
+        if (giftVal > (u.diamonds || 0)) {
+          showToast("⚠️ رصيد الألماس لا يكفي — تُمنح الألماس من المالك أو سوبر الإدارة");
+          return;
+        }
+        const receiver = others.find((x) => x.uid === sel.value);
+        if (!receiver) return;
+        u.diamonds -= giftVal;
+        receiver.diamonds = Number(receiver.diamonds || 0) + giftVal;
+        const tsNow = Date.now();
+        if (u.isRegistered && u.accountId) {
+          updateAccountInFirebase(u.accountId, { diamonds: u.diamonds, diamondsUpdatedAt: tsNow });
+        }
+        updateRemoteMemberInFirebase(receiver.uid, { diamonds: receiver.diamonds, diamondsUpdatedAt: tsNow });
+        const recAccId = receiver.accountId || state.registeredAccounts.find((a) => a.name === receiver.name)?.accountId;
+        if (recAccId) {
+          updateAccountInFirebase(recAccId, { diamonds: receiver.diamonds, diamondsUpdatedAt: tsNow });
+        }
+        saveSessionState();
+        syncPresenceToFirebase();
+        renderMainMenu();
+        if (state.addons.giftNotify !== false) {
+          pushRoomMessage(state.activeRoomId, {
+            kind: "text",
+            uid: u.uid,
+            name: u.name,
+            rank: u.rank,
+            color: u.color,
+            msgBgColor: "#fef3c7",
+            msgColor: "#92400e",
+            msgBold: true,
+            time: formatNow(),
+            text: `🎁 أهدى ${u.name} إلى ${receiver.name} عدد (${giftVal} 💎) ألماسة!`
+          });
+        }
+        openFeatureSheet("wallet");
+        showToast(`🎁 تم إهداء ${giftVal} ألماسة إلى ${receiver.name}`);
+      });
+      el.featureSheetBody.appendChild(form);
+    } else {
+      const note = document.createElement("p");
+      note.className = "admin-muted-note";
+      note.textContent = "تُمنح الألماس من المالك أو سوبر الإدارة، ويمكنك إهداؤها للأعضاء المتصلين هنا.";
+      el.featureSheetBody.appendChild(note);
+    }
+  } else if (sheetType === "blocks") {
+    setHead("🚫", "قوائم الحظر والتجاهل الشخصي");
+    const uids = u.blockedUids || [];
+    if (!uids.length) {
+      el.featureSheetBody.innerHTML = `<p class="admin-muted-note">قائمة التجاهل الخاصة بك فارغة حالياً.</p>`;
+    } else {
+      for (const buid of uids) {
+        const peer = state.members.find((m) => m.uid === buid);
+        const row = document.createElement("div");
+        row.className = "sheet-item-card";
+        const nm = document.createElement("strong");
+        nm.textContent = peer ? peer.name : `عضو (${buid.slice(0, 8)})`;
+        const unBtn = document.createElement("button");
+        unBtn.type = "button";
+        unBtn.className = "mini-action-btn";
+        unBtn.textContent = "إلغاء التجاهل";
+        unBtn.addEventListener("click", () => {
+          u.blockedUids = u.blockedUids.filter((x) => x !== buid);
+          saveSessionState();
+          renderMessages();
+          openFeatureSheet("blocks");
+        });
+        row.append(nm, unBtn);
+        el.featureSheetBody.appendChild(row);
+      }
+    }
+  } else if (sheetType === "pages") {
+    setHead("📄", "قوانين وصفحات الموقع");
+    const c1 = document.createElement("div");
+    c1.className = "admin-white-card";
+    c1.innerHTML = `<h3 class="admin-card-title">📜 قوانين شات زوزو العرب</h3>`;
+    const p1 = document.createElement("p");
+    p1.className = "admin-muted-note";
+    p1.style.whiteSpace = "pre-line";
+    p1.textContent = state.siteSettings.rulesPage || "الاحترام المتبادل بين الجميع.";
+    c1.appendChild(p1);
+
+    const c2 = document.createElement("div");
+    c2.className = "admin-white-card";
+    c2.innerHTML = `<h3 class="admin-card-title">ℹ️ نبذة عن الموقع</h3>`;
+    const p2 = document.createElement("p");
+    p2.className = "admin-muted-note";
+    p2.textContent = state.siteSettings.aboutPage || "شات زوزو العرب.";
+    c2.appendChild(p2);
+    el.featureSheetBody.append(c1, c2);
+  } else if (sheetType === "contact") {
+    setHead("✉️", "تواصل مع الإدارة");
+    const form = document.createElement("form");
+    form.className = "admin-white-card";
+    const ta = document.createElement("textarea");
+    ta.className = "admin-light-textarea";
+    ta.rows = 4;
+    ta.required = true;
+    ta.maxLength = 300;
+    ta.placeholder = "اكتب اقتراحك أو بلاغك أو طلبك ليصل إلى لوحة الإدارة مباشرة...";
+    const btn = document.createElement("button");
+    btn.type = "submit";
+    btn.className = "admin-blue-btn";
+    btn.textContent = "إرسال للإدارة ✉️";
+    form.append(ta, btn);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const message = ta.value.trim();
+      if (!message) return;
+      const entry = {
+        id: `c_${Date.now()}`,
+        uid: u.uid,
+        name: u.name,
+        message,
+        time: formatNow(),
+        createdAt: Date.now()
+      };
+      state.supportContacts.unshift(entry);
+      if (rtdb.ready) {
+        const { ref, push, set } = rtdb.api;
+        const cRef = push(ref(rtdb.db, "supportContacts"));
+        set(cRef, stripUndefined({ ...entry, id: cRef.key })).catch(() => {});
+      }
+      closeModal("featureSheetModal");
+      showToast("✅ تم إرسال رسالتك لإدارة الموقع بنجاح");
+    });
+    el.featureSheetBody.appendChild(form);
+  } else if (sheetType === "chatprefs") {
+    setHead("⚙️", "إعدادات الدردشة");
+    const card = document.createElement("div");
+    card.className = "admin-white-card";
+    const makeRow = (label, checked, onChange) => {
+      const lbl = document.createElement("label");
+      lbl.className = "admin-switch-line";
+      const sp = document.createElement("span");
+      sp.textContent = label;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.addEventListener("change", () => {
+        onChange(cb.checked);
+        try { localStorage.setItem("zozo_chat_prefs_v1", JSON.stringify(state.chatPrefs)); } catch { /* ignore */ }
+      });
+      lbl.append(sp, cb);
+      return lbl;
+    };
+    card.append(
+      makeRow("تشغيل أصوات التنبيهات", state.chatPrefs.sounds !== false, (v) => { state.chatPrefs.sounds = v; }),
+      makeRow("عرض إشعارات دخول الأعضاء بالغرفة", state.chatPrefs.showJoinAlerts !== false, (v) => { state.chatPrefs.showJoinAlerts = v; renderMessages(); }),
+      makeRow("استقبال رسائل وطلبات الخاص", state.chatPrefs.allowDmRequests !== false, (v) => { state.chatPrefs.allowDmRequests = v; })
+    );
+    el.featureSheetBody.appendChild(card);
+  } else if (sheetType === "levelinfo") {
+    setHead("📊", "معلومات المستوى والتفاعل");
+    const lvl = u.level || 1;
+    const pub = Number(u.publicMsgCount || 0);
+    const prog = pub % 10;
+    const rem = 10 - prog;
+    el.featureSheetBody.innerHTML = `
+      <div class="sheet-stat-banner">🏆 مستواك الحالي: المستوى ${lvl} • رسائل العام: ${pub}</div>
+      <div class="admin-white-card">
+        <p class="admin-muted-note">• التقدم الحالي: <strong>${prog} / 10</strong> رسالة بالعام (متبقي <strong>${rem}</strong> رسالة ليرتفع مستواك +4).</p>
+        <p class="admin-muted-note">• كل <strong>10 رسائل بالعام فقط</strong> تزيد مستواك بـ <strong>4 مستويات</strong> (×4). الوسائط والرسائل الخاصة لا تُحتسب في رفع المستوى.</p>
+      </div>`;
+  } else if (sheetType === "roomopts") {
+    setHead("🛠️", "خيارات الغرفة الحالية");
+    const rm = state.rooms.find((r) => r.id === state.activeRoomId) || state.rooms[0];
+    const card = document.createElement("div");
+    card.className = "admin-white-card";
+    card.innerHTML = `<h3 class="admin-card-title">🏠 ${rm?.name || "العام"}</h3><p class="admin-muted-note">${rm?.topic || ""}</p>`;
+    if (hasPerm("rooms") && rm) {
+      const lockBtn = document.createElement("button");
+      lockBtn.type = "button";
+      lockBtn.className = "admin-blue-btn";
+      lockBtn.textContent = rm.locked ? "🔓 فتح الغرفة الآن" : "🔒 قفل الغرفة الآن";
+      lockBtn.addEventListener("click", () => {
+        rm.locked = !rm.locked;
+        if (rtdb.ready) {
+          const { ref, update } = rtdb.api;
+          update(ref(rtdb.db, `rooms/${rm.id}`), { locked: rm.locked }).catch(() => {});
+        }
+        el.roomLockBadge?.classList.toggle("hidden", !rm.locked);
+        renderRooms();
+        openFeatureSheet("roomopts");
+      });
+      card.appendChild(lockBtn);
+    }
+    el.featureSheetBody.appendChild(card);
+  }
+  openModal("featureSheetModal");
+}
+
+function publishSystemModNotice({ actionLabel, text, reason = "", durationLabel = "", relief = false }) {
+  pushRoomMessage(state.activeRoomId, {
+    kind: "system_action",
+    uid: "__system__",
+    name: "النظام",
+    actionLabel: actionLabel || "إجراء إداري",
+    text: text || "",
+    reason: reason || "",
+    durationLabel: durationLabel || "",
+    relief: Boolean(relief),
+    time: formatNow()
+  });
+  renderMessages();
 }
 
 function openBanReasonPrompt(actionCfg) {
   state.pendingBanAction = actionCfg;
   let targetLabel = "";
-  if (actionCfg.mode === "member") {
+  let durationList = DURATION_OPTIONS_TIMED;
+  let modalTitle = "⛔ تحديد سبب ومدة الحجب";
+  let btnText = "تأكيد الحجب";
+
+  if (actionCfg.mode === "kick") {
+    if (!canActOnTarget(state.currentUser, actionCfg.member) || !hasPerm("kick")) {
+      showToast("🛡️ لا تملك صلاحية طرد هذه الرتبة");
+      return;
+    }
+    targetLabel = `طرد المستخدم: ${actionCfg.member.name}`;
+    durationList = DURATION_OPTIONS_TIMED.filter((o) => o.id !== "perm");
+    modalTitle = "🥾 طرد مؤقت بمدة محددة";
+    btnText = "تنفيذ الطرد";
+  } else if (actionCfg.mode === "mute") {
+    if (!canActOnTarget(state.currentUser, actionCfg.member) || !hasPerm("mute")) {
+      showToast("🛡️ لا تملك صلاحية كتم هذه الرتبة");
+      return;
+    }
+    targetLabel = `كتم المستخدم: ${actionCfg.member.name}`;
+    durationList = DURATION_OPTIONS_MUTE;
+    modalTitle = "🔇 كتم المستخدم";
+    btnText = "تنفيذ الكتم";
+  } else if (actionCfg.mode === "member") {
     if (!canBanTarget(state.currentUser, actionCfg.member)) {
       showToast("🛡️ لا تملك صلاحية حجب هذه الرتبة");
       return;
@@ -3921,10 +5848,166 @@ function openBanReasonPrompt(actionCfg) {
   } else if (actionCfg.mode === "name") {
     targetLabel = `حجب الاسم: ${actionCfg.name}`;
   }
+
+  if (el.modDurationSelect) {
+    el.modDurationSelect.textContent = "";
+    for (const opt of durationList) {
+      const o = document.createElement("option");
+      o.value = opt.id;
+      o.textContent = opt.label;
+      el.modDurationSelect.appendChild(o);
+    }
+  }
+  el.modDurationFieldWrap?.classList.remove("hidden");
+  if (el.banReasonModalTitle) el.banReasonModalTitle.textContent = modalTitle;
+  if (el.banReasonSubmitBtn) el.banReasonSubmitBtn.textContent = btnText;
   if (el.banReasonTargetLabel) el.banReasonTargetLabel.textContent = targetLabel;
   if (el.banReasonInput) el.banReasonInput.value = "";
   openModal("banReasonModal");
   el.banReasonInput?.focus();
+}
+
+function kickMemberTimed(member, reason = "مخالفة قوانين الدردشة", durationOpt = { id: "5m", ms: 5 * 60 * 1000, label: "5 دقائق" }) {
+  if (!member) return;
+  if (!canActOnTarget(state.currentUser, member) || !hasPerm("kick")) {
+    showToast("🛡️ لا تملك صلاحية طرد هذه الرتبة");
+    return;
+  }
+  const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  const ms = Math.max(60 * 1000, Number(durationOpt?.ms || 5 * 60 * 1000));
+  const durLabel = durationOpt?.label || "5 دقائق";
+  const expiresAt = Date.now() + ms;
+  const kickKey = safeFbKey(member.deviceFp || member.uid || member.name);
+  const kickRecord = {
+    id: kickKey,
+    uid: member.uid || "",
+    accountId: member.accountId || "",
+    name: member.name || "مستخدم",
+    ip: member.ip || "",
+    deviceFp: member.deviceFp || "",
+    reason: cleanReason,
+    durationLabel: durLabel,
+    expiresAt,
+    kickedBy: state.currentUser.name,
+    kickedAt: formatNow()
+  };
+
+  state.kickedRecords = state.kickedRecords.filter((k) => k.id !== kickKey);
+  state.kickedRecords.push(kickRecord);
+  if (rtdb.ready) {
+    const { ref, set } = rtdb.api;
+    set(ref(rtdb.db, `bans/kicks/${kickKey}`), stripUndefined(kickRecord)).catch(() => {});
+  }
+  if (member.uid) {
+    updateRemoteMemberInFirebase(member.uid, {
+      kicked: true,
+      kickExpiresAt: expiresAt,
+      kickReason: cleanReason,
+      kickDurationLabel: durLabel,
+      kickedBy: state.currentUser.name
+    });
+    state.members = state.members.filter((m) => m.uid !== member.uid);
+  }
+  addAdminLog(`طرد ${member.name} لمدة (${durLabel}) — السبب: ${cleanReason}`);
+  publishSystemModNotice({
+    actionLabel: "طرد عضو",
+    text: `قام النظام بطرد المستخدم (${member.name}) من الدردشة`,
+    reason: cleanReason,
+    durationLabel: durLabel
+  });
+  renderMembers();
+  if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
+  showToast(`🥾 تم طرد ${member.name} لمدة (${durLabel})`);
+}
+
+function unkickRecord(record) {
+  if (!record || !hasPerm("kick")) return;
+  state.kickedRecords = state.kickedRecords.filter((k) => k.id !== record.id);
+  if (rtdb.ready && record.id) {
+    const { ref, remove } = rtdb.api;
+    remove(ref(rtdb.db, `bans/kicks/${record.id}`)).catch(() => {});
+  }
+  addAdminLog(`فك طرد المستخدم (${record.name || "عضو"}) بواسطة ${state.currentUser.name}`);
+  publishSystemModNotice({
+    actionLabel: "فك الطرد",
+    text: `قام النظام بفك الطرد عن المستخدم (${record.name || "عضو"})`,
+    relief: true
+  });
+  checkIfCurrentUserBanned();
+  renderAdminModal();
+  showToast(`✅ تم فك الطرد عن ${record.name || "المستخدم"}`);
+}
+
+function muteMemberTimed(member, reason = "مخالفة قوانين الدردشة", durationOpt = { id: "5m", ms: 5 * 60 * 1000, label: "5 دقائق" }) {
+  if (!member) return;
+  if (!canActOnTarget(state.currentUser, member) || !hasPerm("mute")) {
+    showToast("🛡️ لا تملك صلاحية كتم هذه الرتبة");
+    return;
+  }
+  const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  const ms = Number(durationOpt?.ms || 0);
+  const mutedUntil = ms > 0 ? Date.now() + ms : 0;
+  const durLabel = durationOpt?.label || "دائم";
+  member.muted = true;
+  member.mutedUntil = mutedUntil;
+  member.muteLabel = durLabel;
+  if (isMe(member.uid)) {
+    state.currentUser.muted = true;
+    state.currentUser.mutedUntil = mutedUntil;
+    state.currentUser.muteLabel = durLabel;
+    saveSessionState();
+  }
+  updateRemoteMemberInFirebase(member.uid, { muted: true, mutedUntil, muteLabel: durLabel });
+  addAdminLog(`كتم ${member.name} (${durLabel}) — السبب: ${cleanReason}`);
+  publishSystemModNotice({
+    actionLabel: "كتم عضو",
+    text: `قام النظام بكتم المستخدم (${member.name}) عن الكتابة`,
+    reason: cleanReason,
+    durationLabel: durLabel
+  });
+  renderMembers();
+  if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
+  showToast(`🔇 تم كتم ${member.name} (${durLabel})`);
+}
+
+function unmuteMember(member) {
+  if (!member) return;
+  if (!canActOnTarget(state.currentUser, member) || !hasPerm("mute")) {
+    showToast("🛡️ لا تملك صلاحية فك كتم هذه الرتبة");
+    return;
+  }
+  member.muted = false;
+  member.mutedUntil = 0;
+  member.muteLabel = "";
+  if (isMe(member.uid)) {
+    state.currentUser.muted = false;
+    state.currentUser.mutedUntil = 0;
+    state.currentUser.muteLabel = "";
+    saveSessionState();
+  }
+  updateRemoteMemberInFirebase(member.uid, { muted: false, mutedUntil: 0, muteLabel: "" });
+  addAdminLog(`فك كتم ${member.name} بواسطة ${state.currentUser.name}`);
+  publishSystemModNotice({
+    actionLabel: "فك الكتم",
+    text: `قام النظام بفك الكتم عن المستخدم (${member.name})`,
+    relief: true
+  });
+  renderMembers();
+  if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
+  showToast(`🔊 تم فك الكتم عن ${member.name}`);
+}
+
+function openAdminDiamondsModal(target) {
+  if (!isSiteOwner(state.currentUser) && state.currentUser.rank !== "super_admin") {
+    showToast("🔒 منح وتصفير الألماس متاح فقط لمالك الموقع أو سوبر الإدارة");
+    return;
+  }
+  state.pendingDiamondsTarget = target;
+  if (el.adminDiamondsTargetLabel) {
+    el.adminDiamondsTargetLabel.textContent = `العضو: ${target.name} • الرصيد الحالي: ${Number(target.diamonds || 0)} 💎`;
+  }
+  if (el.adminDiamondsAmountInput) el.adminDiamondsAmountInput.value = "50";
+  openModal("adminDiamondsModal");
 }
 
 function openAdminChangePassModal(accountId, targetName) {
@@ -3937,20 +6020,31 @@ function openAdminChangePassModal(accountId, targetName) {
   el.adminNewPassInput?.focus();
 }
 
-function strictBanMember(member, opts = { banName: true, banIp: true, banDevice: true }, reason = "مخالفة قوانين الدردشة") {
+function strictBanMember(
+  member,
+  opts = { banName: true, banIp: true, banDevice: true },
+  reason = "مخالفة قوانين الدردشة",
+  durationOpt = { id: "perm", ms: 0, label: "دائم" }
+) {
   if (!member) return;
   if (!canBanTarget(state.currentUser, member)) {
     showToast("🛡️ لا تملك صلاحية حجب هذه الرتبة");
     return;
   }
   const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
-  if (opts.banIp && member.ip && member.ip !== "غير متوفر") banByIp(member.ip, member.name, cleanReason);
-  if (opts.banName && member.name) banByName(member.name, cleanReason);
+  const durMs = Number(durationOpt?.ms || 0);
+  const expiresAt = durMs > 0 ? Date.now() + durMs : 0;
+  const durLabel = durationOpt?.label || "دائم";
+
+  if (opts.banIp && member.ip && member.ip !== "غير متوفر") banByIp(member.ip, member.name, cleanReason, durationOpt, true);
+  if (opts.banName && member.name) banByName(member.name, cleanReason, durationOpt, true);
   if (opts.banDevice && member.deviceFp) {
     const devEntry = {
       deviceFp: member.deviceFp,
       label: member.name || "جهاز محظور",
       reason: cleanReason,
+      durationLabel: durLabel,
+      expiresAt,
       bannedBy: state.currentUser.name,
       bannedByRank: state.currentUser.rank,
       bannedAt: formatNow()
@@ -3966,11 +6060,17 @@ function strictBanMember(member, opts = { banName: true, banIp: true, banDevice:
     updateRemoteMemberInFirebase(member.uid, { kicked: true });
     state.members = state.members.filter((m) => m.uid !== member.uid);
   }
+  publishSystemModNotice({
+    actionLabel: "حجب عضو",
+    text: `قام النظام بحجب المستخدم (${member.name}) من الدردشة`,
+    reason: cleanReason,
+    durationLabel: durLabel
+  });
   renderMembers();
-  if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
+  if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
 }
 
-function banByIp(ip, label = "مستخدم", reason = "مخالفة قوانين الدردشة") {
+function banByIp(ip, label = "مستخدم", reason = "مخالفة قوانين الدردشة", durationOpt = { id: "perm", ms: 0, label: "دائم" }, silentPublic = false) {
   if (!ip) return;
   const target = [state.currentUser, ...state.members].find((m) => m.ip === ip);
   if (target && !canBanTarget(state.currentUser, target)) {
@@ -3978,10 +6078,15 @@ function banByIp(ip, label = "مستخدم", reason = "مخالفة قوانين
     return;
   }
   const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  const durMs = Number(durationOpt?.ms || 0);
+  const expiresAt = durMs > 0 ? Date.now() + durMs : 0;
+  const durLabel = durationOpt?.label || "دائم";
   const entry = {
     ip,
     label,
     reason: cleanReason,
+    durationLabel: durLabel,
+    expiresAt,
     bannedBy: state.currentUser.name,
     bannedByRank: state.currentUser.rank,
     bannedAt: formatNow()
@@ -3993,14 +6098,22 @@ function banByIp(ip, label = "مستخدم", reason = "مخالفة قوانين
     set(ref(rtdb.db, `bans/ips/${safeFbKey(ip)}`), stripUndefined(entry)).catch(() => {});
   }
   state.members = state.members.filter((m) => m.ip !== ip);
-  addAdminLog(`حجب IP (${ip}) — السبب: ${cleanReason} — بواسطة: ${state.currentUser.name}`);
+  addAdminLog(`حجب IP (${ip}) [${durLabel}] — السبب: ${cleanReason} — بواسطة: ${state.currentUser.name}`);
+  if (!silentPublic) {
+    publishSystemModNotice({
+      actionLabel: "حجب IP",
+      text: `قام النظام بحجب المستخدم (${label || ip}) عبر العنوان`,
+      reason: cleanReason,
+      durationLabel: durLabel
+    });
+  }
   renderMembers();
-  if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
+  if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
   checkIfCurrentUserBanned();
   showToast(`⛔ تم حجب IP (${ip}) — السبب: ${cleanReason}`);
 }
 
-function banByName(name, reason = "مخالفة قوانين الدردشة") {
+function banByName(name, reason = "مخالفة قوانين الدردشة", durationOpt = { id: "perm", ms: 0, label: "دائم" }, silentPublic = false) {
   const clean = (name || "").trim();
   if (!clean) return;
   const target = [state.currentUser, ...state.members, ...state.registeredAccounts].find((m) => m.name.toLowerCase() === clean.toLowerCase());
@@ -4009,9 +6122,14 @@ function banByName(name, reason = "مخالفة قوانين الدردشة") {
     return;
   }
   const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  const durMs = Number(durationOpt?.ms || 0);
+  const expiresAt = durMs > 0 ? Date.now() + durMs : 0;
+  const durLabel = durationOpt?.label || "دائم";
   const entry = {
     name: clean,
     reason: cleanReason,
+    durationLabel: durLabel,
+    expiresAt,
     bannedBy: state.currentUser.name,
     bannedByRank: state.currentUser.rank,
     bannedAt: formatNow()
@@ -4023,9 +6141,17 @@ function banByName(name, reason = "مخالفة قوانين الدردشة") {
     set(ref(rtdb.db, `bans/names/${safeFbKey(clean)}`), stripUndefined(entry)).catch(() => {});
   }
   state.members = state.members.filter((m) => m.name.toLowerCase() !== clean.toLowerCase());
-  addAdminLog(`حجب الاسم (${clean}) — السبب: ${cleanReason} — بواسطة: ${state.currentUser.name}`);
+  addAdminLog(`حجب الاسم (${clean}) [${durLabel}] — السبب: ${cleanReason} — بواسطة: ${state.currentUser.name}`);
+  if (!silentPublic) {
+    publishSystemModNotice({
+      actionLabel: "حجب اسم",
+      text: `قام النظام بحجب المستخدم (${clean}) عن الدردشة`,
+      reason: cleanReason,
+      durationLabel: durLabel
+    });
+  }
   renderMembers();
-  if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
+  if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
   checkIfCurrentUserBanned();
   showToast(`⛔ تم حجب الاسم (${clean}) — السبب: ${cleanReason}`);
 }
@@ -4057,12 +6183,14 @@ function buildVoiceElement(msg) {
   return box;
 }
 
-function awardXp(pts) {
-  state.currentUser.xp += pts;
-  const lvl = Math.floor(state.currentUser.xp / 100) + 1;
-  if (lvl > state.currentUser.level) {
-    state.currentUser.level = lvl;
-    showToast(`🎉 ارتقيت إلى المستوى ${lvl}`);
+function awardPublicMessageProgress() {
+  const u = state.currentUser;
+  u.publicMsgCount = Number(u.publicMsgCount || 0) + 1;
+  const nextLvl = Math.floor(u.publicMsgCount / 10) * 4 + 1;
+  u.xp = u.publicMsgCount * 10;
+  if (nextLvl > Number(u.level || 1)) {
+    u.level = nextLvl;
+    showToast(`🎉 مبروك! أتممت ${u.publicMsgCount} رسالة بالعام وارتفع مستواك +4 إلى المستوى ${nextLvl}`);
   }
   syncUserCard();
   syncPresenceToFirebase();
@@ -4101,8 +6229,10 @@ function syncUserCard() {
   el.currentUserBlueTick.classList.toggle("hidden", !(u.blueVerified || RANKS[u.rank]?.verified));
   el.currentUserRank.className = `rank-badge rank-${u.rank}`;
   el.currentUserRank.textContent = RANKS[u.rank]?.label || "عضو";
-  el.currentLevelText.textContent = `المستوى ${u.level} • ${u.xp} XP`;
-  el.xpBarFill.style.width = `${u.xp % 100}%`;
+  const pubCount = Number(u.publicMsgCount || 0);
+  const prog = pubCount % 10;
+  el.currentLevelText.textContent = `المستوى ${u.level} • ${prog}/10 بالعام`;
+  el.xpBarFill.style.width = `${prog * 10}%`;
   document.documentElement.style.setProperty("--font-main", u.font);
   updateAdminVisibility();
 }
@@ -4197,7 +6327,7 @@ function checkAntiFlood(text = "") {
     return false;
   }
 
-  if (now - state.lastSentAt < 1600) {
+  if (now - state.lastSentAt < Math.max(800, Number(state.siteSettings.floodMs) || 1600)) {
     showFloodWarning("⏳ لا تكرر سريع! انتظر لحظة بين كل رسالة وأخرى", 2200);
     return false;
   }
@@ -4311,20 +6441,27 @@ function sendMediaMessage(kind, mediaUrl, extra = {}) {
     font: u.font,
     time: formatNow()
   });
-  awardXp(20);
   saveSessionState();
   state.isAtBottom = true;
   renderMessages();
 }
 
 function sendTextMessage(text) {
+  if (state.currentUser.muted && state.currentUser.mutedUntil > 0 && Date.now() >= state.currentUser.mutedUntil) {
+    state.currentUser.muted = false;
+    state.currentUser.mutedUntil = 0;
+    state.currentUser.muteLabel = "";
+    syncPresenceToFirebase();
+    saveSessionState();
+  }
   const room = state.rooms.find((r) => r.id === state.activeRoomId);
   if (room?.locked && !canModerate()) {
     showToast("🔒 هذه الغرفة مقفلة حالياً من قِبل الإدارة");
     return false;
   }
   if (state.currentUser.muted) {
-    showToast("🔇 أنت مكتوم حالياً ولا يمكنك الإرسال");
+    const rem = state.currentUser.mutedUntil > 0 ? ` (${formatRemainingMs(state.currentUser.mutedUntil - Date.now())})` : "";
+    showToast(`🔇 أنت مكتوم حالياً ولا يمكنك الإرسال${rem}`);
     return false;
   }
   if (state.blockLinks && !canModerate() && /(https?:\/\/|www\.|\.[a-z]{2,}\/)/i.test(text)) {
@@ -4361,12 +6498,13 @@ function sendTextMessage(text) {
     rank: u.rank,
     blueVerified: u.blueVerified,
     avatarAnim: u.avatarAnim,
+    isDj: Boolean(u.isDj),
     font: u.font,
     time: formatNow(),
     replyTo: state.replyTo ? { ...state.replyTo } : null,
     text: cleanText
   });
-  awardXp(15);
+  awardPublicMessageProgress();
   saveSessionState();
   clearReply();
   state.isAtBottom = true;
@@ -4596,9 +6734,16 @@ function bindEvents() {
       showToast("دخول الزوار مغلق حالياً من قِبل الإدارة");
       return;
     }
+    el.guestError?.classList.add("hidden");
     openModal("guestModal");
   });
-  el.openRegisterModalBtn.addEventListener("click", () => openModal("registerModal"));
+  el.openRegisterModalBtn.addEventListener("click", () => {
+    if (state.siteSettings.allowRegistration === false) {
+      showToast("🔒 تسجيل العضويات الجديدة مغلق حالياً من قِبل الإدارة");
+      return;
+    }
+    openModal("registerModal");
+  });
   el.maintenanceLogoutBtn?.addEventListener("click", () => logoutToLanding(true));
 
   el.forgotPassBtn.addEventListener("click", () => {
@@ -4625,15 +6770,16 @@ function bindEvents() {
     });
 
     if (!foundAcc) {
+      const maxAtt = Math.max(3, Number(state.siteSettings.maxLoginAttempts) || LOGIN_MAX_ATTEMPTS);
       const guard = readLoginGuard();
       guard.attempts += 1;
-      if (guard.attempts >= LOGIN_MAX_ATTEMPTS) {
+      if (guard.attempts >= maxAtt) {
         guard.lockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
         saveLoginGuard(guard);
         refreshLoginLockUI();
       } else {
         saveLoginGuard(guard);
-        const rem = LOGIN_MAX_ATTEMPTS - guard.attempts;
+        const rem = maxAtt - guard.attempts;
         el.loginError.textContent = `بيانات الدخول غير صحيحة. (المحاولات المتبقية قبل القفل: ${rem})`;
         el.loginError.classList.remove("hidden");
       }
@@ -4646,30 +6792,68 @@ function bindEvents() {
 
     const accRank = RANKS[foundAcc.rank] ? foundAcc.rank : "member";
     const perksUnlocked = Boolean(foundAcc.nickPerksGranted) || ["site_owner", "super_admin", "owner", "admin"].includes(accRank);
-    enterChatAsUser({
+    const loginPayload = {
       accountId: foundAcc.accountId,
       name: foundAcc.name,
-      bio: foundAcc.bio || (accRank === "site_owner" ? "صاحب ومالك شات زوزو العرب الرسمي" : `عضو مسجل • ${foundAcc.gender || ""}`),
+      bio: foundAcc.bio || (accRank === "site_owner" ? "صاحب ومالك شات زوزو العرب الرسمي" : ""),
       avatarUrl: foundAcc.avatarUrl || "",
       color: foundAcc.color || "#0284c7",
       ringColor: foundAcc.ringColor || "#0ea5e9",
       rank: accRank,
       isRegistered: true,
       nickPerksGranted: perksUnlocked,
-      blueVerified: Boolean(RANKS[accRank]?.verified),
+      blueVerified: Boolean(foundAcc.blueVerified || RANKS[accRank]?.verified),
+      diamonds: Math.max(0, Number(foundAcc.diamonds || 0)),
+      dmLocked: Boolean(foundAcc.dmLocked),
       nickBg: foundAcc.nickBg || (accRank === "site_owner" ? "nick-bg-obsidian-gold" : ""),
       movingNick: foundAcc.movingNick || (accRank === "site_owner" ? "moving-nick-crimson-ember" : ""),
       nickGif: foundAcc.nickGif || "",
       avatarAnim: perksUnlocked ? (foundAcc.avatarAnim || (accRank === "site_owner" ? "crimson-royale" : "none")) : "none"
-    });
+    };
+
+    if (["site_owner", "super_admin", "owner"].includes(accRank)) {
+      state.pendingStealthLogin = loginPayload;
+      if (el.stealthEntranceUserName) {
+        el.stealthEntranceUserName.textContent = `${foundAcc.name} • ${RANKS[accRank]?.label || ""}`;
+      }
+      openModal("stealthEntranceModal");
+    } else {
+      enterChatAsUser({ ...loginPayload, stealth: false });
+    }
+  });
+
+  el.enterNormalModeBtn?.addEventListener("click", () => {
+    const payload = state.pendingStealthLogin;
+    state.pendingStealthLogin = null;
+    closeModal("stealthEntranceModal");
+    if (payload) enterChatAsUser({ ...payload, stealth: false });
+  });
+
+  el.enterStealthModeBtn?.addEventListener("click", () => {
+    const payload = state.pendingStealthLogin;
+    state.pendingStealthLogin = null;
+    closeModal("stealthEntranceModal");
+    if (payload) enterChatAsUser({ ...payload, stealth: true });
   });
 
   el.guestForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (checkIfCurrentUserBanned()) return;
     const name = el.guestNameInput.value.trim();
+    const age = (el.guestAgeSelect?.value || "").trim();
+    const gender = (el.guestGenderSelect?.value || "").trim();
     if (name.length < 2) {
-      el.guestError.textContent = "الرجاء إدخال اسم مستخدم صحيح.";
+      el.guestError.textContent = "الرجاء إدخال اسم مستخدم صحيح (حرفان على الأقل).";
+      el.guestError.classList.remove("hidden");
+      return;
+    }
+    if (!age) {
+      el.guestError.textContent = "اختيار العمر إجباري للدخول.";
+      el.guestError.classList.remove("hidden");
+      return;
+    }
+    if (!gender) {
+      el.guestError.textContent = "اختيار الجنس (ذكر / أنثى) إجباري للدخول.";
       el.guestError.classList.remove("hidden");
       return;
     }
@@ -4683,11 +6867,14 @@ function bindEvents() {
     enterChatAsUser({
       accountId: "",
       name,
-      bio: `زائر • ${el.guestGenderSelect.value}`,
+      age,
+      bio: "",
       rank: "member",
       isRegistered: false,
       nickPerksGranted: false,
       blueVerified: false,
+      diamonds: 0,
+      stealth: false,
       nickBg: "",
       movingNick: "",
       nickGif: "",
@@ -4697,12 +6884,17 @@ function bindEvents() {
 
   el.registerForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (state.siteSettings.allowRegistration === false) {
+      showToast("🔒 تسجيل الحسابات الجديدة مغلق حالياً من قِبل الإدارة");
+      return;
+    }
     if (checkIfCurrentUserBanned()) return;
     const name = el.regNameInput.value.trim();
     const email = el.regEmailInput.value.trim();
     const pass = el.regPasswordInput.value.trim();
-    if (name.length < 2 || !email || pass.length < 4) {
-      el.registerError.textContent = "يرجى تعبئة جميع الحقول بشكل صحيح (كلمة المرور 4 أحرف على الأقل).";
+    const minLen = Math.max(4, Number(state.siteSettings.minPassLen) || 4);
+    if (name.length < 2 || !email || pass.length < minLen) {
+      el.registerError.textContent = `يرجى تعبئة جميع الحقول بشكل صحيح (كلمة المرور ${minLen} أحرف على الأقل).`;
       el.registerError.classList.remove("hidden");
       return;
     }
@@ -4729,7 +6921,9 @@ function bindEvents() {
       rank: "member",
       nickPerksGranted: false,
       gender: el.regGenderSelect.value,
-      bio: `عضو مسجل • ${el.regGenderSelect.value}`,
+      bio: "",
+      diamonds: 0,
+      dmLocked: false,
       color: "#0284c7",
       ringColor: "#0ea5e9",
       nickBg: "",
@@ -4749,11 +6943,13 @@ function bindEvents() {
     enterChatAsUser({
       accountId,
       name,
-      bio: newAcc.bio,
+      bio: "",
       rank: "member",
       isRegistered: true,
       nickPerksGranted: false,
       blueVerified: false,
+      diamonds: 0,
+      stealth: false,
       nickBg: "",
       movingNick: "",
       nickGif: "",
@@ -4782,6 +6978,10 @@ function bindEvents() {
   el.menuViewProfileBtn.addEventListener("click", () => {
     el.headerAvatarMenu.classList.add("hidden");
     openUserProfileModal(state.currentUser);
+  });
+  el.menuOpenMainMenuBtn?.addEventListener("click", () => {
+    el.headerAvatarMenu.classList.add("hidden");
+    openMainMenu();
   });
   el.menuEditProfileBtn.addEventListener("click", () => {
     el.headerAvatarMenu.classList.add("hidden");
@@ -5218,12 +7418,58 @@ function bindEvents() {
     });
   });
 
-  /* الخاص */
+  /* الخاص (قفل/فتح + صور + فيديو + سمايلات + بصمة) */
+  el.dmLockToggleHeaderBtn?.addEventListener("click", toggleDmLock);
+  el.dmInboxLockBtn?.addEventListener("click", toggleDmLock);
+  el.mmDmLockBtn?.addEventListener("click", toggleDmLock);
+
+  el.dmPhotoBtn?.addEventListener("click", () => el.dmImageInput?.click());
+  el.dmImageInput?.addEventListener("change", async () => {
+    const file = el.dmImageInput.files?.[0];
+    if (!file) return;
+    const dataUrl = await compressImageDataUrl(file, 720, 0.78);
+    if (dataUrl) sendDmMedia("image", dataUrl);
+    el.dmImageInput.value = "";
+  });
+
+  el.dmVideoBtn?.addEventListener("click", () => el.dmVideoInput?.click());
+  el.dmVideoInput?.addEventListener("change", () => {
+    const file = el.dmVideoInput.files?.[0];
+    if (!file) return;
+    if (file.size <= 1.8 * 1024 * 1024) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") sendDmMedia("video", reader.result);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      showToast("⚠️ الفيديو كبير للإرسال الأونلاين (الحد 1.8MB)؛ تم إرساله محلياً");
+      sendDmMedia("video", URL.createObjectURL(file));
+    }
+    el.dmVideoInput.value = "";
+  });
+
+  el.dmEmojiBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    renderDmEmojiGrid();
+    el.dmEmojiPicker?.classList.toggle("hidden");
+  });
+  el.closeDmEmojiBtn?.addEventListener("click", () => el.dmEmojiPicker?.classList.add("hidden"));
+
   el.dmVoiceBtn.addEventListener("click", toggleDmVoiceRecording);
   el.dmMessageForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const text = el.dmMessageInput.value.trim();
     if (!text || !state.activeDmUid) return;
+    if (state.currentUser.dmLocked) {
+      showToast("🔒 الخاص لديك مقفول حالياً — افتحه أولاً للإرسال");
+      return;
+    }
+    const peer = state.members.find((m) => m.uid === state.activeDmUid);
+    if (peer?.dmLocked) {
+      showToast(`🔒 قام ${peer.name} بقفل الخاص حالياً`);
+      return;
+    }
     sendDmPayload({
       uid: state.currentUser.uid,
       senderName: state.currentUser.name,
@@ -5233,35 +7479,416 @@ function bindEvents() {
       createdAt: Date.now()
     });
     el.dmMessageInput.value = "";
+    el.dmEmojiPicker?.classList.add("hidden");
   });
 
-  document.querySelectorAll(".admin-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".admin-tab").forEach((t) => t.classList.remove("active"));
-      tab.classList.add("active");
-      const target = tab.dataset.admintab;
-      document.getElementById("adminTabPromote").classList.toggle("hidden", target !== "promote");
-      document.getElementById("adminTabPerms").classList.toggle("hidden", target !== "perms");
-      document.getElementById("adminTabSystem").classList.toggle("hidden", target !== "system");
-      document.getElementById("adminTabRooms").classList.toggle("hidden", target !== "rooms");
-      document.getElementById("adminTabIpban").classList.toggle("hidden", target !== "ipban");
-      document.getElementById("adminTabNameban").classList.toggle("hidden", target !== "nameban");
-    });
+  /* تنقل مركز الإدارة الاحترافي (الدرج الجانبي + القوائم الفرعية + البحث) */
+  el.adminDrawerToggleBtn?.addEventListener("click", () => toggleAdminDrawer());
+  el.adminMobileMenuOpenBtn?.addEventListener("click", () => toggleAdminDrawer(true));
+  el.adminDrawerBackdrop?.addEventListener("click", () => toggleAdminDrawer(false));
+  el.adminQuickSettingsBtn?.addEventListener("click", () => switchAdminSection("sys-general"));
+  el.adminSystemAccordionBtn?.addEventListener("click", () => {
+    const isHidden = el.adminSystemSubmenu?.classList.toggle("hidden");
+    el.adminSystemAccordionBtn.setAttribute("aria-expanded", isHidden ? "false" : "true");
   });
+  document.querySelectorAll("[data-adminsec]").forEach((btn) => {
+    btn.addEventListener("click", () => switchAdminSection(btn.dataset.adminsec));
+  });
+  document.querySelectorAll("[data-jumpsec]").forEach((btn) => {
+    btn.addEventListener("click", () => switchAdminSection(btn.dataset.jumpsec));
+  });
+  document.querySelectorAll("[data-regtab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchRegSubTab(btn.dataset.regtab || "general"));
+  });
+  el.adminMemberSearchInput?.addEventListener("input", () => renderAdminModal());
 
-  /* صيانة الموقع */
+  /* إعدادات النظام العامة + الصيانة */
   const saveMaintenanceSettings = () => {
-    state.maintenanceMode = Boolean(el.maintenanceModeToggle?.checked);
+    if (el.adminSiteNameInput?.value.trim()) state.siteSettings.siteName = el.adminSiteNameInput.value.trim();
+    if (el.adminSiteSloganInput) state.siteSettings.slogan = el.adminSiteSloganInput.value.trim();
+    if (el.maintenanceModeSelect) {
+      state.maintenanceMode = el.maintenanceModeSelect.value === "on";
+      if (el.maintenanceModeToggle) el.maintenanceModeToggle.checked = state.maintenanceMode;
+    } else if (el.maintenanceModeToggle) {
+      state.maintenanceMode = Boolean(el.maintenanceModeToggle.checked);
+    }
     const customMsg = el.maintenanceMessageInput?.value.trim();
     if (customMsg) state.maintenanceMessage = customMsg;
     syncSystemToFirebase();
-    addAdminLog(`${state.maintenanceMode ? "تفعيل" : "إيقاف"} وضع صيانة الموقع`);
+    applyRuntimeAddonModuleUI();
+    addAdminLog(`حفظ الإعدادات العامة (${state.maintenanceMode ? "الصيانة مفعّلة" : "الموقع مفتوح"})`);
     renderAdminModal();
     applyMaintenanceGate();
-    showToast(state.maintenanceMode ? "🔧 تم تفعيل وضع صيانة الموقع" : "✅ تم إعادة فتح الموقع للجميع");
+    showToast("✅ تم حفظ الإعدادات العامة وحالة الموقع");
   };
   el.maintenanceModeToggle?.addEventListener("change", saveMaintenanceSettings);
   el.saveMaintenanceBtn?.addEventListener("click", saveMaintenanceSettings);
+
+  /* إعدادات التسجيل (العامة والزوار) */
+  el.saveRegGeneralBtn?.addEventListener("click", () => {
+    state.siteSettings.allowRegistration = el.allowRegistrationSelect?.value !== "no";
+    state.siteSettings.minPassLen = Math.max(4, Number(el.minPassLenSelect?.value) || 4);
+    syncSystemToFirebase();
+    addAdminLog("تحديث إعدادات تسجيل الحسابات الجديدة");
+    showToast("✅ تم حفظ إعدادات التسجيل العامة");
+  });
+  el.saveRegGuestBtn?.addEventListener("click", () => {
+    state.allowGuests = el.allowGuestsSelect?.value !== "no";
+    if (el.allowGuestsToggle) el.allowGuestsToggle.checked = state.allowGuests;
+    state.siteSettings.maxGuestsPerIpDay = Number(el.maxGuestIpPerDaySelect?.value) || 5;
+    syncSystemToFirebase();
+    addAdminLog(`تحديث دخول الزوار: ${state.allowGuests ? "مسموح" : "مغلق"}`);
+    showToast("✅ تم حفظ إعدادات دخول الزوار");
+  });
+
+  /* إعدادات العرض (بدون ثيمات وبدون وضع ليلي) */
+  el.saveDisplaySettingsBtn?.addEventListener("click", () => {
+    state.displaySettings.logStyle = el.displayLogStyleSelect?.value || "bicolor";
+    state.displaySettings.rankBorders = el.displayRankBordersSelect?.value !== "no";
+    state.displaySettings.geoFlag = el.displayGeoFlagSelect?.value !== "no";
+    state.displaySettings.joinAlerts = el.displayJoinAlertsSelect?.value !== "no";
+    syncSystemToFirebase();
+    renderMessages();
+    addAdminLog("تحديث إعدادات العرض وسجل الدردشة");
+    showToast("✅ تم حفظ إعدادات العرض");
+  });
+
+  /* إعدادات الأمان والفلود */
+  el.saveSecuritySettingsBtn?.addEventListener("click", () => {
+    state.slowMode = Boolean(el.slowModeToggle?.checked);
+    state.blockLinks = Boolean(el.blockLinksToggle?.checked);
+    state.siteSettings.floodMs = Number(el.securityFloodSecSelect?.value) || 1600;
+    state.siteSettings.maxLoginAttempts = Number(el.securityMaxLoginSelect?.value) || 10;
+    syncSystemToFirebase();
+    addAdminLog("تحديث إعدادات الأمان ومنع الفلود");
+    showToast("🔐 تم حفظ إعدادات الأمان بنجاح");
+  });
+
+  /* إعدادات المساعد التلقائي والترحيب */
+  el.saveAiBotBtn?.addEventListener("click", () => {
+    state.aiBotSettings.welcomeBot = Boolean(el.aiWelcomeBotToggle?.checked);
+    state.aiBotSettings.autoMod = Boolean(el.aiAutoModToggle?.checked);
+    syncSystemToFirebase();
+    addAdminLog("تحديث إعدادات المساعد الآلي والترحيب");
+    showToast("🤖 تم حفظ إعدادات المساعد التلقائي");
+  });
+
+  /* إعدادات الدردشة والوسائط */
+  el.saveChatSettingsAdminBtn?.addEventListener("click", () => {
+    state.allowPublicMedia = Boolean(el.allowPublicMediaToggle?.checked);
+    state.siteSettings.allowYoutube = Boolean(el.allowYoutubeShareToggle?.checked);
+    state.siteSettings.allowDmVoice = Boolean(el.allowDmVoiceToggle?.checked);
+    syncSystemToFirebase();
+    applyRuntimeAddonModuleUI();
+    addAdminLog("تحديث إعدادات الدردشة والوسائط");
+    showToast("✅ تم حفظ إعدادات الدردشة");
+  });
+
+  /* قاعدة البيانات والنسخ الاحتياطي */
+  el.exportDatabaseJsonBtn?.addEventListener("click", () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      rooms: state.rooms,
+      accountsCount: state.registeredAccounts.length,
+      siteSettings: state.siteSettings,
+      storePrices: state.storePrices,
+      modules: state.modules,
+      addons: state.addons,
+      bans: { ips: state.bannedIps, names: state.bannedNames, devices: state.bannedDevices, kicks: state.kickedRecords }
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `zozo-arab-backup-${Date.now()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    addAdminLog("تصدير نسخة احتياطية JSON من قاعدة البيانات");
+    showToast("⬇️ تم تنزيل النسخة الاحتياطية JSON");
+  });
+  el.syncDbNowBtn?.addEventListener("click", () => {
+    syncSystemToFirebase();
+    syncPresenceToFirebase();
+    addAdminLog("مزامنة فورية مع قاعدة البيانات");
+    showToast("🔄 تمت مزامنة جميع الإعدادات مع الخادم");
+  });
+
+  /* التأخير والتخزين المؤقت */
+  el.saveDelaySettingsBtn?.addEventListener("click", () => {
+    state.siteSettings.sessionTimeoutMin = Number(el.delaySessionMinSelect?.value) || 10;
+    state.siteSettings.announceDurationMs = Number(el.delayAnnounceSecSelect?.value) || 8000;
+    syncSystemToFirebase();
+    addAdminLog("تحديث إعدادات التأخير والجلسات");
+    showToast("⏱️ تم حفظ إعدادات التأخير");
+  });
+  el.clearTempCacheBtn?.addEventListener("click", () => {
+    for (const r of state.rooms) {
+      state.messagesByRoom[r.id] = (state.messagesByRoom[r.id] || []).slice(-15);
+    }
+    renderMessages();
+    renderAdminModal();
+    showToast("🧹 تم تفريغ التخزين المؤقت للرسائل القديمة");
+  });
+
+  /* أسعار المتجر ومنح/تصفير الألماس (للمالك وسوبر الإدارة) */
+  el.saveStorePricesBtn?.addEventListener("click", () => {
+    if (!isSiteOwner(state.currentUser) && state.currentUser.rank !== "super_admin") {
+      showToast("🔒 تعديل أسعار المتجر متاح فقط لمالك الموقع أو سوبر الإدارة");
+      return;
+    }
+    state.storePrices = {
+      verify: Math.max(0, Number(el.priceVerifyInput?.value) || 0),
+      room: Math.max(0, Number(el.priceRoomInput?.value) || 0),
+      glow: Math.max(0, Number(el.priceGlowInput?.value) || 0),
+      link: Math.max(0, Number(el.priceLinkInput?.value) || 0),
+      starRank: Math.max(0, Number(el.priceStarRankInput?.value) || 0)
+    };
+    syncSystemToFirebase();
+    addAdminLog(`تحديث أسعار متجر الألماس بواسطة ${state.currentUser.name}`);
+    showToast("💎 تم حفظ أسعار المتجر لجميع الأعضاء");
+  });
+
+  el.adminDiamondsPresets?.querySelectorAll("[data-dgrant]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (el.adminDiamondsAmountInput) el.adminDiamondsAmountInput.value = btn.dataset.dgrant || "50";
+    });
+  });
+
+  el.adminDiamondsForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!isSiteOwner(state.currentUser) && state.currentUser.rank !== "super_admin") {
+      showToast("🔒 منح الألماس متاح فقط لمالك الموقع أو سوبر الإدارة");
+      return;
+    }
+    const target = state.pendingDiamondsTarget;
+    if (!target) return;
+    const grantVal = Math.max(1, Number(el.adminDiamondsAmountInput?.value) || 0);
+    const tsNow = Date.now();
+    const newTotal = Number(target.diamonds || 0) + grantVal;
+    target.diamonds = newTotal;
+
+    if (target.uid && isMe(target.uid)) {
+      state.currentUser.diamonds = newTotal;
+      saveSessionState();
+      syncPresenceToFirebase();
+    } else if (target.uid) {
+      const onlineRec = state.members.find((m) => m.uid === target.uid);
+      if (onlineRec) onlineRec.diamonds = newTotal;
+      updateRemoteMemberInFirebase(target.uid, { diamonds: newTotal, diamondsUpdatedAt: tsNow });
+    }
+    const accId = target.accountId || state.registeredAccounts.find((a) => a.name === target.name)?.accountId;
+    if (accId) {
+      updateAccountInFirebase(accId, { diamonds: newTotal, diamondsUpdatedAt: tsNow });
+    }
+    addAdminLog(`منح (${grantVal} 💎) إلى ${target.name} ليصبح رصيده (${newTotal} 💎)`);
+    state.pendingDiamondsTarget = null;
+    closeModal("adminDiamondsModal");
+    renderMembers();
+    renderMainMenu();
+    if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
+    showToast(`💎 تم منح ${grantVal} ألماسة إلى ${target.name}`);
+  });
+
+  el.adminResetDiamondsBtn?.addEventListener("click", () => {
+    if (!isSiteOwner(state.currentUser) && state.currentUser.rank !== "super_admin") {
+      showToast("🔒 تصفير الألماس متاح فقط لمالك الموقع أو سوبر الإدارة");
+      return;
+    }
+    const target = state.pendingDiamondsTarget;
+    if (!target) return;
+    const tsNow = Date.now();
+    target.diamonds = 0;
+
+    if (target.uid && isMe(target.uid)) {
+      state.currentUser.diamonds = 0;
+      saveSessionState();
+      syncPresenceToFirebase();
+    } else if (target.uid) {
+      const onlineRec = state.members.find((m) => m.uid === target.uid);
+      if (onlineRec) onlineRec.diamonds = 0;
+      updateRemoteMemberInFirebase(target.uid, { diamonds: 0, diamondsUpdatedAt: tsNow });
+    }
+    const accId = target.accountId || state.registeredAccounts.find((a) => a.name === target.name)?.accountId;
+    if (accId) {
+      updateAccountInFirebase(accId, { diamonds: 0, diamondsUpdatedAt: tsNow });
+    }
+    addAdminLog(`تصفير رصيد الألماس للمستخدم (${target.name}) إلى 0 💎`);
+    state.pendingDiamondsTarget = null;
+    closeModal("adminDiamondsModal");
+    renderMembers();
+    renderMainMenu();
+    if (!document.getElementById("adminModal")?.classList.contains("hidden")) renderAdminModal();
+    showToast(`🧹 تم تصفير ألماس ${target.name} إلى 0 💎`);
+  });
+
+  /* إدارة الوحدات */
+  el.saveModulesBtn?.addEventListener("click", () => {
+    state.modules.profileLikes = el.modProfileLikesSelect?.value !== "off";
+    state.modules.chatRooms = el.modChatRoomsSelect?.value !== "off";
+    state.modules.geoLocation = el.modGeoLocationSelect?.value !== "off";
+    state.modules.cookies = el.modCookiesSelect?.value !== "off";
+    syncSystemToFirebase();
+    applyRuntimeAddonModuleUI();
+    addAdminLog("تحديث وحدات النظام (الإعجاب، الغرف، الموقع الجغرافي)");
+    showToast("📦 تم حفظ إعدادات الوحدات");
+  });
+
+  /* إنشاء غرفة سريع من لوحة الإدارة */
+  el.adminQuickCreateRoomForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!hasPerm("rooms")) {
+      showToast("🔒 ليس لديك صلاحية إنشاء الغرف");
+      return;
+    }
+    const name = el.adminQuickRoomName?.value.trim();
+    const topic = el.adminQuickRoomTopic?.value.trim() || "غرفة دردشة";
+    if (!name) return;
+    const r = { id: `room_${Date.now()}`, name, topic, online: 1, unread: 0, locked: false, createdAt: Date.now() };
+    state.rooms.push(r);
+    state.messagesByRoom[r.id] = [];
+    if (rtdb.ready) {
+      const { ref, set } = rtdb.api;
+      set(ref(rtdb.db, `rooms/${r.id}`), stripUndefined({ id: r.id, name: r.name, topic: r.topic, locked: false, createdAt: r.createdAt })).catch(() => {});
+    }
+    if (el.adminQuickRoomName) el.adminQuickRoomName.value = "";
+    if (el.adminQuickRoomTopic) el.adminQuickRoomTopic.value = "";
+    addAdminLog(`إنشاء غرفة ${r.name}`);
+    renderRooms();
+    renderAdminModal();
+    showToast(`🏠 تم إنشاء غرفة: ${r.name}`);
+  });
+
+  /* استعادة الإضافات • نمط الملف • السجلات • الأدوات • الموسيقى • DJ • الصفحات • الوهميين */
+  el.resetDefaultAddonsBtn?.addEventListener("click", () => {
+    for (const a of DEFAULT_ADDONS) state.addons[a.id] = true;
+    syncSystemToFirebase();
+    applyRuntimeAddonModuleUI();
+    renderAdminAddonsList();
+    showToast("🧩 تم تحديث وتفعيل جميع الإضافات");
+  });
+  el.saveProfileStyleAdminBtn?.addEventListener("click", () => {
+    state.siteSettings.defaultProfileMode = el.defaultProfileModeSelect?.value || "enhanced";
+    state.siteSettings.enableProfileVisitors = Boolean(el.enableProfileVisitorsToggle?.checked);
+    state.siteSettings.enableAvatarGlow = Boolean(el.enableAvatarGlowToggle?.checked);
+    syncSystemToFirebase();
+    addAdminLog("تحديث إعدادات نمط الملف الشخصي");
+    showToast("🪪 تم حفظ إعدادات الملف الشخصي");
+  });
+  el.clearAdminLogsBtn?.addEventListener("click", () => {
+    state.adminLogs = [`${formatNow()} — تم مسح سجل الأحداث القديم بواسطة ${state.currentUser.name}`];
+    renderAdminModal();
+    showToast("🗑️ تم مسح سجل الأحداث");
+  });
+  el.clearAllRoomsMsgsBtn?.addEventListener("click", () => {
+    if (!hasPerm("rooms")) {
+      showToast("🔒 ليس لديك صلاحية تنظيف الغرف");
+      return;
+    }
+    for (const r of state.rooms) {
+      state.messagesByRoom[r.id] = [];
+      if (rtdb.ready) {
+        const { ref, remove } = rtdb.api;
+        remove(ref(rtdb.db, `messages/${r.id}`)).catch(() => {});
+      }
+    }
+    addAdminLog("تنظيف جميع الغرف");
+    renderMessages();
+    renderAdminModal();
+    showToast("🧹 تم تنظيف رسائل جميع الغرف");
+  });
+  el.resetAllFloodLocksBtn?.addEventListener("click", () => {
+    floodGuard.timestamps = [];
+    floodGuard.repeatCount = 0;
+    floodGuard.lockedUntil = 0;
+    clearLoginGuard();
+    showToast("⚡ تم تصفير قيود الفلود ومحاولات الدخول");
+  });
+  el.saveMusicSettingsBtn?.addEventListener("click", () => {
+    state.siteSettings.enableRadio = Boolean(el.enableRadioPlayerToggle?.checked);
+    state.siteSettings.radioStation = el.radioStationSelect?.value || "chill";
+    syncSystemToFirebase();
+    applyRuntimeAddonModuleUI();
+    addAdminLog("تحديث إعدادات مشغل الموسيقى والراديو");
+    showToast("▶️ تم حفظ إعدادات الراديو");
+  });
+  el.enableDjSystemToggle?.addEventListener("change", () => {
+    state.siteSettings.enableDjSystem = Boolean(el.enableDjSystemToggle?.checked);
+    syncSystemToFirebase();
+    renderMessages();
+    showToast(state.siteSettings.enableDjSystem ? "🎵 تم تفعيل نظام DJ" : "تم إيقاف نظام DJ");
+  });
+  el.savePagesBtn?.addEventListener("click", () => {
+    state.siteSettings.rulesPage = el.pageRulesInput?.value.trim() || "";
+    state.siteSettings.aboutPage = el.pageAboutInput?.value.trim() || "";
+    syncSystemToFirebase();
+    addAdminLog("تحديث محتوى صفحات الموقع والقوانين");
+    showToast("📄 تم حفظ صفحات الموقع");
+  });
+  el.savePhantomCountBtn?.addEventListener("click", () => {
+    if (!isSiteOwner(state.currentUser) && state.currentUser.rank !== "super_admin") return;
+    state.siteSettings.phantomCount = Math.max(0, Math.min(500, Number(el.phantomCountInput?.value) || 0));
+    syncSystemToFirebase();
+    updateConnectionLabels();
+    addAdminLog(`ضبط الزوار الوهميين إلى ${state.siteSettings.phantomCount}`);
+    showToast(`👻 تم ضبط العدد الإضافي إلى ${state.siteSettings.phantomCount}`);
+  });
+
+  /* أزرار القائمة الرئيسية الخضراء (#mainMenuModal) بدون ثيمات أو وضع ليلي */
+  document.querySelectorAll("#menuStatusPills .mstatus-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const nextSt = pill.dataset.ustatus || "online";
+      state.currentUser.presenceStatus = nextSt;
+      state.currentUser.busy = nextSt === "busy";
+      saveSessionState();
+      syncPresenceToFirebase();
+      renderMainMenu();
+      showToast("✅ تم تحديث حالتك");
+    });
+  });
+  el.mmPhantomBtn?.addEventListener("click", () => {
+    closeModal("mainMenuModal");
+    renderAdminModal();
+    switchAdminSection("phantom");
+    openModal("adminModal");
+  });
+  el.mmShopBtn?.addEventListener("click", () => openFeatureSheet("shop"));
+  el.mmFriendsBtn?.addEventListener("click", () => openFeatureSheet("friends"));
+  el.mmVisitorsBtn?.addEventListener("click", () => openFeatureSheet("visitors"));
+  el.mmAccountBtn?.addEventListener("click", () => {
+    closeModal("mainMenuModal");
+    openSettingsStudio();
+  });
+  el.mmProfileStyleBtn?.addEventListener("click", () => {
+    state.currentUser.profileStyle = state.currentUser.profileStyle === "standard" ? "enhanced" : "standard";
+    saveSessionState();
+    renderMainMenu();
+    showToast(`📚 تم التبديل إلى النمط: ${state.currentUser.profileStyle === "standard" ? "عادي" : "مطوّر"}`);
+  });
+  el.mmUpgradeBtn?.addEventListener("click", () => openFeatureSheet("shop"));
+  el.mmBuyRoomBtn?.addEventListener("click", () => openFeatureSheet("shop"));
+  el.mmChangeAvatarBtn?.addEventListener("click", () => {
+    closeModal("mainMenuModal");
+    openSettingsStudio();
+  });
+  el.mmAvatarShadowBtn?.addEventListener("click", () => openFeatureSheet("shop"));
+  el.mmBuyVerifyBtn?.addEventListener("click", () => openFeatureSheet("shop"));
+  el.mmBlockListsBtn?.addEventListener("click", () => openFeatureSheet("blocks"));
+  el.mmSitePagesBtn?.addEventListener("click", () => openFeatureSheet("pages"));
+  el.mmContactAdminBtn?.addEventListener("click", () => openFeatureSheet("contact"));
+  el.mmChatSettingsBtn?.addEventListener("click", () => openFeatureSheet("chatprefs"));
+  el.mmLevelInfoBtn?.addEventListener("click", () => openFeatureSheet("levelinfo"));
+  el.mmWalletBtn?.addEventListener("click", () => openFeatureSheet("wallet"));
+  el.mmRoomOptionsBtn?.addEventListener("click", () => openFeatureSheet("roomopts"));
+  el.mmControlPanelBtn?.addEventListener("click", () => {
+    closeModal("mainMenuModal");
+    openAdmin();
+  });
+  el.mmLeaveRoomBtn?.addEventListener("click", () => {
+    closeModal("mainMenuModal");
+    switchDrawerTab("rooms");
+    toggleSidebar(true);
+  });
+  el.mmLogoutBtn?.addEventListener("click", () => logoutToLanding(true));
 
   el.memberSearchInput.addEventListener("input", renderMembers);
   el.toggleSearchBtn.addEventListener("click", () => {
@@ -5328,7 +7955,7 @@ function bindEvents() {
     openBanReasonPrompt({ mode: "name", name: nm });
   });
 
-  el.banReasonQuickChips?.querySelectorAll(".reason-chip").forEach((chip) => {
+  el.banReasonQuickChips?.querySelectorAll("[data-reason]").forEach((chip) => {
     chip.addEventListener("click", () => {
       if (el.banReasonInput) {
         el.banReasonInput.value = chip.dataset.reason || chip.textContent.trim();
@@ -5340,16 +7967,23 @@ function bindEvents() {
   el.banReasonForm?.addEventListener("submit", (e) => {
     e.preventDefault();
     const reason = (el.banReasonInput?.value || "").trim() || "مخالفة قوانين الدردشة";
+    const durId = el.modDurationSelect?.value || "perm";
+    const allOpts = [...DURATION_OPTIONS_TIMED, ...DURATION_OPTIONS_MUTE];
+    const durOpt = allOpts.find((o) => o.id === durId) || { id: "perm", ms: 0, label: "دائم" };
     const act = state.pendingBanAction;
     state.pendingBanAction = null;
     closeModal("banReasonModal");
     if (!act) return;
-    if (act.mode === "member") {
-      strictBanMember(act.member, act.opts || { banName: true, banIp: true, banDevice: true }, reason);
+    if (act.mode === "kick") {
+      kickMemberTimed(act.member, reason, durOpt);
+    } else if (act.mode === "mute") {
+      muteMemberTimed(act.member, reason, durOpt);
+    } else if (act.mode === "member") {
+      strictBanMember(act.member, act.opts || { banName: true, banIp: true, banDevice: true }, reason, durOpt);
     } else if (act.mode === "ip") {
-      banByIp(act.ip, act.label || "حجب يدوي صارم", reason);
+      banByIp(act.ip, act.label || "حجب يدوي صارم", reason, durOpt);
     } else if (act.mode === "name") {
-      banByName(act.name, reason);
+      banByName(act.name, reason, durOpt);
     }
   });
 
@@ -5384,14 +8018,15 @@ function bindEvents() {
     showToast(`🔑 تم تغيير كلمة مرور (${acc.name}) بنجاح`);
   });
 
-  el.allowGuestsToggle.addEventListener("change", () => {
+  el.allowGuestsToggle?.addEventListener("change", () => {
     state.allowGuests = el.allowGuestsToggle.checked;
+    if (el.allowGuestsSelect) el.allowGuestsSelect.value = state.allowGuests ? "yes" : "no";
     syncSystemToFirebase();
     addAdminLog(`${state.allowGuests ? "تفعيل" : "تعطيل"} دخول الزوار`);
     renderAdminModal();
   });
 
-  el.slowModeToggle.addEventListener("change", () => {
+  el.slowModeToggle?.addEventListener("change", () => {
     state.slowMode = el.slowModeToggle.checked;
     syncSystemToFirebase();
     addAdminLog(`${state.slowMode ? "تفعيل" : "إيقاف"} الوضع البطيء`);
@@ -5460,8 +8095,7 @@ function bindEvents() {
     el.globalBroadcastInput.value = "";
     renderMessages();
     renderAdminModal();
-    closeModal("adminModal");
-    showToast("📢 تم إرسال الإعلان الإداري المتطور (يظهر ثم يختفي)");
+    showToast("📢 تم إرسال الإعلان الإداري المتطور للجميع");
   });
 
   el.badWordForm.addEventListener("submit", (e) => {
@@ -5496,6 +8130,9 @@ function bindEvents() {
 
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => closeModal(btn.dataset.close));
+  });
+  el.chatAvatarCardModal?.addEventListener("click", (e) => {
+    if (e.target === el.chatAvatarCardModal) closeModal("chatAvatarCardModal");
   });
 
   window.addEventListener("beforeunload", () => {
@@ -5533,6 +8170,24 @@ function bindEvents() {
       saveSessionState();
     }
   }, 20000);
+
+  setInterval(() => {
+    const now = Date.now();
+    if (state.isLoggedIn && state.currentUser.muted && state.currentUser.mutedUntil > 0 && now >= state.currentUser.mutedUntil) {
+      state.currentUser.muted = false;
+      state.currentUser.mutedUntil = 0;
+      state.currentUser.muteLabel = "";
+      syncPresenceToFirebase();
+      saveSessionState();
+      renderMembers();
+      showToast("🔊 انتهت مدة الكتم، يمكنك التحدث الآن");
+    }
+    const adminOpen = !document.getElementById("adminModal")?.classList.contains("hidden");
+    if (adminOpen && state.activeAdminSec === "actions") {
+      renderAdminActiveKicks();
+      renderAdminActiveMutes();
+    }
+  }, 5000);
 }
 
 function setReply(msg) {
@@ -5575,7 +8230,7 @@ idbGet("nabd_strict_ban").then((raw) => {
   checkIfCurrentUserBanned();
 });
 
-populateBirthdateSelects();
+populateGuestAgeSelect();
 bindEvents();
 renderPickers();
 rebuildMembersList();
