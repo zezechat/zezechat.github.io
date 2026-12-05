@@ -283,22 +283,19 @@ function chatGifSrc(key) {
   return url;
 }
 
-/* تكبير ذكي: الصغير جداً يُكبَّر ليصبح واضحاً، والضخم يُصغَّر */
+/* حجم السمايل: صغير بحجم النص الطبيعي بالشات، وواضح وحاد داخل القائمة */
 function chatGifSize(key, mode) {
   const d = CHAT_GIF_DATA[key];
   const m = Math.max(d.w, d.h);
   let target;
-  if (mode === "pick") {
-    target = 54;
-  } else if (m <= 24) target = 54;
-  else if (m <= 36) target = 66;
-  else if (m <= 50) target = 78;
-  else if (m <= 70) target = 92;
-  else if (m <= 130) target = 124;
-  else target = 160;
+  if (mode === "pick") target = 40;
+  else if (m <= 24) target = 24;
+  else if (m <= 50) target = 28;
+  else if (m <= 90) target = 32;
+  else target = 38;
   let scale = target / m;
-  if (mode === "pick") scale = Math.min(scale, 3.4);
-  return { w: Math.round(d.w * scale), h: Math.round(d.h * scale), scale };
+  scale = mode === "pick" ? Math.min(scale, 2) : Math.min(scale, 1.5);
+  return { w: Math.max(1, Math.round(d.w * scale)), h: Math.max(1, Math.round(d.h * scale)), scale };
 }
 
 function makeChatGifImg(key, mode = "chat") {
@@ -317,7 +314,7 @@ function makeChatGifImg(key, mode = "chat") {
   set("vertical-align", "middle");
   set("margin", "2px 3px");
   set("object-fit", "contain");
-  set("image-rendering", s.scale >= 1.7 ? "pixelated" : "auto");
+  set("image-rendering", s.scale >= 1.4 ? "pixelated" : "auto");
   return img;
 }
 
@@ -3205,7 +3202,7 @@ function logProfileVisit(target) {
   }
 }
 
-function openUserProfileModal(member) {
+function fxOrigOpenUserProfileModal(member) {
   const target = isMe(member.uid) ? state.currentUser : member;
   state.profileTargetUid = target.uid;
   logProfileVisit(target);
@@ -3856,8 +3853,8 @@ function fxFillGifGrid(grid, inputGetter) {
   grid.textContent = "";
   grid.classList.remove("words-mode");
   grid.style.setProperty("display", "grid", "important");
-  grid.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(68px, 1fr))", "important");
-  grid.style.setProperty("gap", "8px", "important");
+  grid.style.setProperty("grid-template-columns", "repeat(auto-fill, minmax(52px, 1fr))", "important");
+  grid.style.setProperty("gap", "6px", "important");
   grid.style.setProperty("padding", "8px", "important");
   grid.style.setProperty("overflow-y", "auto", "important");
   grid.style.setProperty("align-content", "start", "important");
@@ -3871,9 +3868,9 @@ function fxFillGifGrid(grid, inputGetter) {
     bs("align-items", "center");
     bs("justify-content", "center");
     bs("width", "100%");
-    bs("min-height", "68px");
-    bs("padding", "4px");
-    bs("border-radius", "12px");
+    bs("min-height", "52px");
+    bs("padding", "3px");
+    bs("border-radius", "10px");
     bs("background", "#ffffff");
     bs("border", "1px solid #e2e8f0");
     bs("cursor", "pointer");
@@ -4557,13 +4554,17 @@ function renderMessages() {
       bubble.appendChild(wrap);
     } else if (msg.kind === "youtube") {
       bubble.appendChild(line);
-      const a = document.createElement("a");
-      a.className = "chat-youtube-link";
-      a.href = msg.youtubeUrl;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = `▶ مشاهدة فيديو يوتيوب`;
-      bubble.appendChild(a);
+      if (window.fxBuildYoutube) {
+        bubble.appendChild(window.fxBuildYoutube(msg));
+      } else {
+        const a = document.createElement("a");
+        a.className = "chat-youtube-link";
+        a.href = msg.youtubeUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `▶ مشاهدة فيديو يوتيوب`;
+        bubble.appendChild(a);
+      }
     } else {
       const p = document.createElement("p");
       p.className = "message-text";
@@ -4615,6 +4616,7 @@ function openNickStudio() {
   renderNickCustomizationGrids(unlockedNick, unlockedFrames);
   renderNickLivePreview();
   openModal("nickCustomModal");
+  setTimeout(() => { if (window.fxInjectStudioPro) window.fxInjectStudioPro(); }, 0);
 }
 
 function renderNickLivePreview() {
@@ -5719,6 +5721,7 @@ function renderMainMenu() {
 }
 
 function openMainMenu() {
+  if (window.fxOpenServicesHub) { window.fxOpenServicesHub(); return; }
   renderMainMenu();
   openModal("mainMenuModal");
   setTimeout(fxFixMenuContrast, 30);
@@ -5742,7 +5745,7 @@ function openFeatureSheet(sheetType) {
       { id: "verify", icon: "☑️", title: "شارة التوثيق الزرقاء ✓", desc: "تظهر بجانب اسمك في الغرف وقائمة الأعضاء", cost: Number(prices.verify ?? 80), owned: Boolean(u.blueVerified) },
       { id: "room", icon: "🏠", title: "امتلاك وإنشاء غرفة خاصة", desc: "افتح غرفة دردشة باسمك وإدارتك الكاملة", cost: Number(prices.room ?? 60), owned: false },
       { id: "glow", icon: "✨", title: "إطار ماسي وهالة مضيئة", desc: "إطار أنيق متحرك حول صورتك الشخصية", cost: Number(prices.glow ?? 35), owned: u.avatarAnim === "crystal-ice" },
-      { id: "link", icon: "🌟", title: "فتح استوديو النك والزخارف", desc: "تحكم كامل في ألوان الاسم والخلفيات والزخارف", cost: Number(prices.link ?? 45), owned: canUseNickStudio(u) },
+      { id: "link", icon: "🌟", title: "فتح استوديو النك والزخارف", desc: "ألوان الاسم والإطارات + كتابة النك الخرافية + تصميم الملف الشخصي والغلاف", cost: Number(prices.link ?? 45), owned: canUseNickStudio(u) },
       { id: "starRank", icon: "⭐", title: "ترقية فورية إلى رتبة نجمة", desc: "رتبة مميزة مع توثيق أزرق دائم بالحساب", cost: Number(prices.starRank ?? 120), owned: rankLevel(u.rank) >= RANKS.verified.level }
     ];
 
@@ -6770,6 +6773,11 @@ function sendMediaMessage(kind, mediaUrl, extra = {}) {
 }
 
 function sendTextMessage(text) {
+  /* رابط يوتيوب مكتوب بالخانة: يُرسل كمقطع قابل للمشاهدة داخل الشات */
+  if (window.fxYoutubeFromText) {
+    const __yt = window.fxYoutubeFromText(text);
+    if (__yt !== null) return __yt;
+  }
   if (state.currentUser.muted && state.currentUser.mutedUntil > 0 && Date.now() >= state.currentUser.mutedUntil) {
     state.currentUser.muted = false;
     state.currentUser.mutedUntil = 0;
@@ -7404,11 +7412,7 @@ function bindEvents() {
 
   el.youtubeForm?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const url = el.youtubeUrlInput.value.trim();
-    if (!url) return;
-    closeModal("youtubeModal");
-    sendMediaMessage("youtube", "", { youtubeUrl: url });
-    el.youtubeUrlInput.value = "";
+    if (window.fxSubmitYoutube) window.fxSubmitYoutube();
   });
 
   el.chatImageInput.addEventListener("change", async () => {
@@ -8532,3 +8536,1007 @@ checkIfCurrentUserBanned();
 resolveRealIp();
 initFirebaseRealtime();
 restoreSessionIfValid();
+
+/* =====================================================================
+   FX-PRO PATCH — تطويرات: قائمة + للتنسيق • يوتيوب داخل الشات • استوديو اللينك
+   (كتابة النك الخرافية + الملف الشخصي والغلاف) • قائمة الخدمات الجديدة
+   ===================================================================== */
+const FXP_PREMIUM_NOTE = "🔒 ميزة اللينك — اشترِ اللينك بالألماس من المتجر أو اطلبه كمنحة من الإدارة";
+
+function openUserProfileModal(member) {
+  fxOrigOpenUserProfileModal(member);
+  try { if (window.fxDecorateProfile) window.fxDecorateProfile(member); } catch (e) { console.warn("fxDecorateProfile", e); }
+}
+
+(function fxProPatch() {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const hasLink = () => { try { return Boolean(canUseNickStudio(state.currentUser)); } catch { return false; } };
+  const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
+
+  /* ---------- خطوط جوجل ---------- */
+  const FONTS_FREE = ["Cairo", "Tajawal", "Almarai", "Changa", "Mada", "Harmattan"];
+  const FONTS_PRO = ["Amiri", "Lemonada", "Reem Kufi", "El Messiri", "Lalezar", "Rakkas", "Markazi Text", "Aref Ruqaa", "Katibeh", "Scheherazade New", "Jomhuria", "Mirza"];
+  try {
+    const lk = document.createElement("link");
+    lk.rel = "stylesheet";
+    lk.href = "https://fonts.googleapis.com/css2?" + [...FONTS_FREE, ...FONTS_PRO].map((f) => "family=" + f.replace(/ /g, "+") + ":wght@400;700").join("&") + "&display=swap";
+    document.head.appendChild(lk);
+  } catch { /* ignore */ }
+
+  /* ---------- CSS ---------- */
+  const css = `
+  .fxp-ov{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.66);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);direction:rtl;font-family:'Cairo',sans-serif}
+  .fxp-ov.hidden{display:none!important}
+  @media(min-width:640px){.fxp-ov{align-items:center;padding:16px}}
+  .fxp-sheet{width:min(100vw,520px);max-height:92vh;display:flex;flex-direction:column;background:#0b1220;color:#e2e8f0;border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 -10px 50px rgba(0,0,0,.55);border:1px solid rgba(251,191,36,.28);animation:fxpUp .28s ease}
+  @media(min-width:640px){.fxp-sheet{border-radius:22px;max-height:88vh}}
+  @keyframes fxpUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .fxp-sh-head{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#111a2e,#1b2540);border-bottom:1px solid rgba(251,191,36,.35)}
+  .fxp-sh-head h3{margin:0;font-size:16px;font-weight:800;color:#fde68a;flex:1}
+  .fxp-sh-ico{font-size:22px}
+  .fxp-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:16px;cursor:pointer}
+  .fxp-sh-body{padding:14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+  .fxp-sh-foot{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08);display:flex;gap:8px;background:#0b1220}
+  .fxp-sh-foot:empty{display:none}
+  .fxp-btn{flex:1;border:0;border-radius:14px;padding:12px 10px;font:800 14px 'Cairo',sans-serif;cursor:pointer;color:#1c1407;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+  .fxp-btn.ghost{background:rgba(255,255,255,.1);color:#e2e8f0}
+  .fxp-btn:disabled{opacity:.45}
+  .fxp-tabs{display:flex;gap:6px;margin-bottom:12px;background:rgba(255,255,255,.06);padding:4px;border-radius:14px}
+  .fxp-tab{flex:1;border:0;background:transparent;color:#94a3b8;padding:9px 4px;border-radius:11px;font:700 13px 'Cairo',sans-serif;cursor:pointer}
+  .fxp-tab.on{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1407}
+  .fxp-lbl{font-size:12px;color:#94a3b8;margin:12px 0 6px;font-weight:700}
+  .fxp-prev{border-radius:16px;padding:16px;margin-bottom:6px;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center;background:#e2e8f0;color:#0f172a;font-size:17px;line-height:1.6}
+  .fxp-fonts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fxp-font{border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#f1f5f9;border-radius:12px;padding:10px 6px;font-size:16px;cursor:pointer;position:relative}
+  .fxp-font small{display:block;font:600 10px 'Cairo',sans-serif;color:#94a3b8;margin-top:2px}
+  .fxp-font.on{border-color:#fbbf24;background:rgba(251,191,36,.14)}
+  .fxp-font.lock::after{content:"🔒";position:absolute;top:4px;left:6px;font-size:11px}
+  .fxp-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  .fxp-sw button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;color:#fff;font-size:13px;padding:0}
+  .fxp-sw button.on{border-color:#fff;box-shadow:0 0 0 2px #fbbf24}
+  .fxp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .fxp-chip{border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e2e8f0;border-radius:999px;padding:8px 14px;font:700 13px 'Cairo',sans-serif;cursor:pointer}
+  .fxp-chip.on{border-color:#fbbf24;background:rgba(251,191,36,.18);color:#fde68a}
+  .fxp-inp{width:100%;box-sizing:border-box;background:#fff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:12px;padding:11px 12px;font:600 14px 'Cairo',sans-serif;direction:rtl}
+  .fxp-inp::placeholder{color:#64748b}
+  .fxp-big{font-size:21px;font-weight:800;padding:14px 10px;border-radius:14px;background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(251,191,36,.4);color:#fff;text-align:center;word-break:break-word;margin:4px 0 6px}
+  .fxp-bar{display:flex;gap:8px;margin:0 0 12px}
+  .fxp-bar button{flex:1;border:0;border-radius:14px;padding:11px 6px;font:800 13px 'Cairo',sans-serif;cursor:pointer;color:#1c1407;background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 4px 14px rgba(245,158,11,.35)}
+  .fxp-bar button:nth-child(2){background:linear-gradient(135deg,#c4b5fd,#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.4)}
+  .fxp-note{font-size:12px;color:#fbbf24;background:rgba(251,191,36,.1);border:1px dashed rgba(251,191,36,.4);padding:8px 10px;border-radius:10px;margin-top:8px}
+
+  #emojiGrid,#dmEmojiGrid{max-height:min(38vh,270px)}
+  /* قائمة + */
+  .fxp-pop-btn.on{outline:2px solid #fbbf24}
+
+  /* يوتيوب داخل الشات */
+  .fxp-yt{position:relative;width:min(300px,72vw);margin:6px 0 2px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+  .fxp-yt-box{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .fxp-yt-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .fxp-yt-thumb{position:absolute;inset:0;background-size:cover;background-position:center;cursor:pointer;border:0;padding:0;width:100%}
+  .fxp-yt-play{position:absolute;inset:0;margin:auto;width:54px;height:38px;border-radius:11px;background:#ff0000;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  .fxp-yt-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#111;color:#fff;font:700 11px 'Cairo',sans-serif}
+  .fxp-yt-bar a{color:#fca5a5;text-decoration:none}
+  .fxp-yt-cap{padding:6px 10px;background:#1a1a1a;color:#f1f5f9;font:600 12px 'Cairo',sans-serif}
+
+  /* الملف الشخصي PRO */
+  #userProfileModal .fxp-card.fxp-on{background:var(--p-bg)!important;color:var(--p-fg)!important;position:relative;overflow:hidden}
+  #userProfileModal .fxp-card.fxp-on>*:not(.fxp-cover){position:relative;z-index:1}
+  .fxp-cover{position:absolute!important;top:0;left:0;right:0;height:140px;z-index:0;background-size:cover;background-position:center}
+  .fxp-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,var(--p-bgsolid) 100%)}
+  .fxp-spacer{height:88px;pointer-events:none}
+  .fxp-on #profileModalBio{background:var(--p-soft)!important;border:1px solid var(--p-line);border-radius:14px;padding:10px 12px;color:var(--p-fg)!important}
+  .fxp-on #profileModalStats .profile-stat-box{background:var(--p-soft)!important;border:1px solid var(--p-line)!important;border-radius:14px!important}
+  .fxp-on #profileModalStats small{color:var(--p-fg)!important;opacity:.7}
+  .fxp-on #profileModalStats strong{color:var(--p-accent)!important}
+  .fxp-on #profileModalAvatar{box-shadow:0 0 0 3px var(--p-accent),0 8px 24px rgba(0,0,0,.45)}
+  .fxp-on #profileModalActions .action-popup-btn{border:1px solid var(--p-line)!important}
+  .fxp-tag{margin:8px 0;text-align:center;font:700 14px 'Cairo',sans-serif;color:var(--p-accent);text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  .fxp-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .fxp-links a{padding:8px 14px;border-radius:999px;background:var(--p-accent);color:#111;font:800 12px 'Cairo',sans-serif;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+  .fxp-on::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 20% 0%,var(--p-glow),transparent 55%),radial-gradient(circle at 90% 100%,var(--p-glow),transparent 50%);opacity:.7}
+
+  .fxp-pcard{position:relative;border-radius:18px;overflow:hidden;margin-bottom:6px;padding:0 0 14px;text-align:center;border:1px solid rgba(255,255,255,.12)}
+  .fxp-pcover{height:96px;background-size:cover;background-position:center}
+  .fxp-pav{width:66px;height:66px;border-radius:50%;margin:-33px auto 6px;border:3px solid var(--p-accent);background:#1e293b center/cover;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;position:relative}
+  .fxp-pname{font-weight:800;font-size:16px;color:var(--p-fg)}
+  .fxp-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .fxp-theme{height:58px;border-radius:12px;border:2px solid transparent;cursor:pointer;color:#fff;font:800 11px 'Cairo',sans-serif;display:flex;align-items:flex-end;justify-content:center;padding:4px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .fxp-theme.on{border-color:#fff;box-shadow:0 0 0 2px #fbbf24}
+
+  /* قائمة الخدمات */
+  .fxh-sheet{width:min(100vw,560px);max-height:94vh;display:flex;flex-direction:column;background:radial-gradient(circle at 15% 0%,#14304a,#0a1424 55%,#070b16);color:#e2e8f0;border-radius:24px 24px 0 0;overflow:hidden;border:1px solid rgba(56,189,248,.25);animation:fxpUp .3s ease}
+  @media(min-width:640px){.fxh-sheet{border-radius:24px}}
+  .fxh-top{position:relative;padding:16px 16px 12px;background:linear-gradient(135deg,rgba(14,165,233,.28),rgba(124,58,237,.25))}
+  .fxh-x{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer}
+  .fxh-hero{display:flex;align-items:center;gap:12px}
+  .fxh-hero .avatar{flex:none}
+  .fxh-name{font-weight:900;font-size:18px;color:#fff}
+  .fxh-sub{font-size:12px;color:#bae6fd;margin-top:2px}
+  .fxh-lvl{height:7px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}
+  .fxh-lvl i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#fbbf24);border-radius:99px}
+  .fxh-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .fxh-stat{background:rgba(255,255,255,.09);border-radius:12px;padding:7px 2px;text-align:center}
+  .fxh-stat b{display:block;font-size:15px;color:#fde68a}
+  .fxh-stat small{font-size:10px;color:#cbd5e1}
+  .fxh-pills{display:flex;gap:6px;margin-top:10px}
+  .fxh-pill{flex:1;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#e2e8f0;border-radius:999px;padding:7px 4px;font:700 12px 'Cairo',sans-serif;cursor:pointer}
+  .fxh-pill.on{background:#22c55e;border-color:#22c55e;color:#04210f}
+  .fxh-body{padding:12px 14px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+  .fxh-search{width:100%;box-sizing:border-box;background:rgba(255,255,255,.95);color:#0f172a;border:0;border-radius:14px;padding:11px 14px;font:700 14px 'Cairo',sans-serif;direction:rtl;margin-bottom:6px}
+  .fxh-sec{font:800 12px 'Cairo',sans-serif;color:#7dd3fc;margin:14px 2px 8px;letter-spacing:.3px}
+  .fxh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .fxh-tile{position:relative;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 4px 10px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#f1f5f9;cursor:pointer;text-align:center;transition:transform .15s}
+  .fxh-tile:active{transform:scale(.95)}
+  .fxh-ic{width:44px;height:44px;border-radius:14px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--g);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .fxh-t{font:800 12px 'Cairo',sans-serif;display:block}
+  .fxh-d{font:600 9.5px 'Cairo',sans-serif;color:#94a3b8;display:block;margin-top:2px;padding:0 3px;line-height:1.35}
+  .fxh-badge{position:absolute;top:6px;right:6px;background:#ef4444;color:#fff;border-radius:99px;font:800 10px 'Cairo',sans-serif;padding:1px 6px}
+  .fxh-badge.pro{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#1c1407}
+  .fxh-badge.new{background:#22c55e;color:#04210f}
+  .fxh-tile.lock{opacity:.78}
+  .fxh-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+  .fxh-out{width:100%;border:0;border-radius:14px;padding:12px;font:800 14px 'Cairo',sans-serif;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;cursor:pointer}
+  `;
+  const stEl = document.createElement("style");
+  stEl.id = "fxProPatchStyle";
+  stEl.textContent = css;
+  document.head.appendChild(stEl);
+
+  /* ---------- مساعد: بناء نافذة ---------- */
+  function makeSheet(id, title, ico) {
+    const old = document.getElementById(id);
+    if (old) old.remove();
+    const root = document.createElement("div");
+    root.id = id;
+    root.className = "fxp-ov hidden";
+    root.innerHTML = `<div class="fxp-sheet" role="dialog" aria-modal="true">
+      <div class="fxp-sh-head"><span class="fxp-sh-ico">${ico}</span><h3>${esc(title)}</h3><button type="button" class="fxp-x" aria-label="إغلاق">✕</button></div>
+      <div class="fxp-sh-body"></div><div class="fxp-sh-foot"></div></div>`;
+    document.body.appendChild(root);
+    const close = () => root.classList.add("hidden");
+    $(".fxp-x", root).addEventListener("click", close);
+    root.addEventListener("mousedown", (e) => { if (e.target === root) close(); });
+    return { root, body: $(".fxp-sh-body", root), foot: $(".fxp-sh-foot", root), open: () => root.classList.remove("hidden"), close };
+  }
+
+  /* =====================================================================
+     1) قائمة + : خطوط الكتابة • التلوين • الخط العريض
+     ===================================================================== */
+  const fmt = makeSheet("fxFormatSheet", "تنسيق الكتابة", "🔤");
+  let fmtTab = "font";
+  const fontVal = (n) => `'${n}', sans-serif`;
+  const EXTRA_COLORS = ["#000000", "#ffffff", "#be123c", "#c026d3", "#4338ca", "#0f766e", "#b45309", "#166534"];
+
+  function applyFmt(patch) {
+    const u = state.currentUser;
+    Object.assign(u, patch);
+    if (u.isRegistered && u.accountId) {
+      const p = {};
+      for (const k of ["font", "msgColor", "msgBgColor", "msgBold", "msgItalic"]) if (k in patch) p[k] = patch[k];
+      try { updateAccountInFirebase(u.accountId, p); } catch { /* ignore */ }
+    }
+    try { saveSessionState(); } catch { /* ignore */ }
+    try { syncComposerFormatUI(); } catch { /* ignore */ }
+    try { syncPresenceToFirebase(); } catch { /* ignore */ }
+    renderFmt();
+  }
+
+  function renderFmt() {
+    const u = state.currentUser;
+    const bg = u.msgBgColor || "";
+    const col = bg && (!u.msgColor || u.msgColor === "#0f172a") ? "#ffffff" : (u.msgColor || "#0f172a");
+    fmt.body.innerHTML = "";
+    const prev = document.createElement("div");
+    prev.className = "fxp-prev";
+    prev.textContent = "هكذا ستظهر رسالتك ✨ Hello";
+    prev.style.fontFamily = u.font || fontVal("Cairo");
+    prev.style.color = col;
+    if (bg) prev.style.background = bg;
+    prev.style.fontWeight = u.msgBold ? "900" : "400";
+    prev.style.fontStyle = u.msgItalic ? "italic" : "normal";
+    fmt.body.appendChild(prev);
+
+    const tabs = document.createElement("div");
+    tabs.className = "fxp-tabs";
+    [["font", "🔤 الخط"], ["text", "🎨 لون الكتابة"], ["bg", "🖌️ الخلفية"]].forEach(([k, l]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fxp-tab" + (fmtTab === k ? " on" : "");
+      b.textContent = l;
+      b.addEventListener("click", () => { fmtTab = k; renderFmt(); });
+      tabs.appendChild(b);
+    });
+    fmt.body.appendChild(tabs);
+
+    const tg = document.createElement("div");
+    tg.className = "fxp-row";
+    const mk = (label, on, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fxp-chip" + (on ? " on" : "");
+      b.textContent = label;
+      b.addEventListener("click", fn);
+      return b;
+    };
+    tg.append(
+      mk("𝗕 خط عريض", u.msgBold, () => applyFmt({ msgBold: !u.msgBold })),
+      mk("𝘐 مائل", u.msgItalic, () => applyFmt({ msgItalic: !u.msgItalic })),
+      mk("↺ إعادة ضبط", false, () => applyFmt({ font: fontVal("Cairo"), msgColor: "#0f172a", msgBgColor: "", msgBold: false, msgItalic: false }))
+    );
+    fmt.body.appendChild(tg);
+
+    if (fmtTab === "font") {
+      const mkGrid = (names, pro) => {
+        const g = document.createElement("div");
+        g.className = "fxp-fonts";
+        names.forEach((n) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          const locked = pro && !hasLink();
+          b.className = "fxp-font" + ((u.font || "") === fontVal(n) ? " on" : "") + (locked ? " lock" : "");
+          b.style.fontFamily = fontVal(n);
+          b.innerHTML = `${esc(n)} — أهلاً بك<small>${pro ? "لينك PRO" : "مجاني"}</small>`;
+          b.addEventListener("click", () => {
+            if (locked) { showToast(FXP_PREMIUM_NOTE); return; }
+            applyFmt({ font: fontVal(n) });
+          });
+          g.appendChild(b);
+        });
+        return g;
+      };
+      const l1 = document.createElement("div"); l1.className = "fxp-lbl"; l1.textContent = "خطوط مجانية";
+      const l2 = document.createElement("div"); l2.className = "fxp-lbl"; l2.textContent = "خطوط اللينك الفاخرة ✨";
+      fmt.body.append(l1, mkGrid(FONTS_FREE, false), l2, mkGrid(FONTS_PRO, true));
+    } else {
+      const isBg = fmtTab === "bg";
+      const cur = (isBg ? u.msgBgColor : u.msgColor) || "";
+      const lbl = document.createElement("div");
+      lbl.className = "fxp-lbl";
+      lbl.textContent = isBg ? "لون خلفية الفقاعة (اضغط اللون مرة ثانية للإلغاء)" : "لون نص الرسالة";
+      const sw = document.createElement("div");
+      sw.className = "fxp-sw";
+      const all = [...(typeof PALETTE_COLORS !== "undefined" ? PALETTE_COLORS : []), ...EXTRA_COLORS];
+      all.forEach((hex) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.style.background = hex;
+        const on = cur.toLowerCase() === hex.toLowerCase();
+        b.className = on ? "on" : "";
+        b.textContent = on ? "✓" : "";
+        b.addEventListener("click", () => {
+          if (isBg) applyFmt({ msgBgColor: on ? "" : hex });
+          else applyFmt({ msgColor: hex });
+        });
+        sw.appendChild(b);
+      });
+      const cr = document.createElement("div");
+      cr.className = "fxp-row";
+      cr.style.marginTop = "10px";
+      const ci = document.createElement("input");
+      ci.type = "color";
+      ci.value = /^#[0-9a-f]{6}$/i.test(cur) ? cur : "#4f46e5";
+      ci.style.cssText = "width:48px;height:38px;border:0;background:none;padding:0";
+      ci.addEventListener("change", () => applyFmt(isBg ? { msgBgColor: ci.value } : { msgColor: ci.value }));
+      const ct = document.createElement("span");
+      ct.style.cssText = "font-size:12px;color:#94a3b8";
+      ct.textContent = "أو اختر أي لون تريده";
+      cr.append(ci, ct);
+      fmt.body.append(lbl, sw, cr);
+    }
+    fmt.foot.innerHTML = "";
+    const done = document.createElement("button");
+    done.type = "button";
+    done.className = "fxp-btn";
+    done.textContent = "✓ تم";
+    done.addEventListener("click", fmt.close);
+    fmt.foot.appendChild(done);
+  }
+  function openFormat(tab) { fmtTab = tab || "font"; renderFmt(); fmt.open(); }
+
+  function injectPlusMenu() {
+    const pop = el.composerMediaPopover;
+    if (!pop || pop.querySelector("[data-fxp]")) return;
+    const tpl = el.sendPhotoBtn || pop.querySelector("button");
+    const mkBtn = (ico, label, fn, key) => {
+      const b = tpl ? tpl.cloneNode(true) : document.createElement("button");
+      b.removeAttribute("id");
+      b.type = "button";
+      b.dataset.fxp = key;
+      b.classList.add("fxp-pop-btn");
+      if (b.children.length >= 2) {
+        b.children[0].textContent = ico;
+        b.children[b.children.length - 1].textContent = label;
+        for (let i = 1; i < b.children.length - 1; i++) b.children[i].remove();
+      } else {
+        b.textContent = `${ico} ${label}`;
+      }
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        pop.classList.add("hidden");
+        fn(b);
+      });
+      pop.appendChild(b);
+      return b;
+    };
+    mkBtn("🔤", "خطوط الكتابة", () => openFormat("font"), "font");
+    mkBtn("🎨", "تلوين الكتابة", () => openFormat("text"), "color");
+    const bold = mkBtn("𝗕", "خط عريض", () => {
+      applyFmt({ msgBold: !state.currentUser.msgBold });
+      showToast(state.currentUser.msgBold ? "𝗕 تم تفعيل الخط العريض" : "تم إلغاء الخط العريض");
+    }, "bold");
+    const syncBold = () => bold.classList.toggle("on", Boolean(state.currentUser.msgBold));
+    el.composerPlusBtn?.addEventListener("click", syncBold);
+    syncBold();
+  }
+
+  /* =====================================================================
+     2) يوتيوب داخل الشات
+     ===================================================================== */
+  function ytId(url) {
+    const s = String(url || "").trim();
+    const m = s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/i);
+    return m ? m[1] : "";
+  }
+  function ytStart(url) {
+    const m = String(url || "").match(/[?&#]t=(\d+)/);
+    return m ? Math.min(Number(m[1]), 86400) : 0;
+  }
+  function ytFind(text) {
+    const m = String(text || "").match(/(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\/[^\s]+/i);
+    if (!m) return null;
+    const id = ytId(m[0]);
+    if (!id) return null;
+    const url = /^https?:\/\//i.test(m[0]) ? m[0] : "https://" + m[0];
+    return { url, id, rest: String(text).replace(m[0], "").trim() };
+  }
+  function sendYoutube(f) {
+    if (state.blockLinks && !canModerate()) {
+      showToast("🔗 إرسال الروابط ممنوع حالياً بقرار من الإدارة");
+      return false;
+    }
+    const rid = state.activeRoomId;
+    const before = (state.messagesByRoom[rid] || []).length;
+    sendMediaMessage("youtube", "", { youtubeUrl: f.url, youtubeId: f.id, text: f.rest || "" });
+    return (state.messagesByRoom[rid] || []).length > before;
+  }
+  window.fxSubmitYoutube = function () {
+    const raw = (el.youtubeUrlInput?.value || "").trim();
+    if (!raw) { showToast("📎 الصق رابط يوتيوب أولاً"); return; }
+    const f = ytFind(raw) || (ytId(raw) ? { url: raw, id: ytId(raw), rest: "" } : null);
+    if (!f) { showToast("⚠️ الرابط غير صحيح — الصق رابط فيديو يوتيوب صالح"); return; }
+    if (sendYoutube(f)) {
+      closeModal("youtubeModal");
+      el.youtubeUrlInput.value = "";
+    }
+  };
+  window.fxYoutubeFromText = function (text) {
+    const f = ytFind(text);
+    if (!f) return null;
+    return sendYoutube(f);
+  };
+
+  const ytPlaying = new Map(); /* key → { iframe, t, paused } */
+  window.addEventListener("message", (e) => {
+    if (!/(^|\.)youtube(-nocookie)?\.com$/i.test((() => { try { return new URL(e.origin).hostname; } catch { return ""; } })())) return;
+    let d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+    if (!d || d.event !== "infoDelivery" || !d.info) return;
+    for (const rec of ytPlaying.values()) {
+      if (rec.iframe && rec.iframe.contentWindow === e.source) {
+        if (typeof d.info.currentTime === "number") rec.t = d.info.currentTime;
+        if (d.info.playerState === 2) rec.paused = true;
+        if (d.info.playerState === 1) rec.paused = false;
+        if (d.info.playerState === 0) ytPlaying.delete(rec.key);
+      }
+    }
+  });
+
+  window.fxBuildYoutube = function (msg) {
+    const id = msg.youtubeId || ytId(msg.youtubeUrl);
+    const url = msg.youtubeUrl || (id ? `https://youtu.be/${id}` : "#");
+    if (!id) {
+      const a = document.createElement("a");
+      a.className = "chat-youtube-link";
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "▶ مشاهدة فيديو يوتيوب";
+      return a;
+    }
+    const key = msg.id || id;
+    const wrap = document.createElement("div");
+    wrap.className = "fxp-yt";
+    const box = document.createElement("div");
+    box.className = "fxp-yt-box";
+    wrap.appendChild(box);
+
+    const mount = (start, auto) => {
+      box.textContent = "";
+      const ifr = document.createElement("iframe");
+      ifr.src = `https://www.youtube.com/embed/${id}?autoplay=${auto ? 1 : 0}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start=${Math.floor(start || 0)}`;
+      ifr.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      ifr.allowFullscreen = true;
+      ifr.referrerPolicy = "strict-origin-when-cross-origin";
+      ifr.title = "فيديو يوتيوب";
+      ifr.loading = "lazy";
+      const rec = ytPlaying.get(key) || { key, t: start || 0, paused: !auto };
+      rec.iframe = ifr;
+      ytPlaying.set(key, rec);
+      ifr.addEventListener("load", () => {
+        try { ifr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: key, channel: "widget" }), "*"); } catch { /* ignore */ }
+      });
+      box.appendChild(ifr);
+    };
+
+    const prev = ytPlaying.get(key);
+    if (prev) {
+      mount(prev.t, !prev.paused);
+    } else {
+      const th = document.createElement("button");
+      th.type = "button";
+      th.className = "fxp-yt-thumb";
+      th.setAttribute("aria-label", "تشغيل الفيديو");
+      th.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`;
+      const pl = document.createElement("span");
+      pl.className = "fxp-yt-play";
+      pl.textContent = "▶";
+      th.appendChild(pl);
+      th.addEventListener("click", () => mount(ytStart(url), true));
+      box.appendChild(th);
+    }
+
+    if (msg.text) {
+      const cap = document.createElement("div");
+      cap.className = "fxp-yt-cap";
+      cap.textContent = msg.text;
+      wrap.appendChild(cap);
+    }
+    const bar = document.createElement("div");
+    bar.className = "fxp-yt-bar";
+    bar.innerHTML = `<span>▶ يوتيوب — شاهد داخل الشات</span>`;
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = "فتح ↗";
+    bar.appendChild(a);
+    wrap.appendChild(bar);
+    return wrap;
+  };
+
+  /* =====================================================================
+     3) استوديو اللينك: كتابة النك الخرافية
+     ===================================================================== */
+  const nw = makeSheet("fxNickWriter", "كتابة النك الخرافية ✍️", "✨");
+  const NW = { base: "", style: "plain", deco: 0 };
+
+  function mapCP(str, up, lo, ex) {
+    return Array.from(str).map((ch) => {
+      const c = ch.codePointAt(0);
+      if (ex && ex[ch]) return ex[ch];
+      if (c >= 65 && c <= 90) return String.fromCodePoint(up + (c - 65));
+      if (c >= 97 && c <= 122) return String.fromCodePoint(lo + (c - 97));
+      return ch;
+    }).join("");
+  }
+  const SMALLCAPS = { a: "ᴀ", b: "ʙ", c: "ᴄ", d: "ᴅ", e: "ᴇ", f: "ꜰ", g: "ɢ", h: "ʜ", i: "ɪ", j: "ᴊ", k: "ᴋ", l: "ʟ", m: "ᴍ", n: "ɴ", o: "ᴏ", p: "ᴘ", q: "ǫ", r: "ʀ", s: "ꜱ", t: "ᴛ", u: "ᴜ", v: "ᴠ", w: "ᴡ", x: "x", y: "ʏ", z: "ᴢ" };
+  const NON_CONNECT = "ادذرزوأإآةىؤء";
+  function tatweel(s) {
+    const a = Array.from(s);
+    let out = "";
+    for (let i = 0; i < a.length; i++) {
+      out += a[i];
+      const nxt = a[i + 1];
+      if (nxt && /[\u0621-\u064A]/.test(a[i]) && /[\u0621-\u064A]/.test(nxt) && !NON_CONNECT.includes(a[i])) out += "ـ";
+    }
+    return out;
+  }
+  const NAME_STYLES = [
+    { id: "plain", label: "الاسم الأصلي", f: (s) => s },
+    { id: "tat", label: "تطويل عربي ـــ", f: tatweel },
+    { id: "bold", label: "𝗕𝗼𝗹𝗱", f: (s) => mapCP(s, 0x1D5D4, 0x1D5EE) },
+    { id: "script", label: "𝓢𝓬𝓻𝓲𝓹𝓽", f: (s) => mapCP(s, 0x1D4D0, 0x1D4EA) },
+    { id: "fraktur", label: "𝕱𝖗𝖆𝖐𝖙𝖚𝖗", f: (s) => mapCP(s, 0x1D56C, 0x1D586) },
+    { id: "double", label: "𝔻𝕠𝕦𝕓𝕝𝕖", f: (s) => mapCP(s, 0x1D538, 0x1D552) },
+    { id: "mono", label: "𝙼𝚘𝚗𝚘", f: (s) => mapCP(s, 0x1D670, 0x1D68A) },
+    { id: "circle", label: "Ⓒⓘⓡⓒⓛⓔ", f: (s) => mapCP(s, 0x24B6, 0x24D0) },
+    { id: "wide", label: "Ｗｉｄｅ", f: (s) => mapCP(s, 0xFF21, 0xFF41) },
+    { id: "small", label: "ꜱᴍᴀʟʟ", f: (s) => Array.from(s).map((c) => SMALLCAPS[c.toLowerCase()] || c).join("") }
+  ];
+  const NAME_DECOS = [
+    "{n}", "꧁{n}꧂", "♛ {n} ♛", "✦ {n} ✦", "『{n}』", "《{n}》", "⚜ {n} ⚜", "❀ {n} ❀", "★ {n} ★",
+    "⟦{n}⟧", "➤ {n}", "༺ {n} ༻", "𓆩{n}𓆪", "⌁ {n} ⌁", "♔ {n}", "✿ {n} ✿"
+  ];
+  const nwResult = () => {
+    const st = NAME_STYLES.find((x) => x.id === NW.style) || NAME_STYLES[0];
+    return NAME_DECOS[NW.deco].replace("{n}", st.f(NW.base || "")).trim();
+  };
+
+  function renderNW() {
+    nw.body.innerHTML = "";
+    const lb = document.createElement("div");
+    lb.className = "fxp-lbl"; lb.style.marginTop = "0"; lb.textContent = "اسمك الأساسي";
+    const inp = document.createElement("input");
+    inp.className = "fxp-inp"; inp.maxLength = 18; inp.value = NW.base; inp.placeholder = "اكتب اسمك";
+    const big = document.createElement("div");
+    big.className = "fxp-big";
+    const refresh = () => { big.textContent = nwResult() || "—"; cnt.textContent = `${Array.from(nwResult()).length} / 40 حرف`; };
+    const cnt = document.createElement("div");
+    cnt.style.cssText = "font-size:11px;color:#94a3b8;text-align:center";
+    inp.addEventListener("input", () => { NW.base = inp.value; refresh(); });
+    nw.body.append(lb, inp);
+
+    const l1 = document.createElement("div"); l1.className = "fxp-lbl"; l1.textContent = "نمط الخط";
+    const r1 = document.createElement("div"); r1.className = "fxp-row";
+    NAME_STYLES.forEach((s) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "fxp-chip" + (NW.style === s.id ? " on" : ""); b.textContent = s.label;
+      b.addEventListener("click", () => { NW.style = s.id; renderNW(); });
+      r1.appendChild(b);
+    });
+    const l2 = document.createElement("div"); l2.className = "fxp-lbl"; l2.textContent = "الزخرفة";
+    const r2 = document.createElement("div"); r2.className = "fxp-row";
+    NAME_DECOS.forEach((d, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "fxp-chip" + (NW.deco === i ? " on" : ""); b.textContent = d.replace("{n}", "نك").trim();
+      b.addEventListener("click", () => { NW.deco = i; renderNW(); });
+      r2.appendChild(b);
+    });
+    const l3 = document.createElement("div"); l3.className = "fxp-lbl"; l3.textContent = "المعاينة";
+    nw.body.append(l1, r1, l2, r2, l3, big, cnt);
+    const note = document.createElement("div");
+    note.className = "fxp-note";
+    note.textContent = "💡 أنماط الأحرف المزخرفة تعمل مع الإنجليزي، والتطويل والزخارف تعمل مع العربي. لتلوين الاسم وتحريكه استخدم أدوات الاستوديو بالأسفل.";
+    nw.body.appendChild(note);
+    refresh();
+
+    nw.foot.innerHTML = "";
+    const ok = document.createElement("button");
+    ok.type = "button"; ok.className = "fxp-btn"; ok.textContent = "✓ تطبيق وحفظ";
+    ok.addEventListener("click", () => {
+      const res = nwResult();
+      if (!NW.base.trim()) { showToast("✍️ اكتب اسمك أولاً"); return; }
+      if (Array.from(res).length > 40) { showToast("⚠️ الاسم طويل جداً — قلّل الزخرفة"); return; }
+      if (!hasLink()) { showToast(FXP_PREMIUM_NOTE); return; }
+      if (!state.nickDraft) { showToast("افتح استوديو النك أولاً"); return; }
+      el.nickCustomNameInput.value = res;
+      el.nickCustomNameInput.dispatchEvent(new Event("input", { bubbles: true }));
+      nw.close();
+      el.saveNickCustomBtn.click();
+    });
+    const rs = document.createElement("button");
+    rs.type = "button"; rs.className = "fxp-btn ghost"; rs.textContent = "↺ الاسم الأصلي";
+    rs.addEventListener("click", () => { NW.style = "plain"; NW.deco = 0; renderNW(); });
+    nw.foot.append(rs, ok);
+  }
+  function openNickWriter() {
+    if (!hasLink()) { showToast(FXP_PREMIUM_NOTE); return; }
+    NW.base = String(state.currentUser.name || "").replace(/[꧁꧂♛✦『』《》⚜❀★⟦⟧➤༺༻𓆩𓆪⌁♔✿ـ]/gu, "").trim().slice(0, 18);
+    NW.style = "plain"; NW.deco = 0;
+    renderNW();
+    nw.open();
+  }
+
+  /* =====================================================================
+     4) استوديو اللينك: الملف الشخصي (تصاميم + غلاف + روابط)
+     ===================================================================== */
+  const THEMES = [
+    { id: "royal", label: "الذهب الملكي", bg: "linear-gradient(160deg,#1c1407,#3b2a0a 55%,#0f0a02)", solid: "#1c1407", accent: "#fbbf24", fg: "#fff7e0" },
+    { id: "neon", label: "نيون ليلي", bg: "linear-gradient(160deg,#050816,#1b0b3a 60%,#04122e)", solid: "#0a0a22", accent: "#22d3ee", fg: "#eaf6ff" },
+    { id: "aurora", label: "شفق قطبي", bg: "linear-gradient(160deg,#04141c,#0b3b3a 45%,#2b1055)", solid: "#0b2a33", accent: "#34d399", fg: "#eafff6" },
+    { id: "sakura", label: "ساكورا", bg: "linear-gradient(160deg,#2b0a1a,#5b1a3c 55%,#2a0c26)", solid: "#3a1228", accent: "#f9a8d4", fg: "#fff0f7" },
+    { id: "emerald", label: "زمرد", bg: "linear-gradient(160deg,#021a10,#064e3b 60%,#022c22)", solid: "#04362a", accent: "#6ee7b7", fg: "#ecfdf5" },
+    { id: "crimson", label: "قرمزي ملكي", bg: "linear-gradient(160deg,#1a0507,#5b0f1a 55%,#1f0408)", solid: "#3a0a12", accent: "#fb7185", fg: "#fff1f2" },
+    { id: "ocean", label: "محيط عميق", bg: "linear-gradient(160deg,#021326,#0c4a6e 55%,#082f49)", solid: "#073a5a", accent: "#38bdf8", fg: "#f0f9ff" },
+    { id: "galaxy", label: "مجرّة", bg: "linear-gradient(160deg,#0b0620,#2e1065 50%,#1e1b4b)", solid: "#1d1347", accent: "#c4b5fd", fg: "#f5f3ff" },
+    { id: "obsidian", label: "سبج أسود", bg: "linear-gradient(160deg,#050505,#171717 55%,#0a0a0a)", solid: "#101010", accent: "#e5e7eb", fg: "#f5f5f5" },
+    { id: "ice", label: "جليد", bg: "linear-gradient(160deg,#f0f9ff,#e0f2fe 55%,#ede9fe)", solid: "#e8f4fe", accent: "#0284c7", fg: "#0f172a", light: true },
+    { id: "sunset", label: "غروب", bg: "linear-gradient(160deg,#2a0f05,#7c2d12 50%,#4a1d6b)", solid: "#4a1a10", accent: "#fdba74", fg: "#fff7ed" },
+    { id: "cyber", label: "سايبر", bg: "linear-gradient(160deg,#0a0f0a,#0f2a12 55%,#1a0f2a)", solid: "#0d1a10", accent: "#a3e635", fg: "#f7fee7" }
+  ];
+  const themeOf = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+  const profKey = (u) => safeFbKey(u?.accountId || u?.uid);
+  const profCache = new Map();
+
+  function loadMyProfile() {
+    const k = profKey(state.currentUser);
+    return profCache.get(k) || lsGet("fxp_prof_" + k) || { theme: "royal", cover: "", tagline: "", accent: "", links: [] };
+  }
+  function saveMyProfile(p) {
+    const u = state.currentUser;
+    const k = profKey(u);
+    profCache.set(k, p);
+    lsSet("fxp_prof_" + k, p);
+    if (rtdb.ready) {
+      try {
+        rtdb.api.set(rtdb.api.ref(rtdb.db, "profiles/" + k), stripUndefined({ ...p, updatedAt: Date.now() }))
+          .catch(() => showToast("⚠️ تعذر رفع الملف للخادم — تم الحفظ على جهازك فقط"));
+      } catch { /* ignore */ }
+    }
+  }
+  async function fetchProfile(target) {
+    const k = profKey(target);
+    if (!k) return null;
+    if (isMe(target.uid)) return loadMyProfile();
+    if (profCache.has(k)) return profCache.get(k);
+    if (rtdb.ready) {
+      try {
+        const snap = await rtdb.api.get(rtdb.api.ref(rtdb.db, "profiles/" + k));
+        const v = snap.val();
+        if (v) { profCache.set(k, v); return v; }
+      } catch { /* ignore */ }
+    }
+    return lsGet("fxp_prof_" + k);
+  }
+
+  function coverFromFile(file) {
+    return new Promise((resolve) => {
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const W = 960, H = 340;
+          const c = document.createElement("canvas");
+          c.width = W; c.height = H;
+          const g = c.getContext("2d");
+          const s = Math.max(W / img.width, H / img.height);
+          const w = img.width * s, h = img.height * s;
+          g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+          let q = 0.78, out = c.toDataURL("image/jpeg", q);
+          while (out.length > 120000 && q > 0.35) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
+          resolve(out);
+        };
+        img.onerror = () => resolve("");
+        img.src = String(rd.result || "");
+      };
+      rd.onerror = () => resolve("");
+      rd.readAsDataURL(file);
+    });
+  }
+
+  const ps = makeSheet("fxProfileStudio", "تصميم الملف الشخصي 🪪", "🎨");
+  let PD = null;
+  const cleanUrl = (u) => {
+    const s = String(u || "").trim();
+    if (!s) return "";
+    const full = /^https?:\/\//i.test(s) ? s : "https://" + s;
+    try { const x = new URL(full); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; }
+  };
+
+  function renderPS() {
+    const u = state.currentUser;
+    const th = themeOf(PD.theme);
+    const accent = PD.accent || th.accent;
+    ps.body.innerHTML = "";
+
+    const card = document.createElement("div");
+    card.className = "fxp-pcard";
+    card.style.cssText = `background:${th.bg};--p-accent:${accent};--p-fg:${th.fg}`;
+    const cov = document.createElement("div");
+    cov.className = "fxp-pcover";
+    cov.style.backgroundImage = PD.cover ? `url(${PD.cover})` : `linear-gradient(120deg,${accent}55,transparent)`;
+    const av = document.createElement("div");
+    av.className = "fxp-pav";
+    if (u.avatarUrl) av.style.backgroundImage = `url(${u.avatarUrl})`;
+    else av.textContent = (u.name || "ز").replace(/[^\p{L}\p{N}]/gu, "").charAt(0) || "ز";
+    const nm = document.createElement("div"); nm.className = "fxp-pname"; nm.textContent = u.name;
+    const tg = document.createElement("div"); tg.className = "fxp-tag"; tg.style.setProperty("--p-accent", accent); tg.textContent = PD.tagline || "";
+    card.append(cov, av, nm, tg);
+    const lk = (PD.links || []).filter((l) => l.l && cleanUrl(l.u));
+    if (lk.length) {
+      const lr = document.createElement("div"); lr.className = "fxp-links"; lr.style.setProperty("--p-accent", accent);
+      lk.forEach((l) => { const a = document.createElement("a"); a.textContent = l.l; a.href = "#"; lr.appendChild(a); });
+      card.appendChild(lr);
+    }
+    ps.body.appendChild(card);
+
+    const l1 = document.createElement("div"); l1.className = "fxp-lbl"; l1.textContent = "🎨 تصميم الملف";
+    const tg1 = document.createElement("div"); tg1.className = "fxp-themes";
+    THEMES.forEach((t) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "fxp-theme" + (PD.theme === t.id ? " on" : "");
+      b.style.background = t.bg; b.textContent = t.label;
+      b.addEventListener("click", () => { PD.theme = t.id; PD.accent = ""; renderPS(); });
+      tg1.appendChild(b);
+    });
+    ps.body.append(l1, tg1);
+
+    const l2 = document.createElement("div"); l2.className = "fxp-lbl"; l2.textContent = "🖼️ صورة الغلاف";
+    const r2 = document.createElement("div"); r2.className = "fxp-row";
+    const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.style.display = "none";
+    const up = document.createElement("button"); up.type = "button"; up.className = "fxp-chip on"; up.textContent = PD.cover ? "🔄 تغيير الغلاف" : "📤 رفع غلاف";
+    up.addEventListener("click", () => fi.click());
+    fi.addEventListener("change", async () => {
+      const f = fi.files && fi.files[0];
+      if (!f) return;
+      up.textContent = "⏳ جاري المعالجة...";
+      const data = await coverFromFile(f);
+      if (!data) { showToast("⚠️ تعذر قراءة الصورة"); renderPS(); return; }
+      PD.cover = data; renderPS();
+    });
+    r2.append(up, fi);
+    if (PD.cover) {
+      const rm = document.createElement("button"); rm.type = "button"; rm.className = "fxp-chip"; rm.textContent = "🗑️ حذف الغلاف";
+      rm.addEventListener("click", () => { PD.cover = ""; renderPS(); });
+      r2.appendChild(rm);
+    }
+    ps.body.append(l2, r2);
+
+    const l3 = document.createElement("div"); l3.className = "fxp-lbl"; l3.textContent = "✨ لون التمييز";
+    const sw = document.createElement("div"); sw.className = "fxp-sw";
+    ["#fbbf24", "#22d3ee", "#34d399", "#f9a8d4", "#fb7185", "#38bdf8", "#c4b5fd", "#fdba74", "#a3e635", "#ffffff", "#ef4444", "#0284c7", "#7c3aed", "#10b981", "#f59e0b", "#111827"].forEach((hex) => {
+      const b = document.createElement("button"); b.type = "button"; b.style.background = hex;
+      const on = (PD.accent || th.accent).toLowerCase() === hex;
+      b.className = on ? "on" : ""; b.textContent = on ? "✓" : "";
+      b.addEventListener("click", () => { PD.accent = hex; renderPS(); });
+      sw.appendChild(b);
+    });
+    ps.body.append(l3, sw);
+
+    const l4 = document.createElement("div"); l4.className = "fxp-lbl"; l4.textContent = "💬 عبارة تحت الاسم (60 حرف)";
+    const ti = document.createElement("input"); ti.className = "fxp-inp"; ti.maxLength = 60; ti.value = PD.tagline || ""; ti.placeholder = "مثال: لا تقلق.. أنا هنا 👑";
+    ti.addEventListener("input", () => { PD.tagline = ti.value; tg.textContent = ti.value; });
+    ps.body.append(l4, ti);
+
+    const l5 = document.createElement("div"); l5.className = "fxp-lbl"; l5.textContent = "🔗 تخصيص اللينك — حتى 3 روابط تظهر في ملفك";
+    ps.body.appendChild(l5);
+    PD.links = PD.links || [];
+    while (PD.links.length < 3) PD.links.push({ l: "", u: "" });
+    PD.links.slice(0, 3).forEach((lnk) => {
+      const row = document.createElement("div"); row.className = "fxp-row"; row.style.marginBottom = "8px";
+      const a = document.createElement("input"); a.className = "fxp-inp"; a.style.flex = "1"; a.style.minWidth = "90px"; a.maxLength = 18; a.placeholder = "الاسم (مثل: انستا)"; a.value = lnk.l || "";
+      const b = document.createElement("input"); b.className = "fxp-inp"; b.style.flex = "2"; b.style.minWidth = "140px"; b.placeholder = "https://..."; b.value = lnk.u || ""; b.dir = "ltr";
+      a.addEventListener("input", () => { lnk.l = a.value; });
+      b.addEventListener("input", () => { lnk.u = b.value; });
+      row.append(a, b);
+      ps.body.appendChild(row);
+    });
+
+    ps.foot.innerHTML = "";
+    const prev = document.createElement("button"); prev.type = "button"; prev.className = "fxp-btn ghost"; prev.textContent = "👁 معاينة ملفي";
+    const save = document.createElement("button"); save.type = "button"; save.className = "fxp-btn"; save.textContent = "💾 حفظ وتطبيق";
+    const doSave = () => {
+      const links = (PD.links || []).map((l) => ({ l: String(l.l || "").trim().slice(0, 18), u: cleanUrl(l.u) })).filter((l) => l.l && l.u).slice(0, 3);
+      const out = { theme: PD.theme, cover: PD.cover || "", tagline: String(PD.tagline || "").slice(0, 60), accent: PD.accent || "", links };
+      saveMyProfile(out);
+      showToast("✅ تم حفظ تصميم ملفك الشخصي");
+      return out;
+    };
+    save.addEventListener("click", () => { doSave(); ps.close(); });
+    prev.addEventListener("click", () => { doSave(); ps.close(); closeModal("nickCustomModal"); openUserProfileModal(state.currentUser); openModal("userProfileModal"); });
+    ps.foot.append(prev, save);
+  }
+  function openProfileStudio() {
+    if (!hasLink()) { showToast(FXP_PREMIUM_NOTE); return; }
+    PD = JSON.parse(JSON.stringify(loadMyProfile()));
+    renderPS();
+    ps.open();
+  }
+
+  /* ---- تزيين نافذة الملف الشخصي ---- */
+  function clearDeco(card) {
+    card.classList.remove("fxp-on", "fxp-card");
+    ["--p-bg", "--p-fg", "--p-accent", "--p-soft", "--p-line", "--p-glow", "--p-bgsolid"].forEach((v) => card.style.removeProperty(v));
+    card.querySelectorAll(".fxp-cover,.fxp-spacer,.fxp-tag,.fxp-links").forEach((n) => n.remove());
+  }
+  window.fxDecorateProfile = function (member) {
+    const modal = document.getElementById("userProfileModal");
+    if (!modal || !el.profileModalAvatar) return;
+    let card = el.profileModalAvatar;
+    while (card.parentElement && card.parentElement !== modal) card = card.parentElement;
+    if (card === modal || !card) return;
+    clearDeco(card);
+    const target = isMe(member.uid) ? state.currentUser : member;
+
+    /* زر الاستوديو في ملفي */
+    if (isMe(target.uid) && hasLink() && el.profileModalActions && !el.profileModalActions.querySelector("[data-fxp]")) {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.fxp = "1"; b.className = "action-popup-btn grant";
+      b.textContent = "🎨 تصميم الملف والغلاف (استوديو)";
+      b.addEventListener("click", () => { closeModal("userProfileModal"); openProfileStudio(); });
+      el.profileModalActions.appendChild(b);
+    }
+    if (!canUseNickStudio(target)) return;
+
+    const apply = (p) => {
+      if (!p || !card.isConnected) return;
+      if (state.profileTargetUid !== target.uid) return;
+      clearDeco(card);
+      const th = themeOf(p.theme);
+      const accent = p.accent || th.accent;
+      card.classList.add("fxp-card", "fxp-on");
+      card.style.setProperty("--p-bg", th.bg);
+      card.style.setProperty("--p-bgsolid", th.solid);
+      card.style.setProperty("--p-fg", th.fg);
+      card.style.setProperty("--p-accent", accent);
+      card.style.setProperty("--p-soft", th.light ? "rgba(2,132,199,.08)" : "rgba(255,255,255,.07)");
+      card.style.setProperty("--p-line", th.light ? "rgba(2,132,199,.3)" : "rgba(255,255,255,.16)");
+      card.style.setProperty("--p-glow", accent + "33");
+      const cover = document.createElement("div");
+      cover.className = "fxp-cover";
+      cover.style.backgroundImage = p.cover ? `url(${p.cover})` : `linear-gradient(120deg,${accent}66,transparent 70%)`;
+      const spacer = document.createElement("div");
+      spacer.className = "fxp-spacer";
+      card.insertBefore(spacer, card.firstChild);
+      card.insertBefore(cover, card.firstChild);
+      if (p.tagline && el.profileModalBio) {
+        const tg = document.createElement("div");
+        tg.className = "fxp-tag"; tg.textContent = p.tagline;
+        el.profileModalBio.parentNode.insertBefore(tg, el.profileModalBio);
+      }
+      const links = (p.links || []).filter((l) => l && l.l && cleanUrl(l.u));
+      if (links.length && el.profileModalBio) {
+        const row = document.createElement("div");
+        row.className = "fxp-links";
+        links.forEach((l) => {
+          const a = document.createElement("a");
+          a.href = cleanUrl(l.u); a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; a.textContent = l.l;
+          row.appendChild(a);
+        });
+        el.profileModalBio.parentNode.insertBefore(row, el.profileModalBio.nextSibling);
+      }
+    };
+    const k = profKey(target);
+    if (profCache.has(k) || isMe(target.uid)) apply(isMe(target.uid) ? loadMyProfile() : profCache.get(k));
+    if (!isMe(target.uid)) fetchProfile(target).then(apply);
+  };
+
+  /* ---- شريط PRO داخل استوديو النك ---- */
+  window.fxInjectStudioPro = function () {
+    const modal = document.getElementById("nickCustomModal");
+    const banner = el.nickPerksLockBanner;
+    if (!modal || !banner || !banner.parentElement || modal.querySelector(".fxp-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "fxp-bar";
+    const b1 = document.createElement("button"); b1.type = "button"; b1.textContent = "✍️ كتابة النك الخرافية";
+    const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = "🪪 تصميم الملف والغلاف";
+    b1.addEventListener("click", openNickWriter);
+    b2.addEventListener("click", openProfileStudio);
+    bar.append(b1, b2);
+    banner.parentElement.insertBefore(bar, banner);
+  };
+
+  /* =====================================================================
+     5) قائمة الخدمات الجديدة
+     ===================================================================== */
+  const hub = (() => {
+    const old = document.getElementById("fxServicesHub");
+    if (old) old.remove();
+    const root = document.createElement("div");
+    root.id = "fxServicesHub";
+    root.className = "fxp-ov hidden";
+    root.innerHTML = `<div class="fxh-sheet" role="dialog" aria-modal="true">
+      <div class="fxh-top"><button type="button" class="fxh-x" aria-label="إغلاق">✕</button><div class="fxh-hero"></div><div class="fxh-stats"></div><div class="fxh-pills"></div></div>
+      <div class="fxh-body"><input class="fxh-search" type="search" placeholder="🔍 ابحث في الخدمات..." /><div class="fxh-list"></div></div>
+      <div class="fxh-foot"><button type="button" class="fxh-out">🚪 تسجيل الخروج</button></div></div>`;
+    document.body.appendChild(root);
+    $(".fxh-x", root).addEventListener("click", () => root.classList.add("hidden"));
+    root.addEventListener("mousedown", (e) => { if (e.target === root) root.classList.add("hidden"); });
+    return root;
+  })();
+  const hubClose = () => hub.classList.add("hidden");
+  const btnShown = (b) => {
+    if (!b) return false;
+    let n = b;
+    while (n && n.id !== "mainMenuModal" && n !== document.body) {
+      if (n.classList && n.classList.contains("hidden")) return false;
+      if (n.style && n.style.display === "none") return false;
+      n = n.parentElement;
+    }
+    return true;
+  };
+  const clickOld = (id) => () => { hubClose(); const b = el[id]; if (b) b.click(); };
+  const G = (a, b) => `linear-gradient(135deg,${a},${b})`;
+
+  function hubItems() {
+    const u = state.currentUser;
+    const vis = (() => { try { return getMyProfileVisitors(u).length; } catch { return 0; } })();
+    const link = hasLink();
+    const old = (id, ico, t, d, g, extra = {}) => ({ show: btnShown(el[id]), ico, t, d, g, run: clickOld(id), ...extra });
+    return [
+      { sec: "⚡ الأساسيات", items: [
+        { show: true, ico: "👤", t: "ملفي الشخصي", d: "شاهد ملفك كما يراه الآخرون", g: G("#0ea5e9", "#2563eb"), run: () => { hubClose(); openUserProfileModal(state.currentUser); openModal("userProfileModal"); } },
+        old("mmAccountBtn", "⚙️", "حسابي", "الاسم والصورة والبيانات", G("#64748b", "#334155")),
+        old("mmFriendsBtn", "👥", "الأصدقاء", "قائمة أصدقائك", G("#22c55e", "#15803d")),
+        old("mmVisitorsBtn", "👁️", "زوار ملفي", "من زار ملفك مؤخراً", G("#a855f7", "#6d28d9"), { badge: vis ? String(vis) : "" }),
+        old("mmLevelInfoBtn", "🏆", "المستويات", "تقدمك والمكافآت", G("#f59e0b", "#b45309")),
+        old("mmLeaveRoomBtn", "🚪", "الغرف", "تنقّل بين الغرف", G("#06b6d4", "#0e7490"))
+      ] },
+      { sec: "✨ المميزات الفاخرة", items: [
+        { show: true, ico: "🔤", t: "تنسيق الكتابة", d: "خطوط • ألوان • عريض", g: G("#f472b6", "#be185d"), badge: "جديد", badgeCls: "new", run: () => { hubClose(); openFormat("font"); } },
+        { show: true, ico: "🌟", t: "استوديو اللينك", d: "نك • إطارات • زخارف", g: G("#fde047", "#d97706"), badge: link ? "PRO" : "🔒", badgeCls: "pro", lock: !link, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else openNickStudio(); } },
+        { show: true, ico: "✍️", t: "كتابة النك", d: "زخرفة اسمك الخرافية", g: G("#fb923c", "#c2410c"), badge: link ? "PRO" : "🔒", badgeCls: "pro", lock: !link, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else { openNickStudio(); setTimeout(openNickWriter, 60); } } },
+        { show: true, ico: "🪪", t: "تصميم الملف", d: "غلاف وتصاميم وروابط", g: G("#8b5cf6", "#5b21b6"), badge: link ? "PRO" : "🔒", badgeCls: "pro", lock: !link, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else openProfileStudio(); } },
+        old("mmShopBtn", "💎", "المتجر", "اشترِ المميزات بالألماس", G("#38bdf8", "#0369a1")),
+        old("mmWalletBtn", "👛", "المحفظة", "رصيدك وعملياتك", G("#34d399", "#047857")),
+        old("mmBuyVerifyBtn", "☑️", "التوثيق", "شارة التوثيق الزرقاء", G("#3b82f6", "#1d4ed8")),
+        old("mmBuyRoomBtn", "🏠", "غرفة خاصة", "افتح غرفتك الخاصة", G("#f97316", "#c2410c")),
+        old("mmAvatarShadowBtn", "💠", "هالة الصورة", "إطار ماسي مضيء", G("#67e8f9", "#0891b2"))
+      ] },
+      { sec: "🛡️ الإعدادات والدعم", items: [
+        old("mmChatSettingsBtn", "💬", "إعدادات الشات", "الأصوات والتنبيهات", G("#94a3b8", "#475569")),
+        old("mmBlockListsBtn", "🚫", "القوائم", "المحظورين والمتجاهَلين", G("#ef4444", "#991b1b")),
+        old("mmRoomOptionsBtn", "🧩", "خيارات الغرفة", "إدارة الغرفة الحالية", G("#14b8a6", "#0f766e")),
+        old("mmSitePagesBtn", "📄", "صفحات الموقع", "القوانين والمعلومات", G("#60a5fa", "#1e40af")),
+        old("mmContactAdminBtn", "📩", "تواصل مع الإدارة", "اطلب مساعدة أو منحة", G("#fb7185", "#be123c")),
+        old("mmControlPanelBtn", "🛠️", "لوحة التحكم", "إدارة الموقع", G("#f43f5e", "#9f1239")),
+        old("mmPhantomBtn", "👻", "الزوار الوهميون", "ضبط العدد الإضافي", G("#a78bfa", "#6d28d9"))
+      ] }
+    ];
+  }
+
+  function renderHub() {
+    const u = state.currentUser;
+    const hero = $(".fxh-hero", hub);
+    hero.textContent = "";
+    const av = document.createElement("div");
+    av.className = `avatar avatar-lg ${getAvatarAnimClass(u)}`.trim();
+    try { fillAvatarElement(av, u); } catch { /* ignore */ }
+    const info = document.createElement("div");
+    info.style.flex = "1";
+    const nm = document.createElement("div"); nm.className = "fxh-name";
+    nm.appendChild(createStyledNameElement(u, "span"));
+    const statusLabels = { online: "متصل الآن 🟢", away: "بعيد 🌙", busy: "مشغول ⛔" };
+    const rankLbl = u.rank === "member" ? "عضو" : (RANKS[u.rank]?.label || "عضو");
+    const sub = document.createElement("div"); sub.className = "fxh-sub";
+    sub.textContent = `${rankLbl} • ${statusLabels[u.presenceStatus] || statusLabels.online}`;
+    const prog = Number(u.publicMsgCount || 0) % 10;
+    const lvl = document.createElement("div"); lvl.className = "fxh-lvl"; lvl.innerHTML = `<i style="width:${prog * 10}%"></i>`;
+    const lt = document.createElement("div"); lt.className = "fxh-sub"; lt.textContent = `المستوى ${u.level || 1} • ${prog}/10 بالعام`;
+    info.append(nm, sub, lvl, lt);
+    hero.append(av, info);
+
+    const likes = Object.keys(state.profileLikes[safeFbKey(u.uid)] || {}).length;
+    const vis = (() => { try { return getMyProfileVisitors(u).length; } catch { return 0; } })();
+    const stats = $(".fxh-stats", hub);
+    stats.innerHTML = [["💎", Number(u.diamonds || 0), "ألماس"], ["⭐", u.level || 1, "مستوى"], ["👁️", vis, "زوار"], ["❤️", likes, "إعجاب"]]
+      .map(([i, v, l]) => `<div class="fxh-stat"><b>${i} ${esc(v)}</b><small>${l}</small></div>`).join("");
+
+    const pills = $(".fxh-pills", hub);
+    pills.textContent = "";
+    [["online", "🟢 متصل"], ["away", "🌙 بعيد"], ["busy", "⛔ مشغول"]].forEach(([k, l]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fxh-pill" + ((u.presenceStatus || "online") === k ? " on" : "");
+      b.textContent = l;
+      b.addEventListener("click", () => {
+        u.presenceStatus = k; u.busy = k === "busy";
+        try { saveSessionState(); syncPresenceToFirebase(); } catch { /* ignore */ }
+        renderHub();
+        showToast("✅ تم تحديث حالتك");
+      });
+      pills.appendChild(b);
+    });
+
+    const list = $(".fxh-list", hub);
+    const q = ($(".fxh-search", hub).value || "").trim().toLowerCase();
+    list.textContent = "";
+    hubItems().forEach((g) => {
+      const items = g.items.filter((i) => i.show && (!q || (i.t + " " + i.d).toLowerCase().includes(q)));
+      if (!items.length) return;
+      const h = document.createElement("div"); h.className = "fxh-sec"; h.textContent = g.sec;
+      const grid = document.createElement("div"); grid.className = "fxh-grid";
+      items.forEach((i) => {
+        const t = document.createElement("button");
+        t.type = "button";
+        t.className = "fxh-tile" + (i.lock ? " lock" : "");
+        t.innerHTML = `<span class="fxh-ic" style="--g:${i.g}">${i.ico}</span><span class="fxh-t">${esc(i.t)}</span><span class="fxh-d">${esc(i.d)}</span>${i.badge ? `<span class="fxh-badge ${i.badgeCls || ""}">${esc(i.badge)}</span>` : ""}`;
+        t.addEventListener("click", i.run);
+        grid.appendChild(t);
+      });
+      list.append(h, grid);
+    });
+    if (!list.children.length) list.innerHTML = `<div class="fxh-sec" style="text-align:center">لا توجد نتائج مطابقة</div>`;
+  }
+  $(".fxh-search", hub).addEventListener("input", renderHub);
+  $(".fxh-out", hub).addEventListener("click", () => { hubClose(); if (el.mmLogoutBtn) el.mmLogoutBtn.click(); });
+  window.fxOpenServicesHub = function () {
+    $(".fxh-search", hub).value = "";
+    renderHub();
+    hub.classList.remove("hidden");
+  };
+
+  /* ---------- تشغيل ---------- */
+  injectPlusMenu();
+  try { syncComposerFormatUI(); } catch { /* ignore */ }
+})();
