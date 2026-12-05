@@ -11,8 +11,8 @@ const firebaseConfig = {
 
 const RANKS = {
   site_owner: { label: "مالك الموقع", groupTitle: "🔱 Site Owner • مالك الموقع", emblem: "🔱", iconLeft: "🔱", level: 9, verified: true, unique: true },
-  owner: { label: "أونر", groupTitle: "Owner • الأونر", emblem: "👑", iconLeft: "👑", level: 8, verified: true },
-  super_admin: { label: "سوبر إدارة", groupTitle: "Super Admin • سوبر إدارة", emblem: "⚡", iconLeft: "⚡", level: 7, verified: true },
+  super_admin: { label: "سوبر إدارة", groupTitle: "Super Admin • سوبر إدارة", emblem: "⚡", iconLeft: "⚡", level: 8, verified: true },
+  owner: { label: "أونر", groupTitle: "Owner • الأونر", emblem: "👑", iconLeft: "👑", level: 7, verified: true },
   admin: { label: "أدمن", groupTitle: "Admin • الإدارة", emblem: "🛡️", iconLeft: "🛡️", level: 6, verified: true },
   moderator: { label: "مشرف", groupTitle: "Moderator • المشرفين", emblem: "🔰", iconLeft: "🔰", level: 5, verified: true },
   host: { label: "هوست", groupTitle: "Host • الهوست", emblem: "🎙️", iconLeft: "🎙️", level: 4, verified: true },
@@ -283,20 +283,17 @@ const PALETTE_COLORS = [
 
 const PERMISSION_LABELS = {
   announce: "إرسال إعلان للشات",
-  editRanks: "تعديل رتب الأعضاء",
+  editRanks: "تعديل وسحب رتب الأعضاء",
   mute: "كتم وفك كتم الأعضاء",
   kick: "طرد الأعضاء",
   ban: "حجب صارم (IP + جهاز + اسم)",
-  rooms: "إدارة وقفل الغرف",
-  grantNickPerks: "منح مميزات النك والإطارات"
+  rooms: "إدارة وإنشاء وقفل الغرف",
+  grantNickPerks: "منح وسحب اللينك (الاستوديو)",
+  changePasswords: "تغيير كلمات سر الأعضاء"
 };
 
 const DEFAULT_ROOMS = [
-  { id: "general", name: "المجلس العام", topic: "أهلاً بكم في شات زوزو العرب — غرف دردشة عربية", online: 1, unread: 0, locked: false },
-  { id: "tech", name: "سوالف وضحك", topic: "تعارف ولمة عربية حلوة في زوزو العرب", online: 0, unread: 0, locked: false },
-  { id: "gaming", name: "التحدي والألعاب", topic: "نرد، مسابقات، وسوالف حماسية", online: 0, unread: 0, locked: false },
-  { id: "design", name: "إبداع وخواطر", topic: "خواطر مسائية وشعر وذوق عربي", online: 0, unread: 0, locked: false },
-  { id: "lounge", name: "استراحة القهوة", topic: "قهوة وسمر وهدوء", online: 0, unread: 0, locked: false }
+  { id: "general", name: "العام", topic: "أهلاً بكم في شات زوزو العرب — الغرفة العامة", online: 1, unread: 0, locked: false }
 ];
 
 /* =====================================================================
@@ -392,7 +389,55 @@ const DEVICE_IP = getPersistentValue(
   () => `46.185.${20 + Math.floor(Math.random() * 200)}.${10 + Math.floor(Math.random() * 230)}`
 );
 
-const SESSION_UID = getSessionUid();
+const SESSION_STORAGE_KEY = "zozo_session_v2";
+const LOGIN_GUARD_KEY = "zozo_login_guard_v1";
+const ACCOUNTS_CACHE_KEY = "zozo_accounts_cache_v1";
+const SESSION_TIMEOUT_MS = 10 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
+const LOGIN_LOCKOUT_MS = 2 * 60 * 1000;
+
+const DEFAULT_SITE_OWNER = {
+  accountId: "acc_site_owner",
+  name: "عاشقتك",
+  email: "",
+  pass: "ooooommmmm",
+  rank: "site_owner",
+  gender: "أنثى",
+  bio: "صاحب ومالك شات زوزو العرب الرسمي"
+};
+
+function readAccountsCache() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch { /* ignore */ }
+  return [{ ...DEFAULT_SITE_OWNER }];
+}
+
+function saveAccountsCache(list) {
+  try {
+    localStorage.setItem(ACCOUNTS_CACHE_KEY, JSON.stringify(list));
+  } catch { /* ignore */ }
+}
+
+function getOrCreateSessionUid() {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.uid && Date.now() - (parsed.lastActiveAt || 0) < SESSION_TIMEOUT_MS) {
+        sessionStorage.setItem("nabd_session_uid", parsed.uid);
+        return parsed.uid;
+      }
+    }
+  } catch { /* ignore */ }
+  return getSessionUid();
+}
+
+const SESSION_UID = getOrCreateSessionUid();
 
 function saveLocalBanLock(entry) {
   const json = JSON.stringify(entry);
@@ -435,7 +480,7 @@ const state = {
   inboxTab: "incoming",
   radioPlaying: false,
   badWords: ["كلمة_ممنوعة"],
-  adminLogs: ["تم تشغيل شات زوزو العرب وربط Firebase Realtime Database المباشر"],
+  adminLogs: ["تم تشغيل شات زوزو العرب وتفعيل نظام الحماية والرتب"],
   ownerEntranceConfig: {
     theme: "abyss",
     enabled: true,
@@ -446,47 +491,48 @@ const state = {
   dmRequestsCount: 0,
   rolePermissions: {
     site_owner: {
-      label: "مالك الموقع (رتبة واحدة ثابتة ومحصّنة)",
+      label: "مالك الموقع (أعلى رتبة محصّنة)",
       immutable: true,
       locked: true,
-      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: true }
+      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: true, changePasswords: true }
     },
     super_admin: {
-      label: "سوبر إدارة (ثابت ومحصّن)",
-      immutable: true,
-      locked: true,
-      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: true }
+      label: "سوبر إدارة (يمكن قفل مميزاته من المالك)",
+      immutable: false,
+      locked: false,
+      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: true, changePasswords: true }
     },
     owner: {
       label: "أونر (Owner)",
       immutable: false,
       locked: false,
-      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: true }
+      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: true, changePasswords: false }
     },
     admin: {
-      label: "أدمن (Admin)",
+      label: "أدمن (كتم / طرد / حجب / سحب هوست ولينك)",
       immutable: false,
       locked: false,
-      perms: { announce: true, editRanks: true, mute: true, kick: true, ban: true, rooms: true, grantNickPerks: false }
+      perms: { announce: false, editRanks: true, mute: true, kick: true, ban: true, rooms: false, grantNickPerks: true, changePasswords: false }
     },
     moderator: {
       label: "مشرف (Moderator)",
       immutable: false,
       locked: false,
-      perms: { announce: false, editRanks: false, mute: true, kick: true, ban: false, rooms: false, grantNickPerks: false }
+      perms: { announce: false, editRanks: false, mute: true, kick: true, ban: false, rooms: false, grantNickPerks: false, changePasswords: false }
     }
   },
   nickDraft: { nickBg: "", movingNick: "", nickGif: "", avatarAnim: "none" },
-  registeredAccounts: [
-    { name: "بياناتك مشفرة ", email: "owner@nabd.chat", pass: "لاتعطي كلمة السر", rank: "site_owner", gender: "ذكر" },
-    { name: "شات زوزو العرب", email: "سجل ", pass: "الان", rank: "super_admin", gender: "ذكر" }
-  ],
+  registeredAccounts: readAccountsCache(),
+  accountsLoadedFromFirebase: false,
+  pendingBanAction: null,
+  pendingPassAccountId: null,
   currentUser: {
     uid: SESSION_UID,
+    accountId: "",
     deviceFp: DEVICE_FP,
     ip: DEVICE_IP,
-    name: "『ksa』 سهم آلقلوب",
-    bio: "أنا أتنفس قوة لا عليكم بأحزاني",
+    name: "مستخدم",
+    bio: "",
     avatarUrl: "",
     color: "#0284c7",
     msgColor: "#0f172a",
@@ -494,17 +540,17 @@ const state = {
     msgBold: false,
     msgItalic: false,
     ringColor: "#0ea5e9",
-    nickBg: "nick-bg-obsidian-gold",
-    movingNick: "moving-nick-gold-foil",
+    nickBg: "",
+    movingNick: "",
     nickGif: "",
-    rank: "super_admin",
-    isRegistered: true,
-    nickPerksGranted: true,
-    blueVerified: true,
-    avatarAnim: "gold-crown",
+    rank: "member",
+    isRegistered: false,
+    nickPerksGranted: false,
+    blueVerified: false,
+    avatarAnim: "none",
     font: "'Cairo', sans-serif",
-    xp: 1240,
-    level: 12,
+    xp: 0,
+    level: 1,
     muted: false,
     busy: false
   },
@@ -520,11 +566,7 @@ const state = {
   bannedNames: [],
   bannedDevices: [],
   messagesByRoom: {
-    general: [],
-    tech: [],
-    gaming: [],
-    design: [],
-    lounge: []
+    general: []
   }
 };
 
@@ -553,7 +595,6 @@ const dmVoiceState = {
 
 let radioAudioCtx = null;
 let radioInterval = null;
-
 const el = {
   landingScreen: document.getElementById("landingScreen"),
   landingOnlineCount: document.getElementById("landingOnlineCount"),
@@ -566,6 +607,7 @@ const el = {
   loginForm: document.getElementById("loginForm"),
   loginIdentityInput: document.getElementById("loginIdentityInput"),
   loginPasswordInput: document.getElementById("loginPasswordInput"),
+  loginSubmitBtn: document.getElementById("loginSubmitBtn"),
   loginError: document.getElementById("loginError"),
   forgotPassBtn: document.getElementById("forgotPassBtn"),
   guestForm: document.getElementById("guestForm"),
@@ -618,6 +660,7 @@ const el = {
   ownerEntranceName: document.getElementById("ownerEntranceName"),
   ownerEntranceSub: document.getElementById("ownerEntranceSub"),
 
+  floodWarningBanner: document.getElementById("floodWarningBanner"),
   typingIndicator: document.getElementById("typingIndicator"),
   typingText: document.getElementById("typingText"),
   replyPreview: document.getElementById("replyPreview"),
@@ -732,12 +775,17 @@ const el = {
   removeAvatarBtn: document.getElementById("removeAvatarBtn"),
   avatarFileInput: document.getElementById("avatarFileInput"),
   presetAvatarsRow: document.getElementById("presetAvatarsRow"),
+  settingsNickPerksRow: document.getElementById("settingsNickPerksRow"),
   openNickStudioFromSettingsBtn: document.getElementById("openNickStudioFromSettingsBtn"),
   displayNameInput: document.getElementById("displayNameInput"),
   bioInput: document.getElementById("bioInput"),
   nameColorInput: document.getElementById("nameColorInput"),
   ringColorInput: document.getElementById("ringColorInput"),
   avatarAnimSelect: document.getElementById("avatarAnimSelect"),
+  selfPasswordBox: document.getElementById("selfPasswordBox"),
+  selfCurrentPassInput: document.getElementById("selfCurrentPassInput"),
+  selfNewPassInput: document.getElementById("selfNewPassInput"),
+  changeSelfPassBtn: document.getElementById("changeSelfPassBtn"),
   ownerEntranceSettingsBox: document.getElementById("ownerEntranceSettingsBox"),
   ownerEntranceThemeSelect: document.getElementById("ownerEntranceThemeSelect"),
   ownerEntranceEnabledToggle: document.getElementById("ownerEntranceEnabledToggle"),
@@ -768,6 +816,16 @@ const el = {
   badWordInput: document.getElementById("badWordInput"),
   badWordsChips: document.getElementById("badWordsChips"),
   adminLogsList: document.getElementById("adminLogsList"),
+
+  banReasonModal: document.getElementById("banReasonModal"),
+  banReasonForm: document.getElementById("banReasonForm"),
+  banReasonTargetLabel: document.getElementById("banReasonTargetLabel"),
+  banReasonQuickChips: document.getElementById("banReasonQuickChips"),
+  banReasonInput: document.getElementById("banReasonInput"),
+  adminChangePassModal: document.getElementById("adminChangePassModal"),
+  adminChangePassForm: document.getElementById("adminChangePassForm"),
+  adminChangePassTargetLabel: document.getElementById("adminChangePassTargetLabel"),
+  adminNewPassInput: document.getElementById("adminNewPassInput"),
 
   youtubeForm: document.getElementById("youtubeForm"),
   youtubeUrlInput: document.getElementById("youtubeUrlInput"),
@@ -830,28 +888,66 @@ function isTopAdmin(userObj = state.currentUser) {
   return ["site_owner", "super_admin", "owner"].includes(userObj?.rank);
 }
 
+function rankLevel(rank) {
+  return RANKS[rank]?.level || 1;
+}
+
+function isProtectedFromBan(target, actor = state.currentUser) {
+  if (!target) return false;
+  if (target.rank === "site_owner") return true;
+  if ((target.rank === "super_admin" || target.rank === "owner") && actor?.rank !== "site_owner") {
+    return true;
+  }
+  return false;
+}
+
+function canActOnTarget(actor, target) {
+  if (!actor || !target) return false;
+  if (target.uid && actor.uid && target.uid === actor.uid) return false;
+  if (target.rank === "site_owner") return false;
+  if (actor.rank === "site_owner") return true;
+  return rankLevel(actor.rank) > rankLevel(target.rank);
+}
+
+function canBanTarget(actor, target) {
+  if (!actor || !target) return false;
+  if (target.uid && actor.uid && target.uid === actor.uid) return false;
+  if (target.rank === "site_owner") return false;
+  if (actor.rank === "site_owner") return true;
+  if (target.rank === "super_admin" || target.rank === "owner") return false;
+  return hasPerm("ban") && rankLevel(actor.rank) > rankLevel(target.rank);
+}
+
+function maxAssignableLevel(actorRank) {
+  const lvl = rankLevel(actorRank);
+  return Math.max(1, lvl - 1);
+}
+
 function isProtectedRank(target) {
-  return target?.rank === "site_owner" || target?.rank === "super_admin";
+  return target?.rank === "site_owner" || target?.rank === "super_admin" || target?.rank === "owner";
+}
+
+function canUseNickStudio(userObj = state.currentUser) {
+  return Boolean(userObj?.nickPerksGranted) || ["site_owner", "super_admin", "owner", "admin"].includes(userObj?.rank);
 }
 
 function canUseFramePerks(userObj = state.currentUser) {
-  const lvl = RANKS[userObj?.rank]?.level || 1;
-  return lvl >= 2 || Boolean(userObj?.nickPerksGranted);
+  return canUseNickStudio(userObj);
 }
 
 function canUseNickPerks(userObj = state.currentUser) {
-  return Boolean(userObj?.isRegistered || userObj?.nickPerksGranted || isTopAdmin(userObj));
+  return canUseNickStudio(userObj);
 }
 
 function hasPerm(permKey) {
   const rank = state.currentUser.rank;
-  if (rank === "site_owner" || rank === "super_admin") return true;
+  if (rank === "site_owner") return true;
   const rp = state.rolePermissions[rank];
   return Boolean(rp?.perms?.[permKey]);
 }
 
 function canModerate() {
-  return ["site_owner", "owner", "super_admin", "admin", "moderator"].includes(state.currentUser.rank);
+  return ["site_owner", "super_admin", "owner", "admin", "moderator"].includes(state.currentUser.rank);
 }
 
 function normalizeFrameId(frameId) {
@@ -875,10 +971,20 @@ function normalizeMovingNick(cls) {
 function updateAdminVisibility() {
   const showAdmin = isTopAdmin(state.currentUser);
   const showOwnerOnly = isSiteOwner(state.currentUser);
+  const showStudio = canUseNickStudio(state.currentUser);
+  const showRoomsManage = hasPerm("rooms");
+  const showSelfPass = Boolean(state.currentUser.isRegistered && state.currentUser.accountId);
+
   el.openAdminPanelBtn?.classList.toggle("hidden", !showAdmin);
   el.menuOpenAdminBtn?.classList.toggle("hidden", !showAdmin);
   el.menuOwnerEntranceBtn?.classList.toggle("hidden", !showOwnerOnly);
   el.ownerEntranceSettingsBox?.classList.toggle("hidden", !showOwnerOnly);
+
+  el.openNickStudioFooterBtn?.classList.toggle("hidden", !showStudio);
+  el.menuNickStudioBtn?.classList.toggle("hidden", !showStudio);
+  el.settingsNickPerksRow?.classList.toggle("hidden", !showStudio);
+  el.selfPasswordBox?.classList.toggle("hidden", !showSelfPass);
+  el.createRoomBtn?.classList.toggle("hidden", !showRoomsManage);
 }
 
 function applyMaintenanceGate() {
@@ -991,6 +1097,7 @@ function syncPresenceToFirebase() {
   onDisconnect(userRef).remove().catch(() => {});
   const payload = stripUndefined({
     uid: u.uid,
+    accountId: u.accountId || "",
     deviceFp: u.deviceFp,
     ip: u.ip,
     name: u.name,
@@ -1034,6 +1141,19 @@ function updateRemoteMemberInFirebase(uid, patch) {
   update(ref(rtdb.db, `onlineUsers/${uid}`), stripUndefined(patch)).catch(() => {});
 }
 
+function updateAccountInFirebase(accountId, patch) {
+  if (!accountId) return;
+  const idx = state.registeredAccounts.findIndex((a) => a.accountId === accountId);
+  if (idx !== -1) {
+    state.registeredAccounts[idx] = { ...state.registeredAccounts[idx], ...patch };
+    saveAccountsCache(state.registeredAccounts);
+  }
+  if (rtdb.ready) {
+    const { ref, update } = rtdb.api;
+    update(ref(rtdb.db, `accounts/${accountId}`), stripUndefined(patch)).catch(() => {});
+  }
+}
+
 function listenOnlineUsers() {
   if (!rtdb.ready) return;
   const { ref, onValue } = rtdb.api;
@@ -1043,13 +1163,13 @@ function listenOnlineUsers() {
 
     const myRemote = val[state.currentUser.uid];
     if (myRemote && state.isLoggedIn) {
-      if (myRemote.kicked) {
+      if (myRemote.kicked && !isSiteOwner(state.currentUser)) {
         removePresenceFromFirebase();
-        logoutToLanding();
+        logoutToLanding(true);
         showToast("🥾 تم طردك من الشات من قِبل الإدارة");
         return;
       }
-      if (!isProtectedRank(state.currentUser)) {
+      if (!isSiteOwner(state.currentUser)) {
         let changed = false;
         if (myRemote.rank && myRemote.rank !== "site_owner" && myRemote.rank !== state.currentUser.rank) {
           state.currentUser.rank = myRemote.rank;
@@ -1068,7 +1188,10 @@ function listenOnlineUsers() {
           showToast(myRemote.muted ? "🔇 تم كتمك من قِبل الإدارة" : "🔊 تم فك الكتم عنك");
           changed = true;
         }
-        if (changed) syncUserCard();
+        if (changed) {
+          syncUserCard();
+          saveSessionState();
+        }
       }
     }
 
@@ -1594,7 +1717,7 @@ function listenSystem() {
     }
     if (val.rolePermissions) {
       for (const [k, cfg] of Object.entries(val.rolePermissions)) {
-        if (k !== "site_owner" && k !== "super_admin" && state.rolePermissions[k]) {
+        if (k !== "site_owner" && state.rolePermissions[k]) {
           state.rolePermissions[k].locked = Boolean(cfg.locked);
           if (cfg.perms) state.rolePermissions[k].perms = { ...state.rolePermissions[k].perms, ...cfg.perms };
         }
@@ -1619,6 +1742,7 @@ function syncSystemToFirebase() {
     badWords: state.badWords,
     ownerEntranceConfig: state.ownerEntranceConfig,
     rolePermissions: {
+      super_admin: state.rolePermissions.super_admin,
       owner: state.rolePermissions.owner,
       admin: state.rolePermissions.admin,
       moderator: state.rolePermissions.moderator
@@ -1628,20 +1752,35 @@ function syncSystemToFirebase() {
 
 function listenAccounts() {
   if (!rtdb.ready) return;
-  const { ref, onValue } = rtdb.api;
+  const { ref, onValue, set } = rtdb.api;
   onValue(ref(rtdb.db, "accounts"), (snap) => {
     const val = snap.val() || {};
-    const remote = Object.values(val);
-    const merged = [
-      { name: "🔱 مالك الموقع", email: "owner@nabd.chat", pass: "owner2026", rank: "site_owner", gender: "ذكر" },
-      { name: "『ksa』 سهم آلقلوب", email: "admin@nabd.chat", pass: "123456", rank: "super_admin", gender: "ذكر" }
-    ];
-    for (const acc of remote) {
-      if (acc && acc.name && acc.rank !== "site_owner" && !merged.some((x) => x.name === acc.name)) {
-        merged.push(acc);
+    if (!val.acc_site_owner) {
+      const cachedOwner = readAccountsCache().find((a) => a.accountId === "acc_site_owner") || DEFAULT_SITE_OWNER;
+      set(ref(rtdb.db, "accounts/acc_site_owner"), stripUndefined(cachedOwner)).catch(() => {});
+      val.acc_site_owner = cachedOwner;
+    }
+
+    const list = [];
+    for (const [fbKey, acc] of Object.entries(val)) {
+      if (!acc || !acc.name) continue;
+      list.push({ ...acc, accountId: acc.accountId || fbKey });
+    }
+    state.registeredAccounts = list;
+    state.accountsLoadedFromFirebase = true;
+    saveAccountsCache(list);
+
+    if (state.isLoggedIn && state.currentUser.isRegistered && state.currentUser.accountId) {
+      const myAcc = list.find((a) => a.accountId === state.currentUser.accountId);
+      if (myAcc && myAcc.rank && myAcc.rank !== state.currentUser.rank) {
+        state.currentUser.rank = myAcc.rank;
+        state.currentUser.blueVerified = Boolean(RANKS[myAcc.rank]?.verified);
+        syncUserCard();
+        syncPresenceToFirebase();
+        saveSessionState();
       }
     }
-    state.registeredAccounts = merged;
+    if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
   });
 }
 
@@ -1665,11 +1804,90 @@ function compressImageDataUrl(file, maxDim = 720, quality = 0.78) {
     reader.readAsDataURL(file);
   });
 }
+
 /* =====================================================================
-   الحظر الصارم + بناء النص مع سمايلات الشات المتحركة
+   الحظر الصارم + الجلسة (10 دقائق غياب) + حماية الفلود
    ===================================================================== */
+function saveSessionState() {
+  if (!state.isLoggedIn) return;
+  try {
+    const u = state.currentUser;
+    const snapshot = {
+      isLoggedIn: true,
+      uid: u.uid,
+      activeRoomId: state.activeRoomId,
+      lastActiveAt: Date.now(),
+      profile: {
+        uid: u.uid,
+        accountId: u.accountId || "",
+        name: u.name,
+        bio: u.bio || "",
+        avatarUrl: (u.avatarUrl || "").length < 180000 ? u.avatarUrl : "",
+        color: u.color,
+        msgColor: u.msgColor,
+        msgBgColor: u.msgBgColor || "",
+        msgBold: Boolean(u.msgBold),
+        msgItalic: Boolean(u.msgItalic),
+        ringColor: u.ringColor,
+        nickBg: u.nickBg || "",
+        movingNick: u.movingNick || "",
+        nickGif: u.nickGif || "",
+        rank: u.rank,
+        isRegistered: Boolean(u.isRegistered),
+        nickPerksGranted: Boolean(u.nickPerksGranted),
+        blueVerified: Boolean(u.blueVerified),
+        avatarAnim: u.avatarAnim || "none",
+        font: u.font || "'Cairo', sans-serif",
+        xp: u.xp || 0,
+        level: u.level || 1,
+        muted: Boolean(u.muted),
+        busy: Boolean(u.busy)
+      }
+    };
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch { /* ignore */ }
+}
+
+function clearSessionState() {
+  try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch { /* ignore */ }
+}
+
+function checkSessionTimeoutOnReturn() {
+  if (!state.isLoggedIn) return false;
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (parsed && Date.now() - (parsed.lastActiveAt || 0) >= SESSION_TIMEOUT_MS) {
+      logoutToLanding(true);
+      showToast("⏱️ انتهت الجلسة لمرور 10 دقائق على خروجك، يرجى تسجيل الدخول مجدداً");
+      return true;
+    }
+  } catch { /* ignore */ }
+  saveSessionState();
+  return false;
+}
+
+function restoreSessionIfValid() {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.isLoggedIn || !parsed.profile) return false;
+    if (Date.now() - (parsed.lastActiveAt || 0) >= SESSION_TIMEOUT_MS) {
+      clearSessionState();
+      return false;
+    }
+    if (parsed.activeRoomId) state.activeRoomId = parsed.activeRoomId;
+    enterChatAsUser(parsed.profile, { silentJoin: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function checkIfCurrentUserBanned() {
-  if (isProtectedRank(state.currentUser)) {
+  if (isSiteOwner(state.currentUser)) {
     el.banLockOverlay.classList.add("hidden");
     return false;
   }
@@ -1683,14 +1901,20 @@ function checkIfCurrentUserBanned() {
 
   const activeBan = deviceMatch || ipMatch || nameMatch || localLock;
   if (activeBan) {
+    if ((state.currentUser.rank === "super_admin" || state.currentUser.rank === "owner") && activeBan.bannedByRank !== "site_owner") {
+      el.banLockOverlay.classList.add("hidden");
+      return false;
+    }
+    const reasonText = activeBan.reason || "مخالفة قوانين الدردشة";
     saveLocalBanLock({
       target: activeBan.ip || activeBan.name || activeBan.deviceFp || state.currentUser.ip,
-      reason: deviceMatch || ipMatch
-        ? "تم تطبيق حجب صارم على جهازك وعنوان IP الخاص بك ولا يمكنك العودة للموقع."
-        : "هذا الاسم أو الجهاز محظور بشكل نهائي من الإدارة."
+      reason: reasonText,
+      bannedBy: activeBan.bannedBy || "الإدارة",
+      bannedByRank: activeBan.bannedByRank || ""
     });
+    clearSessionState();
     el.banLockTitle.textContent = "تم حجب وصولك نهائياً من الموقع";
-    el.banLockReason.textContent = activeBan.reason || "تم إخراجك ومنع دخولك نهائياً من قِبل الإدارة.";
+    el.banLockReason.textContent = `السبب: ${reasonText} (بواسطة: ${activeBan.bannedBy || "الإدارة"})`;
     el.banLockTarget.textContent = activeBan.ip || activeBan.name || activeBan.target || state.currentUser.ip;
     el.banLockOverlay.classList.remove("hidden");
     el.landingScreen.classList.add("hidden");
@@ -1753,12 +1977,13 @@ function populateBirthdateSelects() {
   }
 }
 
-function enterChatAsUser(profileUpdates) {
+function enterChatAsUser(profileUpdates, opts = {}) {
   Object.assign(state.currentUser, profileUpdates);
   state.isLoggedIn = true;
   if (checkIfCurrentUserBanned()) return;
   if (applyMaintenanceGate()) return;
 
+  saveSessionState();
   el.landingScreen.classList.add("hidden");
   el.appShell.classList.remove("hidden");
   syncUserCard();
@@ -1774,32 +1999,52 @@ function enterChatAsUser(profileUpdates) {
   listenUserPromotions();
   updateConnectionLabels();
 
-  pushRoomMessage(state.activeRoomId, {
-    kind: "join",
-    uid: state.currentUser.uid,
-    name: state.currentUser.name,
-    rank: state.currentUser.rank,
-    avatarUrl: state.currentUser.avatarUrl,
-    color: state.currentUser.color,
-    nickBg: state.currentUser.nickBg,
-    movingNick: state.currentUser.movingNick,
-    nickGif: state.currentUser.nickGif,
-    avatarAnim: state.currentUser.avatarAnim,
-    text: `انضم إلى غرفة ${state.rooms.find((r) => r.id === state.activeRoomId)?.name || "زوزو العرب"}`
-  });
+  if (!opts.silentJoin) {
+    pushRoomMessage(state.activeRoomId, {
+      kind: "join",
+      uid: state.currentUser.uid,
+      name: state.currentUser.name,
+      rank: state.currentUser.rank,
+      avatarUrl: state.currentUser.avatarUrl,
+      color: state.currentUser.color,
+      nickBg: state.currentUser.nickBg,
+      movingNick: state.currentUser.movingNick,
+      nickGif: state.currentUser.nickGif,
+      avatarAnim: state.currentUser.avatarAnim,
+      text: `انضم إلى غرفة ${state.rooms.find((r) => r.id === state.activeRoomId)?.name || "زوزو العرب"}`
+    });
 
-  if (state.currentUser.rank === "site_owner") {
-    triggerSiteOwnerEntrance(state.activeRoomId);
+    if (state.currentUser.rank === "site_owner") {
+      triggerSiteOwnerEntrance(state.activeRoomId);
+    }
   }
 }
 
-function logoutToLanding() {
+function logoutToLanding(clearSession = true) {
   state.isLoggedIn = false;
+  if (clearSession) clearSessionState();
   removePresenceFromFirebase();
+  Object.assign(state.currentUser, {
+    accountId: "",
+    name: "مستخدم",
+    bio: "",
+    avatarUrl: "",
+    nickBg: "",
+    movingNick: "",
+    nickGif: "",
+    rank: "member",
+    isRegistered: false,
+    nickPerksGranted: false,
+    blueVerified: false,
+    avatarAnim: "none",
+    muted: false
+  });
   el.headerAvatarMenu.classList.add("hidden");
   el.maintenanceOverlay?.classList.add("hidden");
   el.appShell.classList.add("hidden");
   closeModal("adminModal");
+  closeModal("settingsModal");
+  closeModal("nickCustomModal");
   if (!checkIfCurrentUserBanned()) {
     el.landingScreen.classList.remove("hidden");
   }
@@ -1910,6 +2155,7 @@ function switchRoom(room) {
   clearReply();
   subscribeRoomMessages(room.id);
   syncPresenceToFirebase();
+  saveSessionState();
   updateConnectionLabels();
   renderRooms();
   renderMessages();
@@ -1934,7 +2180,7 @@ function renderMembers() {
 
   el.membersGroupedContainer.textContent = "";
 
-  const rankOrder = ["site_owner", "owner", "super_admin", "admin", "moderator", "host", "plus", "verified", "member"];
+  const rankOrder = ["site_owner", "super_admin", "owner", "admin", "moderator", "host", "plus", "verified", "member"];
   for (const rKey of rankOrder) {
     const groupMembers = all.filter((m) => m.rank === rKey);
     if (!groupMembers.length) continue;
@@ -2040,15 +2286,19 @@ function openUserProfileModal(member) {
       closeModal("userProfileModal");
       openSettingsStudio();
     });
-    const nickBtn = document.createElement("button");
-    nickBtn.type = "button";
-    nickBtn.className = "action-popup-btn grant";
-    nickBtn.textContent = "✨ تخصيص النك والإطار";
-    nickBtn.addEventListener("click", () => {
-      closeModal("userProfileModal");
-      openNickStudio();
-    });
-    el.profileModalActions.append(editBtn, nickBtn);
+    el.profileModalActions.appendChild(editBtn);
+
+    if (canUseNickStudio(target)) {
+      const nickBtn = document.createElement("button");
+      nickBtn.type = "button";
+      nickBtn.className = "action-popup-btn grant";
+      nickBtn.textContent = "✨ تخصيص النك والإطار";
+      nickBtn.addEventListener("click", () => {
+        closeModal("userProfileModal");
+        openNickStudio();
+      });
+      el.profileModalActions.appendChild(nickBtn);
+    }
   } else {
     const dmBtn = document.createElement("button");
     dmBtn.type = "button";
@@ -2060,11 +2310,11 @@ function openUserProfileModal(member) {
     });
     el.profileModalActions.appendChild(dmBtn);
 
-    if (isTopAdmin(state.currentUser) || hasPerm("mute") || hasPerm("kick") || hasPerm("ban") || hasPerm("grantNickPerks")) {
+    if (canActOnTarget(state.currentUser, target) && (hasPerm("mute") || hasPerm("kick") || hasPerm("ban") || hasPerm("grantNickPerks") || hasPerm("editRanks"))) {
       const manageBtn = document.createElement("button");
       manageBtn.type = "button";
       manageBtn.className = "action-popup-btn grant";
-      manageBtn.textContent = "🛡️ إجراءات الإدارة والمنح والترقية";
+      manageBtn.textContent = "🛡️ إجراءات الإدارة والرتب";
       manageBtn.addEventListener("click", () => {
         closeModal("userProfileModal");
         openMemberActionPopup(target);
@@ -2074,6 +2324,28 @@ function openUserProfileModal(member) {
   }
 
   openModal("userProfileModal");
+}
+
+function applyRankChangeToTarget(target, nextRank, notifyPromo = true) {
+  const oldLevel = rankLevel(target.rank);
+  const newLevel = rankLevel(nextRank);
+  target.rank = nextRank;
+  target.blueVerified = Boolean(RANKS[nextRank]?.verified);
+
+  const patch = { rank: nextRank, blueVerified: target.blueVerified };
+  if (isMe(target.uid)) {
+    syncPresenceToFirebase();
+    saveSessionState();
+  } else {
+    updateRemoteMemberInFirebase(target.uid, patch);
+  }
+
+  const accId = target.accountId || state.registeredAccounts.find((a) => a.name === target.name)?.accountId;
+  if (accId) updateAccountInFirebase(accId, patch);
+
+  if (notifyPromo && newLevel > oldLevel) {
+    sendPromotionAlert(target, nextRank);
+  }
 }
 
 function openMemberActionPopup(member) {
@@ -2093,7 +2365,7 @@ function openMemberActionPopup(member) {
 
   el.actionTargetRankBadge.className = `rank-badge rank-${target.rank || "member"}`;
   el.actionTargetRankBadge.textContent = RANKS[target.rank]?.label || "عضو";
-  el.actionTargetStatusTag.textContent = target.isRegistered ? "عضو مسجل" : (target.nickPerksGranted ? "زائر ممنوح ✨" : "زائر");
+  el.actionTargetStatusTag.textContent = target.isRegistered ? "عضو مسجل" : (target.nickPerksGranted ? "زائر ممنوح اللينك ✨" : "زائر");
   el.actionTargetBio.textContent = target.bio || "لا توجد نبذة";
 
   el.memberActionButtonsGrid.textContent = "";
@@ -2114,22 +2386,24 @@ function openMemberActionPopup(member) {
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "action-popup-btn primary";
-    editBtn.textContent = "✏️ تعديل الملف الشخصي والصورة";
+    editBtn.textContent = "✏️ تعديل الملف وكلمة السر";
     editBtn.addEventListener("click", () => {
       closeModal("memberActionModal");
       openSettingsStudio();
     });
     el.memberActionButtonsGrid.appendChild(editBtn);
 
-    const nickBtn = document.createElement("button");
-    nickBtn.type = "button";
-    nickBtn.className = "action-popup-btn grant";
-    nickBtn.textContent = "✨ تخصيص النك والإطار الفاخر";
-    nickBtn.addEventListener("click", () => {
-      closeModal("memberActionModal");
-      openNickStudio();
-    });
-    el.memberActionButtonsGrid.appendChild(nickBtn);
+    if (canUseNickStudio(state.currentUser)) {
+      const nickBtn = document.createElement("button");
+      nickBtn.type = "button";
+      nickBtn.className = "action-popup-btn grant";
+      nickBtn.textContent = "✨ استوديو النك والإطار";
+      nickBtn.addEventListener("click", () => {
+        closeModal("memberActionModal");
+        openNickStudio();
+      });
+      el.memberActionButtonsGrid.appendChild(nickBtn);
+    }
 
     if (isTopAdmin()) {
       const admBtn = document.createElement("button");
@@ -2148,12 +2422,14 @@ function openMemberActionPopup(member) {
     return;
   }
 
-  const targetProtected = isProtectedRank(target);
-  el.superAdminProtectedNotice.classList.toggle("hidden", !targetProtected);
-  if (targetProtected) {
+  const canAct = canActOnTarget(state.currentUser, target);
+  const canBan = canBanTarget(state.currentUser, target);
+  const showProtectedBanner = !canAct && isProtectedRank(target);
+  el.superAdminProtectedNotice.classList.toggle("hidden", !showProtectedBanner);
+  if (showProtectedBanner) {
     el.superAdminProtectedNotice.innerHTML = target.rank === "site_owner"
       ? "🔱 رتبة <strong>مالك الموقع</strong> أعلى رتبة محصّنة — لا يمكن المساس بها أبداً."
-      : "🛡️ رتبة <strong>سوبر إدارة</strong> ثابتة ومحمية — لا يمكن كتمه أو طرده أو حجبه.";
+      : `🛡️ رتبة <strong>${RANKS[target.rank]?.label || "إدارية"}</strong> محصّنة ولا تملك صلاحية التعديل عليها.`;
   }
 
   const profileBtn = document.createElement("button");
@@ -2176,49 +2452,115 @@ function openMemberActionPopup(member) {
   });
   el.memberActionButtonsGrid.appendChild(dmBtn);
 
-  if (hasPerm("editRanks") && !targetProtected) {
-    const promoteStarBtn = document.createElement("button");
-    promoteStarBtn.type = "button";
-    promoteStarBtn.className = "action-popup-btn grant";
-    promoteStarBtn.textContent = "⭐ ترقية إلى نجمة / تاج 👑";
-    promoteStarBtn.addEventListener("click", () => {
-      const nextRank = target.rank === "verified" ? "plus" : "verified";
-      target.rank = nextRank;
-      target.blueVerified = true;
-      target.nickPerksGranted = true;
-      updateRemoteMemberInFirebase(target.uid, { rank: nextRank, blueVerified: true, nickPerksGranted: true });
-      sendPromotionAlert(target, nextRank);
-      addAdminLog(`ترقية ${target.name} إلى ${RANKS[nextRank].label}`);
-      showToast(`🎉 تمت ترقية ${target.name} إلى ${RANKS[nextRank].label} وإرسال إشعار له!`);
+  if (hasPerm("editRanks") && canAct) {
+    const starBtn = document.createElement("button");
+    starBtn.type = "button";
+    starBtn.className = "action-popup-btn grant";
+    starBtn.textContent = target.rank === "verified" ? "⭐ نجمة (مفعّل)" : "⭐ ترقية إلى نجمة";
+    starBtn.addEventListener("click", () => {
+      if (target.rank === "verified") {
+        showToast("ℹ️ المستخدم بالفعل برتبة نجمة ⭐");
+        return;
+      }
+      if (rankLevel(target.rank) > RANKS.verified.level) {
+        showToast(`ℹ️ المستخدم بالفعل برتبة نجمة أو تاج (${RANKS[target.rank]?.label})`);
+        return;
+      }
+      applyRankChangeToTarget(target, "verified", true);
+      addAdminLog(`ترقية ${target.name} إلى نجمة`);
+      showToast(`🎉 تمت ترقية ${target.name} إلى رتبة نجمة ⭐`);
       renderMembers();
       openMemberActionPopup(target);
     });
-    el.memberActionButtonsGrid.appendChild(promoteStarBtn);
+    el.memberActionButtonsGrid.appendChild(starBtn);
+
+    const crownBtn = document.createElement("button");
+    crownBtn.type = "button";
+    crownBtn.className = "action-popup-btn grant";
+    crownBtn.textContent = target.rank === "plus" ? "👑 تاج (مفعّل)" : "👑 ترقية إلى تاج";
+    crownBtn.addEventListener("click", () => {
+      if (target.rank === "plus") {
+        showToast("ℹ️ المستخدم بالفعل برتبة تاج 👑");
+        return;
+      }
+      if (rankLevel(target.rank) > RANKS.plus.level) {
+        showToast(`ℹ️ المستخدم بالفعل برتبة أعلى (${RANKS[target.rank]?.label})`);
+        return;
+      }
+      applyRankChangeToTarget(target, "plus", true);
+      addAdminLog(`ترقية ${target.name} إلى تاج`);
+      showToast(`🎉 تمت ترقية ${target.name} إلى رتبة تاج 👑`);
+      renderMembers();
+      openMemberActionPopup(target);
+    });
+    el.memberActionButtonsGrid.appendChild(crownBtn);
+
+    if (rankLevel(target.rank) > 1) {
+      const stripRankBtn = document.createElement("button");
+      stripRankBtn.type = "button";
+      stripRankBtn.className = "action-popup-btn danger";
+      stripRankBtn.textContent = `⬇️ سحب رتبة (${RANKS[target.rank]?.label})`;
+      stripRankBtn.addEventListener("click", () => {
+        const oldLabel = RANKS[target.rank]?.label || "الرتبة";
+        applyRankChangeToTarget(target, "member", false);
+        addAdminLog(`سحب رتبة (${oldLabel}) من ${target.name}`);
+        showToast(`⬇️ تم سحب رتبة ${oldLabel} من ${target.name}`);
+        renderMembers();
+        openMemberActionPopup(target);
+      });
+      el.memberActionButtonsGrid.appendChild(stripRankBtn);
+    }
+
+    const maxLvl = maxAssignableLevel(state.currentUser.rank);
+    const assignSel = document.createElement("select");
+    assignSel.className = "admin-rank-select";
+    assignSel.style.gridColumn = "1 / -1";
+    const defOpt = document.createElement("option");
+    defOpt.value = "";
+    defOpt.textContent = "🛡️ تعيين رتبة حسب التسلسل الإداري...";
+    assignSel.appendChild(defOpt);
+    for (const [rKey, rInfo] of Object.entries(RANKS)) {
+      if (rKey === "site_owner" || rInfo.level > maxLvl || rKey === target.rank) continue;
+      const opt = document.createElement("option");
+      opt.value = rKey;
+      opt.textContent = `${rInfo.emblem} ${rInfo.label}`;
+      assignSel.appendChild(opt);
+    }
+    assignSel.addEventListener("change", () => {
+      const chosen = assignSel.value;
+      if (!chosen) return;
+      applyRankChangeToTarget(target, chosen, true);
+      addAdminLog(`تعديل رتبة ${target.name} إلى ${RANKS[chosen]?.label}`);
+      showToast(`✅ تم تغيير رتبة ${target.name} إلى ${RANKS[chosen]?.label}`);
+      renderMembers();
+      openMemberActionPopup(target);
+    });
+    el.memberActionButtonsGrid.appendChild(assignSel);
   }
 
-  if (isTopAdmin(state.currentUser) || hasPerm("grantNickPerks")) {
+  if ((isTopAdmin(state.currentUser) || hasPerm("grantNickPerks")) && canAct) {
     const grantBtn = document.createElement("button");
     grantBtn.type = "button";
     grantBtn.className = "action-popup-btn grant";
-    grantBtn.textContent = target.nickPerksGranted ? "🎁 سحب مميزات النك والزخارف" : "🎁 منح مميزات النك والإطارات";
-    grantBtn.disabled = targetProtected;
+    grantBtn.textContent = target.nickPerksGranted ? "🔗 سحب اللينك (إخفاء الاستوديو)" : "🔗 إعطاء اللينك (فتح الاستوديو)";
     grantBtn.addEventListener("click", () => {
       target.nickPerksGranted = !target.nickPerksGranted;
       updateRemoteMemberInFirebase(target.uid, { nickPerksGranted: target.nickPerksGranted });
-      addAdminLog(`${target.nickPerksGranted ? "منح" : "سحب"} مميزات النك لـ ${target.name}`);
-      showToast(`${target.nickPerksGranted ? "✅ تم منح" : "تم سحب"} مميزات النك لـ ${target.name}`);
+      const accId = target.accountId || state.registeredAccounts.find((a) => a.name === target.name)?.accountId;
+      if (accId) updateAccountInFirebase(accId, { nickPerksGranted: target.nickPerksGranted });
+      addAdminLog(`${target.nickPerksGranted ? "إعطاء اللينك (الاستوديو)" : "سحب اللينك"} لـ ${target.name}`);
+      showToast(`${target.nickPerksGranted ? "✅ تم إعطاء اللينك وفتح الاستوديو" : "🔒 تم سحب اللينك"} لـ ${target.name}`);
       renderMembers();
       openMemberActionPopup(target);
     });
     el.memberActionButtonsGrid.appendChild(grantBtn);
   }
 
-  if (hasPerm("mute")) {
+  if (hasPerm("mute") && canAct) {
     const muteBtn = document.createElement("button");
     muteBtn.type = "button";
     muteBtn.className = "action-popup-btn";
     muteBtn.textContent = target.muted ? "🔊 فك الكتم" : "🔇 كتم";
-    muteBtn.disabled = targetProtected;
     muteBtn.addEventListener("click", () => {
       target.muted = !target.muted;
       updateRemoteMemberInFirebase(target.uid, { muted: target.muted });
@@ -2230,12 +2572,11 @@ function openMemberActionPopup(member) {
     el.memberActionButtonsGrid.appendChild(muteBtn);
   }
 
-  if (hasPerm("kick")) {
+  if (hasPerm("kick") && canAct) {
     const kickBtn = document.createElement("button");
     kickBtn.type = "button";
     kickBtn.className = "action-popup-btn danger";
     kickBtn.textContent = "🥾 طرد";
-    kickBtn.disabled = targetProtected;
     kickBtn.addEventListener("click", () => {
       updateRemoteMemberInFirebase(target.uid, { kicked: true });
       state.members = state.members.filter((x) => x.uid !== target.uid);
@@ -2247,15 +2588,14 @@ function openMemberActionPopup(member) {
     el.memberActionButtonsGrid.appendChild(kickBtn);
   }
 
-  if (hasPerm("ban")) {
+  if (canBan) {
     const banNameBtn = document.createElement("button");
     banNameBtn.type = "button";
     banNameBtn.className = "action-popup-btn danger";
     banNameBtn.textContent = "⛔ حجب الاسم";
-    banNameBtn.disabled = targetProtected;
     banNameBtn.addEventListener("click", () => {
       closeModal("memberActionModal");
-      strictBanMember(target, { banName: true, banIp: false, banDevice: true });
+      openBanReasonPrompt({ mode: "member", member: target, opts: { banName: true, banIp: false, banDevice: true } });
     });
     el.memberActionButtonsGrid.appendChild(banNameBtn);
 
@@ -2263,10 +2603,9 @@ function openMemberActionPopup(member) {
     banIpBtn.type = "button";
     banIpBtn.className = "action-popup-btn danger";
     banIpBtn.textContent = "🚫 حجب صارم (IP + جهاز)";
-    banIpBtn.disabled = targetProtected;
     banIpBtn.addEventListener("click", () => {
       closeModal("memberActionModal");
-      strictBanMember(target, { banName: true, banIp: true, banDevice: true });
+      openBanReasonPrompt({ mode: "member", member: target, opts: { banName: true, banIp: true, banDevice: true } });
     });
     el.memberActionButtonsGrid.appendChild(banIpBtn);
   }
@@ -2810,6 +3149,10 @@ function renderMessages() {
    ===================================================================== */
 function openNickStudio() {
   const u = state.currentUser;
+  if (!canUseNickStudio(u)) {
+    showToast("🔒 الاستوديو مخفي — يتطلب منح اللينك من الإدارة");
+    return;
+  }
   state.nickDraft = {
     nickBg: normalizeNickBg(u.nickBg || ""),
     movingNick: normalizeMovingNick(u.movingNick || ""),
@@ -3023,8 +3366,15 @@ function renderAdminModal() {
     return true;
   });
 
+  const canChangeAnyPass = isSiteOwner(state.currentUser) || (state.currentUser.rank === "super_admin" && hasPerm("changePasswords"));
+  const maxLvl = maxAssignableLevel(state.currentUser.rank);
+
   for (const m of allTargets) {
-    const isProtected = isProtectedRank(m);
+    const canAct = canActOnTarget(state.currentUser, m);
+    const canBan = canBanTarget(state.currentUser, m);
+    const matchedAcc = state.registeredAccounts.find((a) => (m.accountId && a.accountId === m.accountId) || a.name === m.name);
+    const accId = m.accountId || matchedAcc?.accountId || "";
+
     const card = document.createElement("li");
     card.className = "admin-member-card";
     const top = document.createElement("div");
@@ -3037,12 +3387,17 @@ function renderAdminModal() {
       tick.className = "blue-verified-badge";
       left.appendChild(tick);
     }
+    const onlinePill = document.createElement("span");
+    onlinePill.className = "admin-acc-badge";
+    onlinePill.textContent = "متصل";
+    left.appendChild(onlinePill);
+
     const metaTag = document.createElement("span");
     metaTag.style.fontSize = "0.72rem";
-    metaTag.style.color = isProtected ? "#fde68a" : "#94a3b8";
+    metaTag.style.color = m.rank === "site_owner" ? "#fde68a" : "#94a3b8";
     metaTag.textContent = m.rank === "site_owner"
       ? "🔱 مالك الموقع (رتبة واحدة محصّنة)"
-      : (m.rank === "super_admin" ? "🛡️ سوبر إدارة (ثابت ومحصّن)" : `IP: ${m.ip || "—"}`);
+      : `IP: ${m.ip || "—"}`;
     top.append(left, metaTag);
 
     const controls = document.createElement("div");
@@ -3050,9 +3405,10 @@ function renderAdminModal() {
 
     const rankSel = document.createElement("select");
     rankSel.className = "admin-rank-select";
-    rankSel.disabled = isProtected || !hasPerm("editRanks");
+    rankSel.disabled = !canAct || !hasPerm("editRanks");
     for (const [k, v] of Object.entries(RANKS)) {
       if (k === "site_owner" && m.rank !== "site_owner") continue;
+      if (canAct && v.level > maxLvl && k !== m.rank) continue;
       const opt = document.createElement("option");
       opt.value = k;
       opt.textContent = `الرتبة: ${v.emblem} ${v.label}`;
@@ -3060,19 +3416,8 @@ function renderAdminModal() {
       rankSel.appendChild(opt);
     }
     rankSel.addEventListener("change", () => {
-      if (isProtected || rankSel.value === "site_owner") return;
-      const oldLevel = RANKS[m.rank]?.level || 1;
-      const newLevel = RANKS[rankSel.value]?.level || 1;
-      m.rank = rankSel.value;
-      if (RANKS[m.rank].verified) m.blueVerified = true;
-      if (newLevel >= 2) m.nickPerksGranted = true;
-      if (isMe(m.uid)) syncPresenceToFirebase();
-      else updateRemoteMemberInFirebase(m.uid, { rank: m.rank, blueVerified: m.blueVerified, nickPerksGranted: m.nickPerksGranted });
-
-      if (newLevel > oldLevel) {
-        sendPromotionAlert(m, m.rank);
-      }
-
+      if (!canAct || rankSel.value === "site_owner" || rankSel.value === m.rank) return;
+      applyRankChangeToTarget(m, rankSel.value, true);
       addAdminLog(`تعديل رتبة ${m.name} إلى ${RANKS[m.rank].label}`);
       syncUserCard();
       renderMembers();
@@ -3082,64 +3427,56 @@ function renderAdminModal() {
     });
     controls.appendChild(rankSel);
 
-    if (isTopAdmin(state.currentUser) || hasPerm("grantNickPerks")) {
+    if (canAct && hasPerm("editRanks") && rankLevel(m.rank) > 1) {
+      const stripBtn = document.createElement("button");
+      stripBtn.type = "button";
+      stripBtn.className = "mini-action-btn danger";
+      stripBtn.textContent = "سحب الرتبة";
+      stripBtn.addEventListener("click", () => {
+        const prevLbl = RANKS[m.rank]?.label || "الرتبة";
+        applyRankChangeToTarget(m, "member", false);
+        addAdminLog(`سحب رتبة (${prevLbl}) من ${m.name}`);
+        renderMembers();
+        renderMessages();
+        renderAdminModal();
+        showToast(`⬇️ تم سحب رتبة ${prevLbl} من ${m.name}`);
+      });
+      controls.appendChild(stripBtn);
+    }
+
+    if ((isTopAdmin(state.currentUser) || hasPerm("grantNickPerks")) && canAct) {
       const grantBtn = document.createElement("button");
       grantBtn.type = "button";
       grantBtn.className = "mini-action-btn gold";
-      grantBtn.textContent = m.nickPerksGranted ? "مميزات النك ✓" : "+ منح مميزات النك";
-      grantBtn.disabled = isProtected;
+      grantBtn.textContent = m.nickPerksGranted ? "سحب اللينك ✓" : "+ إعطاء اللينك";
       grantBtn.addEventListener("click", () => {
         m.nickPerksGranted = !m.nickPerksGranted;
-        if (!isMe(m.uid)) updateRemoteMemberInFirebase(m.uid, { nickPerksGranted: m.nickPerksGranted });
-        addAdminLog(`${m.nickPerksGranted ? "منح" : "سحب"} مميزات النك لـ ${m.name}`);
+        updateRemoteMemberInFirebase(m.uid, { nickPerksGranted: m.nickPerksGranted });
+        if (accId) updateAccountInFirebase(accId, { nickPerksGranted: m.nickPerksGranted });
+        addAdminLog(`${m.nickPerksGranted ? "إعطاء اللينك" : "سحب اللينك"} لـ ${m.name}`);
         renderMembers();
         renderAdminModal();
       });
       controls.appendChild(grantBtn);
     }
 
-    const xpBtn = document.createElement("button");
-    xpBtn.type = "button";
-    xpBtn.className = "mini-action-btn gold";
-    xpBtn.textContent = "+100 XP";
-    xpBtn.addEventListener("click", () => {
-      m.xp = (m.xp || 0) + 100;
-      m.level = Math.floor(m.xp / 100) + 1;
-      if (isMe(m.uid)) syncUserCard();
-      if (isMe(m.uid)) syncPresenceToFirebase();
-      else updateRemoteMemberInFirebase(m.uid, { xp: m.xp, level: m.level });
-      addAdminLog(`إهداء +100 نقطة خبرة لـ ${m.name}`);
-      showToast(`⭐ تم منح ${m.name} +100 XP`);
-      renderAdminModal();
-    });
-    controls.appendChild(xpBtn);
-
-    const verifyBtn = document.createElement("button");
-    verifyBtn.type = "button";
-    verifyBtn.className = "mini-action-btn";
-    verifyBtn.textContent = m.blueVerified ? "إلغاء الأزرق" : "توثيق ✓";
-    verifyBtn.disabled = isProtected;
-    verifyBtn.addEventListener("click", () => {
-      m.blueVerified = !m.blueVerified;
-      if (isMe(m.uid)) syncPresenceToFirebase();
-      else updateRemoteMemberInFirebase(m.uid, { blueVerified: m.blueVerified });
-      addAdminLog(`${m.blueVerified ? "منح" : "سحب"} التوثيق الأزرق لـ ${m.name}`);
-      syncUserCard();
-      renderMembers();
-      renderMessages();
-      renderAdminModal();
-    });
-    controls.appendChild(verifyBtn);
+    if (canChangeAnyPass && accId && m.rank !== "site_owner" && (isSiteOwner(state.currentUser) || m.rank !== "super_admin")) {
+      const passBtn = document.createElement("button");
+      passBtn.type = "button";
+      passBtn.className = "mini-action-btn gold";
+      passBtn.textContent = "🔑 كلمة السر";
+      passBtn.addEventListener("click", () => openAdminChangePassModal(accId, m.name));
+      controls.appendChild(passBtn);
+    }
 
     const muteBtn = document.createElement("button");
     muteBtn.type = "button";
     muteBtn.className = "mini-action-btn";
     muteBtn.textContent = m.muted ? "فك كتم" : "كتم";
-    muteBtn.disabled = isProtected || !hasPerm("mute");
+    muteBtn.disabled = !canAct || !hasPerm("mute");
     muteBtn.addEventListener("click", () => {
       m.muted = !m.muted;
-      if (isMe(m.uid)) syncPresenceToFirebase();
-      else updateRemoteMemberInFirebase(m.uid, { muted: m.muted });
+      updateRemoteMemberInFirebase(m.uid, { muted: m.muted });
       addAdminLog(`${m.muted ? "كتم" : "فك كتم"} ${m.name}`);
       renderMembers();
       renderAdminModal();
@@ -3151,7 +3488,7 @@ function renderAdminModal() {
       kickBtn.type = "button";
       kickBtn.className = "mini-action-btn danger";
       kickBtn.textContent = "طرد";
-      kickBtn.disabled = isProtected || !hasPerm("kick");
+      kickBtn.disabled = !canAct || !hasPerm("kick");
       kickBtn.addEventListener("click", () => {
         updateRemoteMemberInFirebase(m.uid, { kicked: true });
         state.members = state.members.filter((x) => x.uid !== m.uid);
@@ -3167,24 +3504,110 @@ function renderAdminModal() {
     banNameBtn.type = "button";
     banNameBtn.className = "mini-action-btn danger";
     banNameBtn.textContent = "حجب الاسم";
-    banNameBtn.disabled = isProtected || !hasPerm("ban");
-    banNameBtn.addEventListener("click", () => strictBanMember(m, { banName: true, banIp: false, banDevice: true }));
+    banNameBtn.disabled = !canBan;
+    banNameBtn.addEventListener("click", () => openBanReasonPrompt({ mode: "member", member: m, opts: { banName: true, banIp: false, banDevice: true } }));
     controls.appendChild(banNameBtn);
 
     const banIpBtn = document.createElement("button");
     banIpBtn.type = "button";
     banIpBtn.className = "mini-action-btn danger";
     banIpBtn.textContent = "حجب صارم";
-    banIpBtn.disabled = isProtected || !hasPerm("ban");
-    banIpBtn.addEventListener("click", () => strictBanMember(m, { banName: true, banIp: true, banDevice: true }));
+    banIpBtn.disabled = !canBan;
+    banIpBtn.addEventListener("click", () => openBanReasonPrompt({ mode: "member", member: m, opts: { banName: true, banIp: true, banDevice: true } }));
     controls.appendChild(banIpBtn);
 
     card.append(top, controls);
     el.adminMembersList.appendChild(card);
   }
 
+  /* حسابات مسجلة غير متصلة حالياً (للترقية أو سحب الرتبة أو تغيير كلمة السر) */
+  const offlineAccounts = state.registeredAccounts.filter(
+    (acc) => acc.rank !== "site_owner" && !allTargets.some((m) => (m.accountId && m.accountId === acc.accountId) || m.name === acc.name)
+  );
+  if (offlineAccounts.length) {
+    const sep = document.createElement("li");
+    sep.className = "admin-section-divider";
+    sep.textContent = `الحسابات المسجلة (غير متصلين حالياً: ${offlineAccounts.length})`;
+    el.adminMembersList.appendChild(sep);
+
+    for (const acc of offlineAccounts) {
+      const canAct = canActOnTarget(state.currentUser, acc);
+      const card = document.createElement("li");
+      card.className = "admin-member-card";
+      const top = document.createElement("div");
+      top.className = "admin-member-top";
+      const left = document.createElement("div");
+      left.className = "member-name-row";
+      const nm = document.createElement("strong");
+      nm.textContent = acc.name;
+      const offPill = document.createElement("span");
+      offPill.className = "admin-acc-badge offline";
+      offPill.textContent = "غير متصل";
+      left.append(nm, offPill);
+      const meta = document.createElement("span");
+      meta.style.fontSize = "0.72rem";
+      meta.style.color = "#94a3b8";
+      meta.textContent = `${RANKS[acc.rank]?.emblem || ""} ${RANKS[acc.rank]?.label || "عضو"}`;
+      top.append(left, meta);
+
+      const controls = document.createElement("div");
+      controls.className = "admin-member-controls";
+
+      const rankSel = document.createElement("select");
+      rankSel.className = "admin-rank-select";
+      rankSel.disabled = !canAct || !hasPerm("editRanks");
+      for (const [k, v] of Object.entries(RANKS)) {
+        if (k === "site_owner") continue;
+        if (canAct && v.level > maxLvl && k !== acc.rank) continue;
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = `الرتبة: ${v.emblem} ${v.label}`;
+        opt.selected = acc.rank === k;
+        rankSel.appendChild(opt);
+      }
+      rankSel.addEventListener("change", () => {
+        if (!canAct || rankSel.value === "site_owner") return;
+        const nextR = rankSel.value;
+        updateAccountInFirebase(acc.accountId, { rank: nextR, blueVerified: Boolean(RANKS[nextR]?.verified) });
+        addAdminLog(`تعديل رتبة الحساب (${acc.name}) إلى ${RANKS[nextR]?.label}`);
+        renderAdminModal();
+        showToast(`✅ تم تحديث رتبة حساب ${acc.name}`);
+      });
+      controls.appendChild(rankSel);
+
+      if (canAct && hasPerm("editRanks") && rankLevel(acc.rank) > 1) {
+        const stripBtn = document.createElement("button");
+        stripBtn.type = "button";
+        stripBtn.className = "mini-action-btn danger";
+        stripBtn.textContent = "سحب الرتبة";
+        stripBtn.addEventListener("click", () => {
+          updateAccountInFirebase(acc.accountId, { rank: "member", blueVerified: false });
+          addAdminLog(`سحب رتبة الحساب (${acc.name})`);
+          renderAdminModal();
+          showToast(`⬇️ تم سحب الرتبة من حساب ${acc.name}`);
+        });
+        controls.appendChild(stripBtn);
+      }
+
+      if (canChangeAnyPass && (isSiteOwner(state.currentUser) || acc.rank !== "super_admin")) {
+        const passBtn = document.createElement("button");
+        passBtn.type = "button";
+        passBtn.className = "mini-action-btn gold";
+        passBtn.textContent = "🔑 تغيير كلمة السر";
+        passBtn.addEventListener("click", () => openAdminChangePassModal(acc.accountId, acc.name));
+        controls.appendChild(passBtn);
+      }
+
+      card.append(top, controls);
+      el.adminMembersList.appendChild(card);
+    }
+  }
+
   el.adminPermissionsList.textContent = "";
-  for (const [, roleCfg] of Object.entries(state.rolePermissions)) {
+  for (const [rKey, roleCfg] of Object.entries(state.rolePermissions)) {
+    const canManageRole = rKey === "super_admin"
+      ? isSiteOwner(state.currentUser)
+      : (isSiteOwner(state.currentUser) || state.currentUser.rank === "super_admin");
     const card = document.createElement("div");
     card.className = `perm-card ${roleCfg.immutable ? "immutable" : ""}`;
 
@@ -3201,8 +3624,9 @@ function renderAdminModal() {
       lockBtn.disabled = true;
     } else {
       lockBtn.textContent = roleCfg.locked ? "🔒 الصلاحيات مقفلة (فتح)" : "🔓 قفل الصلاحيات";
-      lockBtn.disabled = !isTopAdmin(state.currentUser);
+      lockBtn.disabled = !canManageRole;
       lockBtn.addEventListener("click", () => {
+        if (!canManageRole) return;
         roleCfg.locked = !roleCfg.locked;
         syncSystemToFirebase();
         addAdminLog(`${roleCfg.locked ? "قفل" : "فتح"} صلاحيات رتبة ${roleCfg.label}`);
@@ -3220,8 +3644,9 @@ function renderAdminModal() {
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.checked = Boolean(roleCfg.perms[pKey]);
-      cb.disabled = roleCfg.immutable || roleCfg.locked || !isTopAdmin(state.currentUser);
+      cb.disabled = roleCfg.immutable || roleCfg.locked || !canManageRole;
       cb.addEventListener("change", () => {
+        if (!canManageRole) return;
         roleCfg.perms[pKey] = cb.checked;
         syncSystemToFirebase();
         addAdminLog(`${cb.checked ? "منح" : "سحب"} صلاحية (${pLabel}) لرتبة ${roleCfg.label}`);
@@ -3236,7 +3661,8 @@ function renderAdminModal() {
     card.append(head, grid);
     el.adminPermissionsList.appendChild(card);
   }
-el.adminRoomsList.textContent = "";
+
+  el.adminRoomsList.textContent = "";
   for (const room of state.rooms) {
     const li = document.createElement("li");
     li.className = "board-item admin-room-card";
@@ -3368,8 +3794,13 @@ el.adminRoomsList.textContent = "";
     for (const item of state.bannedIps) {
       const li = document.createElement("li");
       li.className = "board-item";
-      const txt = document.createElement("span");
-      txt.textContent = `IP: ${item.ip} (${item.label})`;
+      const infoWrap = document.createElement("div");
+      const txt = document.createElement("div");
+      txt.textContent = `IP: ${item.ip} (${item.label || "مستخدم"})`;
+      const reasonEl = document.createElement("span");
+      reasonEl.className = "ban-reason-pill";
+      reasonEl.textContent = `السبب: ${item.reason || "مخالفة القوانين"} • بواسطة: ${item.bannedBy || "الإدارة"}`;
+      infoWrap.append(txt, reasonEl);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mini-pill-btn";
@@ -3384,14 +3815,19 @@ el.adminRoomsList.textContent = "";
         checkIfCurrentUserBanned();
         renderAdminModal();
       });
-      li.append(txt, btn);
+      li.append(infoWrap, btn);
       el.bannedIpsList.appendChild(li);
     }
     for (const dev of state.bannedDevices) {
       const li = document.createElement("li");
       li.className = "board-item";
-      const txt = document.createElement("span");
+      const infoWrap = document.createElement("div");
+      const txt = document.createElement("div");
       txt.textContent = `جهاز: ${dev.label || dev.deviceFp}`;
+      const reasonEl = document.createElement("span");
+      reasonEl.className = "ban-reason-pill";
+      reasonEl.textContent = `السبب: ${dev.reason || "مخالفة القوانين"} • بواسطة: ${dev.bannedBy || "الإدارة"}`;
+      infoWrap.append(txt, reasonEl);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mini-pill-btn";
@@ -3406,7 +3842,7 @@ el.adminRoomsList.textContent = "";
         checkIfCurrentUserBanned();
         renderAdminModal();
       });
-      li.append(txt, btn);
+      li.append(infoWrap, btn);
       el.bannedIpsList.appendChild(li);
     }
   }
@@ -3421,8 +3857,13 @@ el.adminRoomsList.textContent = "";
     for (const item of state.bannedNames) {
       const li = document.createElement("li");
       li.className = "board-item";
-      const txt = document.createElement("span");
+      const infoWrap = document.createElement("div");
+      const txt = document.createElement("div");
       txt.textContent = item.name;
+      const reasonEl = document.createElement("span");
+      reasonEl.className = "ban-reason-pill";
+      reasonEl.textContent = `السبب: ${item.reason || "مخالفة القوانين"} • بواسطة: ${item.bannedBy || "الإدارة"}`;
+      infoWrap.append(txt, reasonEl);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mini-pill-btn";
@@ -3437,7 +3878,7 @@ el.adminRoomsList.textContent = "";
         checkIfCurrentUserBanned();
         renderAdminModal();
       });
-      li.append(txt, btn);
+      li.append(infoWrap, btn);
       el.bannedNamesList.appendChild(li);
     }
   }
@@ -3466,19 +3907,56 @@ el.adminRoomsList.textContent = "";
   }
 }
 
-function strictBanMember(member, opts = { banName: true, banIp: true, banDevice: true }) {
+function openBanReasonPrompt(actionCfg) {
+  state.pendingBanAction = actionCfg;
+  let targetLabel = "";
+  if (actionCfg.mode === "member") {
+    if (!canBanTarget(state.currentUser, actionCfg.member)) {
+      showToast("🛡️ لا تملك صلاحية حجب هذه الرتبة");
+      return;
+    }
+    targetLabel = `حجب المستخدم: ${actionCfg.member.name}`;
+  } else if (actionCfg.mode === "ip") {
+    targetLabel = `حجب عنوان IP: ${actionCfg.ip}`;
+  } else if (actionCfg.mode === "name") {
+    targetLabel = `حجب الاسم: ${actionCfg.name}`;
+  }
+  if (el.banReasonTargetLabel) el.banReasonTargetLabel.textContent = targetLabel;
+  if (el.banReasonInput) el.banReasonInput.value = "";
+  openModal("banReasonModal");
+  el.banReasonInput?.focus();
+}
+
+function openAdminChangePassModal(accountId, targetName) {
+  state.pendingPassAccountId = accountId;
+  if (el.adminChangePassTargetLabel) {
+    el.adminChangePassTargetLabel.textContent = `تعيين كلمة مرور جديدة للحساب: ${targetName}`;
+  }
+  if (el.adminNewPassInput) el.adminNewPassInput.value = "";
+  openModal("adminChangePassModal");
+  el.adminNewPassInput?.focus();
+}
+
+function strictBanMember(member, opts = { banName: true, banIp: true, banDevice: true }, reason = "مخالفة قوانين الدردشة") {
   if (!member) return;
-  if (isProtectedRank(member)) {
-    showToast("🛡️ لا يمكن حجب مالك الموقع أو السوبر إدارة");
+  if (!canBanTarget(state.currentUser, member)) {
+    showToast("🛡️ لا تملك صلاحية حجب هذه الرتبة");
     return;
   }
-  if (opts.banIp && member.ip && member.ip !== "غير متوفر") banByIp(member.ip, member.name);
-  if (opts.banName && member.name) banByName(member.name);
+  const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  if (opts.banIp && member.ip && member.ip !== "غير متوفر") banByIp(member.ip, member.name, cleanReason);
+  if (opts.banName && member.name) banByName(member.name, cleanReason);
   if (opts.banDevice && member.deviceFp) {
-    const devEntry = { deviceFp: member.deviceFp, label: member.name || "جهاز محظور", bannedBy: state.currentUser.name };
-    if (!state.bannedDevices.some((d) => d.deviceFp === member.deviceFp)) {
-      state.bannedDevices.push(devEntry);
-    }
+    const devEntry = {
+      deviceFp: member.deviceFp,
+      label: member.name || "جهاز محظور",
+      reason: cleanReason,
+      bannedBy: state.currentUser.name,
+      bannedByRank: state.currentUser.rank,
+      bannedAt: formatNow()
+    };
+    state.bannedDevices = state.bannedDevices.filter((d) => d.deviceFp !== member.deviceFp);
+    state.bannedDevices.push(devEntry);
     if (rtdb.ready) {
       const { ref, set } = rtdb.api;
       set(ref(rtdb.db, `bans/devices/${safeFbKey(member.deviceFp)}`), stripUndefined(devEntry)).catch(() => {});
@@ -3492,47 +3970,64 @@ function strictBanMember(member, opts = { banName: true, banIp: true, banDevice:
   if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
 }
 
-function banByIp(ip, label = "مستخدم") {
+function banByIp(ip, label = "مستخدم", reason = "مخالفة قوانين الدردشة") {
   if (!ip) return;
   const target = [state.currentUser, ...state.members].find((m) => m.ip === ip);
-  if (isProtectedRank(target)) {
-    showToast("🛡️ لا يمكن حجب IP مالك الموقع أو السوبر إدارة");
+  if (target && !canBanTarget(state.currentUser, target)) {
+    showToast("🛡️ لا تملك صلاحية حجب IP هذه الرتبة");
     return;
   }
-  const entry = { ip, label, bannedBy: state.currentUser.name };
-  if (!state.bannedIps.some((b) => b.ip === ip)) state.bannedIps.push(entry);
+  const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  const entry = {
+    ip,
+    label,
+    reason: cleanReason,
+    bannedBy: state.currentUser.name,
+    bannedByRank: state.currentUser.rank,
+    bannedAt: formatNow()
+  };
+  state.bannedIps = state.bannedIps.filter((b) => b.ip !== ip);
+  state.bannedIps.push(entry);
   if (rtdb.ready) {
     const { ref, set } = rtdb.api;
     set(ref(rtdb.db, `bans/ips/${safeFbKey(ip)}`), stripUndefined(entry)).catch(() => {});
   }
   state.members = state.members.filter((m) => m.ip !== ip);
-  addAdminLog(`حجب IP صارم (${ip})`);
+  addAdminLog(`حجب IP (${ip}) — السبب: ${cleanReason} — بواسطة: ${state.currentUser.name}`);
   renderMembers();
   if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
   checkIfCurrentUserBanned();
-  showToast(`⛔ تم حجب IP والجهاز (${ip}) بشكل نهائي`);
+  showToast(`⛔ تم حجب IP (${ip}) — السبب: ${cleanReason}`);
 }
 
-function banByName(name) {
+function banByName(name, reason = "مخالفة قوانين الدردشة") {
   const clean = (name || "").trim();
   if (!clean) return;
-  const target = [state.currentUser, ...state.members].find((m) => m.name.toLowerCase() === clean.toLowerCase());
-  if (isProtectedRank(target)) {
-    showToast("🛡️ لا يمكن حجب اسم مالك الموقع أو السوبر إدارة");
+  const target = [state.currentUser, ...state.members, ...state.registeredAccounts].find((m) => m.name.toLowerCase() === clean.toLowerCase());
+  if (target && isProtectedFromBan(target, state.currentUser)) {
+    showToast("🛡️ لا تملك صلاحية حجب هذه الرتبة المحمية");
     return;
   }
-  const entry = { name: clean, bannedBy: state.currentUser.name };
-  if (!state.bannedNames.some((b) => b.name.toLowerCase() === clean.toLowerCase())) state.bannedNames.push(entry);
+  const cleanReason = (reason || "مخالفة قوانين الدردشة").trim();
+  const entry = {
+    name: clean,
+    reason: cleanReason,
+    bannedBy: state.currentUser.name,
+    bannedByRank: state.currentUser.rank,
+    bannedAt: formatNow()
+  };
+  state.bannedNames = state.bannedNames.filter((b) => b.name.toLowerCase() !== clean.toLowerCase());
+  state.bannedNames.push(entry);
   if (rtdb.ready) {
     const { ref, set } = rtdb.api;
     set(ref(rtdb.db, `bans/names/${safeFbKey(clean)}`), stripUndefined(entry)).catch(() => {});
   }
   state.members = state.members.filter((m) => m.name.toLowerCase() !== clean.toLowerCase());
-  addAdminLog(`حجب الاسم (${clean})`);
+  addAdminLog(`حجب الاسم (${clean}) — السبب: ${cleanReason} — بواسطة: ${state.currentUser.name}`);
   renderMembers();
   if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminModal();
   checkIfCurrentUserBanned();
-  showToast(`⛔ تم حجب الاسم نهائياً: ${clean}`);
+  showToast(`⛔ تم حجب الاسم (${clean}) — السبب: ${cleanReason}`);
 }
 
 function buildVoiceElement(msg) {
@@ -3654,13 +4149,129 @@ function openSettingsStudio() {
       fillAvatarElement(el.settingsAvatarPreview, u);
       syncUserCard();
       syncPresenceToFirebase();
+      if (u.isRegistered && u.accountId) {
+        updateAccountInFirebase(u.accountId, { avatarUrl: src });
+      }
+      saveSessionState();
       renderMembers();
       showToast("تم اختيار الصورة الشخصية");
     });
     el.presetAvatarsRow.appendChild(b);
   });
 
+  if (el.selfCurrentPassInput) el.selfCurrentPassInput.value = "";
+  if (el.selfNewPassInput) el.selfNewPassInput.value = "";
   openModal("settingsModal");
+}
+
+/* =====================================================================
+   حماية ضد الفلود والتكرار السريع + حماية محاولات الدخول
+   ===================================================================== */
+const floodGuard = {
+  timestamps: [],
+  lastText: "",
+  repeatCount: 0,
+  lockedUntil: 0,
+  timer: null
+};
+
+function showFloodWarning(msg, durationMs = 2600) {
+  if (el.floodWarningBanner) {
+    el.floodWarningBanner.textContent = msg;
+    el.floodWarningBanner.classList.remove("hidden");
+    clearTimeout(floodGuard.timer);
+    floodGuard.timer = setTimeout(() => {
+      el.floodWarningBanner?.classList.add("hidden");
+    }, durationMs);
+  }
+  showToast(msg);
+}
+
+function checkAntiFlood(text = "") {
+  if (isSiteOwner(state.currentUser)) return true;
+  const now = Date.now();
+
+  if (now < floodGuard.lockedUntil) {
+    const secs = Math.max(1, Math.ceil((floodGuard.lockedUntil - now) / 1000));
+    showFloodWarning(`⏳ لا تكرر سريع! انتظر ${secs} ثانية قبل الإرسال مجدداً`, 2400);
+    return false;
+  }
+
+  if (now - state.lastSentAt < 1600) {
+    showFloodWarning("⏳ لا تكرر سريع! انتظر لحظة بين كل رسالة وأخرى", 2200);
+    return false;
+  }
+
+  floodGuard.timestamps = floodGuard.timestamps.filter((ts) => now - ts < 7000);
+  if (floodGuard.timestamps.length >= 4) {
+    floodGuard.lockedUntil = now + 8000;
+    floodGuard.timestamps = [];
+    showFloodWarning("🚫 تم إيقاف الإرسال مؤقتاً (8 ثوانٍ) بسبب التكرار السريع — انتظر!", 4000);
+    return false;
+  }
+
+  const norm = String(text || "").trim().toLowerCase();
+  if (norm && norm === floodGuard.lastText) {
+    floodGuard.repeatCount += 1;
+  } else {
+    floodGuard.lastText = norm;
+    floodGuard.repeatCount = 1;
+  }
+
+  if (floodGuard.repeatCount >= 3) {
+    floodGuard.lockedUntil = now + 6000;
+    floodGuard.repeatCount = 0;
+    showFloodWarning("🚫 لا تكرر نفس الرسالة بشكل متواصل! انتظر 6 ثوانٍ", 3500);
+    return false;
+  }
+
+  floodGuard.timestamps.push(now);
+  state.lastSentAt = now;
+  el.floodWarningBanner?.classList.add("hidden");
+  return true;
+}
+
+function readLoginGuard() {
+  try {
+    const raw = localStorage.getItem(LOGIN_GUARD_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.lockedUntil && Date.now() >= parsed.lockedUntil) {
+          const reset = { attempts: 0, lockedUntil: 0 };
+          saveLoginGuard(reset);
+          return reset;
+        }
+        return {
+          attempts: Number(parsed.attempts) || 0,
+          lockedUntil: Number(parsed.lockedUntil) || 0
+        };
+      }
+    }
+  } catch { /* ignore */ }
+  return { attempts: 0, lockedUntil: 0 };
+}
+
+function saveLoginGuard(guard) {
+  try {
+    localStorage.setItem(LOGIN_GUARD_KEY, JSON.stringify(guard));
+  } catch { /* ignore */ }
+}
+
+function clearLoginGuard() {
+  saveLoginGuard({ attempts: 0, lockedUntil: 0 });
+}
+
+function refreshLoginLockUI() {
+  const guard = readLoginGuard();
+  const isLocked = guard.lockedUntil > Date.now();
+  if (el.loginSubmitBtn) el.loginSubmitBtn.disabled = isLocked;
+  if (isLocked && el.loginError) {
+    const secs = Math.max(1, Math.ceil((guard.lockedUntil - Date.now()) / 1000));
+    el.loginError.textContent = `🔒 تم قفل تسجيل الدخول مؤقتاً بسبب تكرار المحاولات الخاطئة. انتظر ${secs} ثانية.`;
+    el.loginError.classList.remove("hidden");
+  }
+  return !isLocked;
 }
 
 function sendMediaMessage(kind, mediaUrl, extra = {}) {
@@ -3677,6 +4288,8 @@ function sendMediaMessage(kind, mediaUrl, extra = {}) {
     showToast("🔇 أنت مكتوم حالياً ولا يمكنك الإرسال");
     return;
   }
+  if (!checkAntiFlood(`[media:${kind}]`)) return;
+
   const u = state.currentUser;
   pushRoomMessage(state.activeRoomId, {
     kind,
@@ -3699,6 +4312,7 @@ function sendMediaMessage(kind, mediaUrl, extra = {}) {
     time: formatNow()
   });
   awardXp(20);
+  saveSessionState();
   state.isAtBottom = true;
   renderMessages();
 }
@@ -3707,25 +4321,26 @@ function sendTextMessage(text) {
   const room = state.rooms.find((r) => r.id === state.activeRoomId);
   if (room?.locked && !canModerate()) {
     showToast("🔒 هذه الغرفة مقفلة حالياً من قِبل الإدارة");
-    return;
+    return false;
   }
   if (state.currentUser.muted) {
     showToast("🔇 أنت مكتوم حالياً ولا يمكنك الإرسال");
-    return;
+    return false;
   }
   if (state.blockLinks && !canModerate() && /(https?:\/\/|www\.|\.[a-z]{2,}\/)/i.test(text)) {
     showToast("🔗 إرسال الروابط ممنوع حالياً بقرار من الإدارة");
-    return;
+    return false;
   }
-  if (state.slowMode && !canModerate() && Date.now() - state.lastSentAt < 4000) {
-    showToast("⏳ الوضع البطيء مفعّل: انتظر بضع ثوانٍ");
-    return;
+  if (state.slowMode && !isTopAdmin() && Date.now() - state.lastSentAt < 4000) {
+    showFloodWarning("⏳ الوضع البطيء مفعّل: انتظر بضع ثوانٍ", 2500);
+    return false;
   }
+  if (!checkAntiFlood(text)) return false;
+
   let cleanText = text;
   for (const bad of state.badWords) {
     if (bad && cleanText.includes(bad)) cleanText = cleanText.replaceAll(bad, "***");
   }
-  state.lastSentAt = Date.now();
   const u = state.currentUser;
   pushRoomMessage(state.activeRoomId, {
     kind: "text",
@@ -3752,9 +4367,11 @@ function sendTextMessage(text) {
     text: cleanText
   });
   awardXp(15);
+  saveSessionState();
   clearReply();
   state.isAtBottom = true;
   renderMessages();
+  return true;
 }
 
 function renderPickers() {
@@ -3969,7 +4586,11 @@ function toggleRadioStream() {
    ربط جميع الأحداث والأزرار
    ===================================================================== */
 function bindEvents() {
-  el.openLoginModalBtn.addEventListener("click", () => openModal("loginModal"));
+  el.openLoginModalBtn.addEventListener("click", () => {
+    el.loginError?.classList.add("hidden");
+    refreshLoginLockUI();
+    openModal("loginModal");
+  });
   el.openGuestModalBtn.addEventListener("click", () => {
     if (!state.allowGuests) {
       showToast("دخول الزوار مغلق حالياً من قِبل الإدارة");
@@ -3978,7 +4599,7 @@ function bindEvents() {
     openModal("guestModal");
   });
   el.openRegisterModalBtn.addEventListener("click", () => openModal("registerModal"));
-  el.maintenanceLogoutBtn?.addEventListener("click", logoutToLanding);
+  el.maintenanceLogoutBtn?.addEventListener("click", () => logoutToLanding(true));
 
   el.forgotPassBtn.addEventListener("click", () => {
     showToast("تم إرسال رابط استعادة كلمة المرور لبريدك المسجل.");
@@ -3987,6 +4608,8 @@ function bindEvents() {
   el.loginForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (checkIfCurrentUserBanned()) return;
+    if (!refreshLoginLockUI()) return;
+
     const identity = el.loginIdentityInput.value.trim();
     const pass = el.loginPasswordInput.value.trim();
     if (!identity || !pass) {
@@ -3994,46 +4617,51 @@ function bindEvents() {
       el.loginError.classList.remove("hidden");
       return;
     }
-    const foundAcc = state.registeredAccounts.find(
-      (a) => (a.name === identity || a.email === identity) && a.pass === pass
-    );
-    const isOwnerLogin = (identity === "شات زوزو العرب" || identity === "تسجيل العضوية") && pass === "امان";
-    const isSuperAdmin = identity === "بياناتك محفوظة لدي الشات" || identity === "الحرية";
 
-    if (!foundAcc && (isOwnerLogin || isSuperAdmin || state.registeredAccounts.some((a) => a.name === identity || a.email === identity))) {
-      el.loginError.textContent = "كلمة المرور غير صحيحة.";
-      el.loginError.classList.remove("hidden");
+    const foundAcc = state.registeredAccounts.find((a) => {
+      const nameMatch = (a.name || "").trim().toLowerCase() === identity.toLowerCase();
+      const emailMatch = a.email && a.email.trim().toLowerCase() === identity.toLowerCase();
+      return (nameMatch || emailMatch) && a.pass === pass;
+    });
+
+    if (!foundAcc) {
+      const guard = readLoginGuard();
+      guard.attempts += 1;
+      if (guard.attempts >= LOGIN_MAX_ATTEMPTS) {
+        guard.lockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
+        saveLoginGuard(guard);
+        refreshLoginLockUI();
+      } else {
+        saveLoginGuard(guard);
+        const rem = LOGIN_MAX_ATTEMPTS - guard.attempts;
+        el.loginError.textContent = `بيانات الدخول غير صحيحة. (المحاولات المتبقية قبل القفل: ${rem})`;
+        el.loginError.classList.remove("hidden");
+      }
       return;
     }
 
+    clearLoginGuard();
     el.loginError.classList.add("hidden");
     closeModal("loginModal");
-    if (isOwnerLogin || foundAcc?.rank === "site_owner") {
-      enterChatAsUser({
-        name: "🔱 مالك الموقع",
-        bio: "صاحب ومالك شات زوزو العرب الرسمي ☠️",
-        rank: "site_owner",
-        isRegistered: true,
-        nickPerksGranted: true,
-        blueVerified: true,
-        nickBg: "nick-bg-obsidian-gold",
-        movingNick: "moving-nick-crimson-ember",
-        nickGif: "",
-        avatarAnim: "crimson-royale"
-      });
-    } else {
-      enterChatAsUser({
-        name: foundAcc ? foundAcc.name : identity,
-        rank: isSuperAdmin ? "super_admin" : (foundAcc?.rank || "verified"),
-        isRegistered: true,
-        nickPerksGranted: true,
-        blueVerified: true,
-        nickBg: isSuperAdmin ? "nick-bg-obsidian-gold" : "",
-        movingNick: isSuperAdmin ? "moving-nick-gold-foil" : "",
-        nickGif: "",
-        avatarAnim: isSuperAdmin ? "gold-crown" : "solar-filigree"
-      });
-    }
+
+    const accRank = RANKS[foundAcc.rank] ? foundAcc.rank : "member";
+    const perksUnlocked = Boolean(foundAcc.nickPerksGranted) || ["site_owner", "super_admin", "owner", "admin"].includes(accRank);
+    enterChatAsUser({
+      accountId: foundAcc.accountId,
+      name: foundAcc.name,
+      bio: foundAcc.bio || (accRank === "site_owner" ? "صاحب ومالك شات زوزو العرب الرسمي" : `عضو مسجل • ${foundAcc.gender || ""}`),
+      avatarUrl: foundAcc.avatarUrl || "",
+      color: foundAcc.color || "#0284c7",
+      ringColor: foundAcc.ringColor || "#0ea5e9",
+      rank: accRank,
+      isRegistered: true,
+      nickPerksGranted: perksUnlocked,
+      blueVerified: Boolean(RANKS[accRank]?.verified),
+      nickBg: foundAcc.nickBg || (accRank === "site_owner" ? "nick-bg-obsidian-gold" : ""),
+      movingNick: foundAcc.movingNick || (accRank === "site_owner" ? "moving-nick-crimson-ember" : ""),
+      nickGif: foundAcc.nickGif || "",
+      avatarAnim: perksUnlocked ? (foundAcc.avatarAnim || (accRank === "site_owner" ? "crimson-royale" : "none")) : "none"
+    });
   });
 
   el.guestForm.addEventListener("submit", (e) => {
@@ -4053,6 +4681,7 @@ function bindEvents() {
     el.guestError.classList.add("hidden");
     closeModal("guestModal");
     enterChatAsUser({
+      accountId: "",
       name,
       bio: `زائر • ${el.guestGenderSelect.value}`,
       rank: "member",
@@ -4073,7 +4702,7 @@ function bindEvents() {
     const email = el.regEmailInput.value.trim();
     const pass = el.regPasswordInput.value.trim();
     if (name.length < 2 || !email || pass.length < 4) {
-      el.registerError.textContent = "يرجى تعبئة جميع الحقول بشكل صحيح.";
+      el.registerError.textContent = "يرجى تعبئة جميع الحقول بشكل صحيح (كلمة المرور 4 أحرف على الأقل).";
       el.registerError.classList.remove("hidden");
       return;
     }
@@ -4082,30 +4711,58 @@ function bindEvents() {
       el.registerError.classList.remove("hidden");
       return;
     }
-    const newAcc = { name, email, pass, rank: "verified", gender: el.regGenderSelect.value };
+    const duplicate = state.registeredAccounts.some(
+      (a) => (a.name || "").trim().toLowerCase() === name.toLowerCase() || (a.email && a.email.trim().toLowerCase() === email.toLowerCase())
+    );
+    if (duplicate) {
+      el.registerError.textContent = "هذا الاسم أو البريد مسجل مسبقاً، يرجى اختيار اسم آخر أو تسجيل الدخول.";
+      el.registerError.classList.remove("hidden");
+      return;
+    }
+
+    const accountId = `acc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const newAcc = {
+      accountId,
+      name,
+      email,
+      pass,
+      rank: "member",
+      nickPerksGranted: false,
+      gender: el.regGenderSelect.value,
+      bio: `عضو مسجل • ${el.regGenderSelect.value}`,
+      color: "#0284c7",
+      ringColor: "#0ea5e9",
+      nickBg: "",
+      movingNick: "",
+      nickGif: "",
+      avatarAnim: "none",
+      createdAt: Date.now()
+    };
     state.registeredAccounts.push(newAcc);
+    saveAccountsCache(state.registeredAccounts);
     if (rtdb.ready) {
       const { ref, set } = rtdb.api;
-      set(ref(rtdb.db, `accounts/${safeFbKey(name)}`), stripUndefined(newAcc)).catch(() => {});
+      set(ref(rtdb.db, `accounts/${accountId}`), stripUndefined(newAcc)).catch(() => {});
     }
     el.registerError.classList.add("hidden");
     closeModal("registerModal");
     enterChatAsUser({
+      accountId,
       name,
-      bio: `عضو مسجل • ${el.regGenderSelect.value}`,
-      rank: "verified",
+      bio: newAcc.bio,
+      rank: "member",
       isRegistered: true,
-      nickPerksGranted: true,
-      blueVerified: true,
+      nickPerksGranted: false,
+      blueVerified: false,
       nickBg: "",
       movingNick: "",
       nickGif: "",
-      avatarAnim: "solar-filigree"
+      avatarAnim: "none"
     });
-    showToast("🎉 تم تسجيلك في زوزو العرب! حصلت على رتبة نجمة وإطارات فخمة");
+    showToast("🎉 تم تسجيلك في زوزو العرب! يفتح الاستوديو عند الحصول على اللينك أو الترقية");
   });
 
-  el.logoutBtn.addEventListener("click", logoutToLanding);
+  el.logoutBtn.addEventListener("click", () => logoutToLanding(true));
   el.closeSidebarBtn.addEventListener("click", () => toggleSidebar(false));
   el.sidebarBackdrop.addEventListener("click", () => toggleSidebar(false));
 
@@ -4151,7 +4808,7 @@ function bindEvents() {
   };
   el.openAdminPanelBtn?.addEventListener("click", openAdmin);
   el.menuOpenAdminBtn?.addEventListener("click", openAdmin);
-  el.menuLogoutBtn.addEventListener("click", logoutToLanding);
+  el.menuLogoutBtn.addEventListener("click", () => logoutToLanding(true));
 
   el.headerNotifyBtn.addEventListener("click", () => {
     state.unreadNotifications = 0;
@@ -4372,16 +5029,43 @@ function bindEvents() {
 
   el.saveNickCustomBtn.addEventListener("click", () => {
     const u = state.currentUser;
-    if (canUseNickPerks(u)) {
-      const newName = el.nickCustomNameInput.value.trim();
-      if (newName) u.name = newName;
-      u.nickBg = state.nickDraft.nickBg;
-      u.movingNick = state.nickDraft.movingNick;
-      u.nickGif = state.nickDraft.nickGif;
+    if (!canUseNickStudio(u)) {
+      showToast("🔒 الاستوديو مخفي: تحتاج إلى اللينك أو رتبة إدارية");
+      closeModal("nickCustomModal");
+      return;
     }
-    if (canUseFramePerks(u)) {
-      u.avatarAnim = state.nickDraft.avatarAnim || "none";
+    const newName = el.nickCustomNameInput.value.trim();
+    if (newName && newName !== u.name) {
+      if (state.bannedNames.some((b) => b.name.toLowerCase() === newName.toLowerCase())) {
+        showToast("⛔ هذا الاسم محجوب من الإدارة");
+        return;
+      }
+      if (u.isRegistered && u.accountId) {
+        const conflict = state.registeredAccounts.some(
+          (a) => a.accountId !== u.accountId && (a.name || "").trim().toLowerCase() === newName.toLowerCase()
+        );
+        if (conflict) {
+          showToast("❌ هذا الاسم مستخدم لحساب آخر بالفعل");
+          return;
+        }
+      }
+      u.name = newName;
     }
+    u.nickBg = state.nickDraft.nickBg;
+    u.movingNick = state.nickDraft.movingNick;
+    u.nickGif = state.nickDraft.nickGif;
+    u.avatarAnim = state.nickDraft.avatarAnim || "none";
+
+    if (u.isRegistered && u.accountId) {
+      updateAccountInFirebase(u.accountId, {
+        name: u.name,
+        nickBg: u.nickBg,
+        movingNick: u.movingNick,
+        nickGif: u.nickGif,
+        avatarAnim: u.avatarAnim
+      });
+    }
+    saveSessionState();
     syncUserCard();
     syncPresenceToFirebase();
     renderMembers();
@@ -4397,6 +5081,10 @@ function bindEvents() {
     u.nickGif = "";
     u.avatarAnim = "none";
     state.nickDraft = { nickBg: "", movingNick: "", nickGif: "", avatarAnim: "none" };
+    if (u.isRegistered && u.accountId) {
+      updateAccountInFirebase(u.accountId, { nickBg: "", movingNick: "", nickGif: "", avatarAnim: "none" });
+    }
+    saveSessionState();
     renderNickCustomizationGrids(canUseNickPerks(u), canUseFramePerks(u));
     renderNickLivePreview();
     syncUserCard();
@@ -4414,6 +5102,10 @@ function bindEvents() {
     fillAvatarElement(el.settingsAvatarPreview, state.currentUser);
     syncUserCard();
     syncPresenceToFirebase();
+    if (state.currentUser.isRegistered && state.currentUser.accountId) {
+      updateAccountInFirebase(state.currentUser.accountId, { avatarUrl: "" });
+    }
+    saveSessionState();
     renderMembers();
     showToast("تمت إزالة الصورة الشخصية");
   });
@@ -4426,6 +5118,10 @@ function bindEvents() {
       fillAvatarElement(el.settingsAvatarPreview, state.currentUser);
       syncUserCard();
       syncPresenceToFirebase();
+      if (state.currentUser.isRegistered && state.currentUser.accountId) {
+        updateAccountInFirebase(state.currentUser.accountId, { avatarUrl: dataUrl });
+      }
+      saveSessionState();
       renderMembers();
       renderMessages();
       showToast("📷 تم تحديث صورتك الشخصية للجميع!");
@@ -4433,15 +5129,66 @@ function bindEvents() {
     el.avatarFileInput.value = "";
   });
 
+  el.changeSelfPassBtn?.addEventListener("click", () => {
+    const u = state.currentUser;
+    if (!u.isRegistered || !u.accountId) {
+      showToast("⚠️ تغيير كلمة المرور متاح للحسابات المسجلة فقط");
+      return;
+    }
+    const currPass = (el.selfCurrentPassInput?.value || "").trim();
+    const newPass = (el.selfNewPassInput?.value || "").trim();
+    const myAcc = state.registeredAccounts.find((a) => a.accountId === u.accountId);
+    if (!myAcc || currPass !== myAcc.pass) {
+      showToast("❌ كلمة المرور الحالية غير صحيحة");
+      return;
+    }
+    if (newPass.length < 4) {
+      showToast("⚠️ كلمة المرور الجديدة يجب أن لا تقل عن 4 أحرف");
+      return;
+    }
+    updateAccountInFirebase(u.accountId, { pass: newPass });
+    if (el.selfCurrentPassInput) el.selfCurrentPassInput.value = "";
+    if (el.selfNewPassInput) el.selfNewPassInput.value = "";
+    showToast("🔐 تم تغيير كلمة مرورك بنجاح! استخدمها في الدخول القادم");
+  });
+
   el.settingsForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const u = state.currentUser;
-    u.name = el.displayNameInput.value.trim() || u.name;
+    const newName = el.displayNameInput.value.trim() || u.name;
+    if (newName !== u.name) {
+      if (state.bannedNames.some((b) => b.name.toLowerCase() === newName.toLowerCase())) {
+        showToast("⛔ هذا الاسم محجوب من الإدارة");
+        return;
+      }
+      if (u.isRegistered && u.accountId) {
+        const conflict = state.registeredAccounts.some(
+          (a) => a.accountId !== u.accountId && (a.name || "").trim().toLowerCase() === newName.toLowerCase()
+        );
+        if (conflict) {
+          showToast("❌ هذا الاسم مسجل لحساب آخر بالفعل");
+          return;
+        }
+      }
+    }
+
+    u.name = newName;
     u.bio = el.bioInput.value.trim();
     u.color = el.nameColorInput.value;
     u.ringColor = el.ringColorInput.value;
     if (canUseFramePerks(u)) {
       u.avatarAnim = el.avatarAnimSelect.value || "none";
+    }
+
+    if (u.isRegistered && u.accountId) {
+      updateAccountInFirebase(u.accountId, {
+        name: u.name,
+        bio: u.bio,
+        color: u.color,
+        ringColor: u.ringColor,
+        avatarAnim: u.avatarAnim,
+        avatarUrl: (u.avatarUrl || "").length < 180000 ? u.avatarUrl : ""
+      });
     }
 
     if (isSiteOwner(u)) {
@@ -4453,13 +5200,14 @@ function bindEvents() {
       syncSystemToFirebase();
     }
 
+    saveSessionState();
     syncUserCard();
     syncPresenceToFirebase();
     renderMembers();
     renderMessages();
     closeModal("settingsModal");
     checkIfCurrentUserBanned();
-    showToast("✨ تم حفظ اسمك وصورتك الشخصية");
+    showToast("✨ تم حفظ اسمك وبيانات حسابك بنجاح");
   });
 
   document.querySelectorAll("#settingsForm .decor-chip[data-wrap]").forEach((chip) => {
@@ -4547,8 +5295,9 @@ function bindEvents() {
     e.preventDefault();
     const text = el.messageInput.value.trim();
     if (!text) return;
-    sendTextMessage(text);
-    el.messageInput.value = "";
+    if (sendTextMessage(text)) {
+      el.messageInput.value = "";
+    }
   });
 
   el.cancelReplyBtn.addEventListener("click", clearReply);
@@ -4567,16 +5316,72 @@ function bindEvents() {
     e.preventDefault();
     const ip = el.manualIpInput.value.trim();
     if (!ip) return;
-    banByIp(ip, "حجب يدوي صارم");
     el.manualIpInput.value = "";
+    openBanReasonPrompt({ mode: "ip", ip, label: "حجب يدوي صارم" });
   });
 
   el.manualNameBanForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const nm = el.manualNameBanInput.value.trim();
     if (!nm) return;
-    banByName(nm);
     el.manualNameBanInput.value = "";
+    openBanReasonPrompt({ mode: "name", name: nm });
+  });
+
+  el.banReasonQuickChips?.querySelectorAll(".reason-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (el.banReasonInput) {
+        el.banReasonInput.value = chip.dataset.reason || chip.textContent.trim();
+        el.banReasonInput.focus();
+      }
+    });
+  });
+
+  el.banReasonForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const reason = (el.banReasonInput?.value || "").trim() || "مخالفة قوانين الدردشة";
+    const act = state.pendingBanAction;
+    state.pendingBanAction = null;
+    closeModal("banReasonModal");
+    if (!act) return;
+    if (act.mode === "member") {
+      strictBanMember(act.member, act.opts || { banName: true, banIp: true, banDevice: true }, reason);
+    } else if (act.mode === "ip") {
+      banByIp(act.ip, act.label || "حجب يدوي صارم", reason);
+    } else if (act.mode === "name") {
+      banByName(act.name, reason);
+    }
+  });
+
+  el.adminChangePassForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const canChange = isSiteOwner(state.currentUser) || (state.currentUser.rank === "super_admin" && hasPerm("changePasswords"));
+    if (!canChange) {
+      showToast("🔒 تغيير كلمات المرور متاح فقط لمالك الموقع أو سوبر الإدارة");
+      return;
+    }
+    const accId = state.pendingPassAccountId;
+    const newPass = (el.adminNewPassInput?.value || "").trim();
+    const acc = state.registeredAccounts.find((a) => a.accountId === accId);
+    if (!acc) {
+      closeModal("adminChangePassModal");
+      return;
+    }
+    if (!isSiteOwner(state.currentUser) && rankLevel(state.currentUser.rank) <= rankLevel(acc.rank)) {
+      showToast("🛡️ لا يمكنك تغيير كلمة مرور رتبة مساوية أو أعلى منك");
+      return;
+    }
+    if (newPass.length < 4) {
+      showToast("⚠️ كلمة المرور الجديدة يجب أن لا تقل عن 4 أحرف");
+      return;
+    }
+    updateAccountInFirebase(accId, { pass: newPass });
+    addAdminLog(`تغيير كلمة مرور الحساب (${acc.name}) بواسطة ${state.currentUser.name}`);
+    state.pendingPassAccountId = null;
+    if (el.adminNewPassInput) el.adminNewPassInput.value = "";
+    closeModal("adminChangePassModal");
+    renderAdminModal();
+    showToast(`🔑 تم تغيير كلمة مرور (${acc.name}) بنجاح`);
   });
 
   el.allowGuestsToggle.addEventListener("change", () => {
@@ -4694,8 +5499,40 @@ function bindEvents() {
   });
 
   window.addEventListener("beforeunload", () => {
-    if (state.isLoggedIn) removePresenceFromFirebase();
+    if (state.isLoggedIn) {
+      saveSessionState();
+      removePresenceFromFirebase();
+    }
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      if (state.isLoggedIn) saveSessionState();
+    } else if (document.visibilityState === "visible") {
+      checkSessionTimeoutOnReturn();
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    checkSessionTimeoutOnReturn();
+  });
+
+  let lastActivityWrite = 0;
+  const touchSessionActivity = () => {
+    if (!state.isLoggedIn) return;
+    const now = Date.now();
+    if (now - lastActivityWrite > 15000) {
+      lastActivityWrite = now;
+      saveSessionState();
+    }
+  };
+  document.addEventListener("pointerdown", touchSessionActivity, { passive: true });
+  document.addEventListener("keydown", touchSessionActivity, { passive: true });
+  setInterval(() => {
+    if (state.isLoggedIn && document.visibilityState === "visible") {
+      saveSessionState();
+    }
+  }, 20000);
 }
 
 function setReply(msg) {
@@ -4751,3 +5588,4 @@ updateConnectionLabels();
 checkIfCurrentUserBanned();
 resolveRealIp();
 initFirebaseRealtime();
+restoreSessionIfValid();
