@@ -86,6 +86,42 @@ const OWNER_ENTRANCE_THEMES = {
   }
 };
 
+/* ===== إشعارات دخول المالك: مسميات وألوان + ثيمات فخمة جديدة ===== */
+Object.assign(OWNER_ENTRANCE_THEMES, {
+  royal:   { crest: "👑 ✨ 👑", alert: "👑 وصل الملك — مالك زوزو العرب 👑", defaultSub: "انحنت العروش.. وحضر صاحب التاج" },
+  diamond: { crest: "💎 ✨ 💎", alert: "💎 تألق الألماس — حضور المالك 💎", defaultSub: "بريق لا يُضاهى يعلن وصول صاحب الموقع" },
+  phoenix: { crest: "🔥 🦅 🔥", alert: "🦅 عودة العنقاء — مالك الموقع بيننا 🦅", defaultSub: "من الرماد يحلّق.. وتشتعل الغرف بحضوره" },
+  galaxy:  { crest: "🌌 ⭐ 🌌", alert: "🌌 مجرّة الملوك — دخول المالك 🌌", defaultSub: "تتراقص النجوم ترحيباً بصاحب زوزو العرب" },
+  emerald: { crest: "💚 👑 💚", alert: "💚 زمرد الفخامة — مالك الموقع حضر 💚", defaultSub: "هيبة خضراء تليق بصاحب المكان" },
+  ruby:    { crest: "❤️‍🔥 👑 ❤️‍🔥", alert: "❤️‍🔥 ياقوت الملوك — دخول المالك ❤️‍🔥", defaultSub: "وهج قرمزي يعلن وصول الكبير" },
+  wolf:    { crest: "🐺 🌙 🐺", alert: "🐺 ذئب الليل — حضور مالك الموقع 🐺", defaultSub: "هدوء يسبق العاصفة.. المالك دخل" },
+  aurora:  { crest: "🌈 ✨ 🌈", alert: "🌈 شفق الملوك — دخول مالك زوزو العرب 🌈", defaultSub: "ألوان السماء تستقبل صاحب الموقع" },
+  lion:    { crest: "🦁 👑 🦁", alert: "🦁 زئير الأسد — مالك الموقع حضر 🦁", defaultSub: "تهتزّ الأرض حين يدخل ملك الغابة" },
+  eagle:   { crest: "🦅 ⚜️ 🦅", alert: "🦅 نسر القمة — حضور المالك الأعلى 🦅", defaultSub: "من القمة يطلّ صاحب زوزو العرب" },
+  rosegold:{ crest: "🌹 ✨ 🌹", alert: "🌹 ذهب وردي — دخول مالك الموقع 🌹", defaultSub: "أناقة ملكية تعطّر المكان بحضوره" },
+  cyber:   { crest: "⚡ 🤖 ⚡", alert: "⚡ نظام المستقبل — دخول المالك ⚡", defaultSub: "تم تفعيل وضع السيطرة.. أهلاً بالمالك" }
+});
+const OWNER_THEME_META = {
+  abyss:   { label: "الهاوية",        colors: ["#fca5a5", "#b91c1c", "#fbbf24"] },
+  thunder: { label: "الصاعقة",        colors: ["#fef08a", "#38bdf8", "#6366f1"] },
+  dragon:  { label: "التنين الأسود",  colors: ["#fdba74", "#dc2626", "#7c2d12"] },
+  sultan:  { label: "السلطان",        colors: ["#fde68a", "#d97706", "#7c2d12"] },
+  inferno: { label: "الجحيم",         colors: ["#fde047", "#f97316", "#dc2626"] },
+  frost:   { label: "صقيع الملوك",    colors: ["#e0f2fe", "#7dd3fc", "#38bdf8"] },
+  royal:   { label: "الملك الذهبي",   colors: ["#fde68a", "#f59e0b", "#b45309"] },
+  diamond: { label: "الألماس",        colors: ["#e0f2fe", "#38bdf8", "#a78bfa"] },
+  phoenix: { label: "العنقاء",        colors: ["#fecaca", "#f97316", "#ef4444"] },
+  galaxy:  { label: "المجرّة",        colors: ["#c4b5fd", "#6366f1", "#22d3ee"] },
+  emerald: { label: "الزمرد",         colors: ["#bbf7d0", "#10b981", "#047857"] },
+  ruby:    { label: "الياقوت",        colors: ["#fecdd3", "#e11d48", "#7f1d1d"] },
+  wolf:    { label: "ذئب الليل",      colors: ["#e2e8f0", "#64748b", "#0ea5e9"] },
+  aurora:  { label: "الشفق",          colors: ["#a7f3d0", "#38bdf8", "#c084fc"] },
+  lion:    { label: "الأسد",          colors: ["#fde68a", "#d97706", "#78350f"] },
+  eagle:   { label: "نسر القمة",      colors: ["#fef3c7", "#ca8a04", "#1e3a8a"] },
+  rosegold:{ label: "الذهب الوردي",   colors: ["#fbcfe8", "#f472b6", "#be185d"] },
+  cyber:   { label: "المستقبل",       colors: ["#67e8f9", "#a3e635", "#f0abfc"] }
+};
+
 /* خلفيات النك الواقعية (معدنية، مخملية، كربون، رخام) */
 const NICK_BG_LIST = [
   "nick-bg-obsidian-gold",
@@ -1155,6 +1191,262 @@ const el = {
 };
 
 /* =====================================================================
+   تحسينات الواجهة: نافذة الميزات الصغيرة (X) + حقول واضحة + إشعار المالك الرفيع
+   ===================================================================== */
+(function fxBootstrapUi() {
+  const css = `
+  .fx-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fxFade .18s ease}
+  .fx-overlay.hidden{display:none!important}
+  .fx-card{position:relative;width:min(92vw,430px);max-height:78vh;display:flex;flex-direction:column;background:#f8fafc;color:#0f172a;border-radius:20px;overflow:hidden;direction:rtl;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1.5px rgba(251,191,36,.6);animation:fxPop .24s cubic-bezier(.2,.9,.3,1.2)}
+  .fx-head{display:flex;align-items:center;gap:10px;padding:13px 14px 12px 56px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fde68a;border-bottom:2px solid #fbbf24}
+  .fx-head h3{margin:0;font-size:15px;font-weight:900;line-height:1.4;color:#fde68a}
+  .fx-ico{font-size:22px;line-height:1}
+  .fx-close{position:absolute;top:9px;left:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:17px;font-weight:900;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center}
+  .fx-close:hover,.fx-close:active{background:#ef4444}
+  .fx-body{padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#0f172a}
+  @keyframes fxFade{from{opacity:0}to{opacity:1}}
+  @keyframes fxPop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+
+  #adminDiamondsModal,#adminChangePassModal{z-index:2147483100!important}
+  #adminDiamondsAmountInput,#adminNewPassInput,.fx-clear-input{background:#ffffff!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;opacity:1!important;border:2px solid #f59e0b!important;border-radius:12px!important;font-size:22px!important;font-weight:900!important;letter-spacing:1px!important;text-align:center!important;padding:10px 12px!important;width:100%;box-sizing:border-box;direction:ltr;text-shadow:none!important;-webkit-text-security:none!important}
+  #adminDiamondsAmountInput::placeholder,#adminNewPassInput::placeholder,.fx-clear-input::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;font-size:14px;font-weight:600;letter-spacing:0}
+
+  .fx-inline-pass{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px;border-radius:14px;background:#fffbeb;border:1.5px solid #f59e0b;animation:fxPop .2s ease}
+  .fx-inline-pass small{color:#92400e;font-weight:800}
+  .fx-inline-row{display:flex;gap:8px}
+  .fx-inline-row button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:900;font-size:14px;cursor:pointer}
+  .fx-btn-save{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff}
+  .fx-btn-cancel{background:#e2e8f0;color:#0f172a}
+
+  .fx-mention{display:inline-flex;align-items:center;gap:5px;margin:0 4px;padding:1px 10px 1px 8px;border-radius:999px;font-size:.93em;font-weight:800;cursor:pointer;vertical-align:middle;background:linear-gradient(135deg,rgba(251,191,36,.26),rgba(251,191,36,.07));border:1px solid rgba(245,158,11,.75);box-shadow:0 0 10px rgba(251,191,36,.28),inset 0 0 6px rgba(255,255,255,.28)}
+  .fx-mention .fx-arrow{color:#d97706;font-weight:900;font-size:.95em}
+
+  #fxOwnerBanner{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;z-index:2147483200;width:min(94vw,500px);min-height:54px;box-sizing:border-box;padding:6px 12px;direction:rtl;display:flex;align-items:center;gap:10px;border-radius:16px;overflow:hidden;cursor:pointer;color:#fff;transform:translate(-50%,-160%);opacity:0;border:2px solid transparent;background:linear-gradient(135deg,#0a0a12,#14141f) padding-box,linear-gradient(100deg,var(--c1),var(--c2),var(--c3),var(--c1)) border-box;background-size:100% 100%,300% 100%;animation:fxBorderRun 2.4s linear infinite;box-shadow:0 8px 30px rgba(0,0,0,.55),0 0 22px var(--c2)}
+  #fxOwnerBanner.show{transform:translate(-50%,0);opacity:1;transition:transform .6s cubic-bezier(.2,1.15,.3,1),opacity .3s}
+  #fxOwnerBanner.leave{transform:translate(-50%,-160%);opacity:0;transition:transform .5s ease-in,opacity .5s}
+  #fxOwnerBanner::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:fxShine 1.8s ease-in-out infinite}
+  #fxOwnerBanner .fx-ob-crest{font-size:21px;white-space:nowrap;filter:drop-shadow(0 0 6px var(--c2));animation:fxBeat 1.3s ease-in-out infinite}
+  #fxOwnerBanner .fx-ob-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  #fxOwnerBanner .fx-ob-alert{font-size:10.5px;font-weight:800;color:var(--c1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #fxOwnerBanner .fx-ob-name{font-size:15px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #fxOwnerBanner .fx-ob-sub{font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #fxOwnerBanner .fx-spark{position:absolute;bottom:-6px;width:5px;height:5px;border-radius:50%;background:var(--c1);box-shadow:0 0 8px var(--c1);opacity:0;animation:fxSpark 2.2s ease-in infinite}
+  @keyframes fxBorderRun{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
+  @keyframes fxShine{0%{left:-80px}60%,100%{left:115%}}
+  @keyframes fxBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  @keyframes fxSpark{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-62px) scale(1.2);opacity:0}}
+  `;
+  const st = document.createElement("style");
+  st.id = "fxUiPatchStyle";
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* نافذة الميزات: نافذة صغيرة أمامية مع زر X بدل صفحة "رجوع" */
+  const oldSheet = document.getElementById("featureSheetModal");
+  const pop = document.createElement("div");
+  pop.id = "featureSheetModal";
+  pop.className = "fx-overlay hidden";
+  pop.innerHTML = `<div class="fx-card" role="dialog" aria-modal="true">
+      <button type="button" class="fx-close" id="featureSheetCloseBtn" aria-label="إغلاق">✕</button>
+      <div class="fx-head"><span class="fx-ico" id="featureSheetIcon"></span><h3 id="featureSheetTitle"></h3></div>
+      <div class="fx-body" id="featureSheetBody"></div>
+    </div>`;
+  if (oldSheet) oldSheet.remove();
+  document.body.appendChild(pop);
+  el.featureSheetModal = pop;
+  el.featureSheetIcon = pop.querySelector("#featureSheetIcon");
+  el.featureSheetTitle = pop.querySelector("#featureSheetTitle");
+  el.featureSheetBody = pop.querySelector("#featureSheetBody");
+  const closeSheet = () => pop.classList.add("hidden");
+  pop.querySelector("#featureSheetCloseBtn").addEventListener("click", closeSheet);
+  pop.addEventListener("click", (e) => { if (e.target === pop) closeSheet(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  /* نقل نوافذ الألماس وكلمة السر إلى body لتظهر أمام لوحة الإدارة */
+  for (const id of ["adminDiamondsModal", "adminChangePassModal"]) {
+    const m = document.getElementById(id);
+    if (m) document.body.appendChild(m);
+  }
+
+  /* حقل الألماس وكلمة السر: نص واضح (غير مشفّر) */
+  const dInp = document.getElementById("adminDiamondsAmountInput");
+  if (dInp) {
+    try { dInp.type = "text"; } catch { /* ignore */ }
+    dInp.inputMode = "numeric";
+    dInp.autocomplete = "off";
+    dInp.placeholder = "اكتب عدد الألماس (رقم)";
+    dInp.addEventListener("input", () => { dInp.value = dInp.value.replace(/[^0-9]/g, ""); });
+  }
+  const pInp = document.getElementById("adminNewPassInput");
+  if (pInp) {
+    try { pInp.type = "text"; } catch { /* ignore */ }
+    pInp.autocomplete = "off";
+    pInp.placeholder = "اكتب كلمة السر الجديدة";
+  }
+
+  /* قائمة ثيمات إشعار المالك + زر معاينة */
+  const themeSel = document.getElementById("ownerEntranceThemeSelect");
+  if (themeSel) {
+    themeSel.textContent = "";
+    for (const key of Object.keys(OWNER_ENTRANCE_THEMES)) {
+      const o = document.createElement("option");
+      o.value = key;
+      o.textContent = `${(OWNER_THEME_META[key] || {}).label || key} ${OWNER_ENTRANCE_THEMES[key].crest.split(" ")[0]}`;
+      themeSel.appendChild(o);
+    }
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.textContent = "👁️ معاينة الإشعار";
+    prev.className = "mini-action-btn gold";
+    prev.style.marginTop = "8px";
+    prev.addEventListener("click", () => {
+      const u = state.currentUser || {};
+      const msgInp = document.getElementById("ownerEntranceMessageInput");
+      showSiteOwnerEntranceBanner({
+        uid: u.uid, name: u.name || "المالك", color: u.color, nickBg: u.nickBg, movingNick: u.movingNick, nickGif: u.nickGif,
+        theme: themeSel.value,
+        customMessage: (msgInp && msgInp.value.trim()) || OWNER_ENTRANCE_THEMES[themeSel.value].defaultSub
+      });
+    });
+    themeSel.insertAdjacentElement("afterend", prev);
+  }
+})();
+
+/* إصلاح النصوص المخفية في قائمة الخدمات (نص بنفس لون الخلفية أو شفاف) */
+function fxFixMenuContrast() {
+  const root = document.getElementById("mainMenuModal");
+  if (!root) return;
+  const parse = (c) => {
+    const m = String(c || "").match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const p = m[1].split(",").map((x) => parseFloat(x));
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const lum = (c) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const bgOf = (node) => {
+    let n = node;
+    while (n && n !== document.documentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundImage && cs.backgroundImage !== "none") return null;
+      const c = parse(cs.backgroundColor);
+      if (c && c.a > 0.55) return c;
+      n = n.parentElement;
+    }
+    return { r: 255, g: 255, b: 255, a: 1 };
+  };
+  const nodes = root.querySelectorAll("button, a, li, span, strong, small, p, div, label, h1, h2, h3, h4");
+  nodes.forEach((n) => {
+    const hasOwnText = Array.from(n.childNodes).some((c) => c.nodeType === 3 && c.textContent.trim());
+    if (!hasOwnText) return;
+    const cs = getComputedStyle(n);
+    if (cs.display === "none" || cs.visibility === "hidden") return;
+    const col = parse(cs.color);
+    const fill = parse(cs.webkitTextFillColor);
+    const clipText = (cs.webkitBackgroundClip || cs.backgroundClip) === "text";
+    const bg = bgOf(n);
+    let bad = false;
+    if (parseFloat(cs.opacity) < 0.35) bad = true;
+    if (col && col.a < 0.3) bad = true;
+    if (fill && fill.a < 0.3 && !clipText) bad = true;
+    if (!bad && col && bg) {
+      const l1 = lum(col), l2 = lum(bg);
+      const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      if (ratio < 2.6) bad = true;
+    }
+    if (!bad) return;
+    const dark = bg ? lum(bg) > 0.45 : true;
+    const fixed = dark ? "#0f172a" : "#ffffff";
+    n.style.setProperty("color", fixed, "important");
+    n.style.setProperty("-webkit-text-fill-color", fixed, "important");
+    n.style.setProperty("opacity", "1", "important");
+  });
+}
+
+/* قائمة المنشن الفاخرة: اضغط على اسم شخص ليُكتب في خانة الكتابة */
+function setMention(p) {
+  if (!p || !p.name) return;
+  const prevMention = state.mention;
+  clearReply();
+  const inp = el.messageInput;
+  let cur = inp.value || "";
+  if (prevMention && cur.trimStart().startsWith(prevMention.name)) {
+    cur = cur.trimStart().slice(prevMention.name.length).replace(/^[\s:،,]+/, "");
+  }
+  state.mention = {
+    name: p.name, uid: p.uid || "", color: p.color || "", nickBg: p.nickBg || "",
+    movingNick: p.movingNick || "", nickGif: p.nickGif || "", rank: p.rank || "member"
+  };
+  inp.value = `${p.name} ${cur}`;
+  inp.focus();
+  try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch { /* ignore */ }
+}
+
+function fxBuildMentionChip(m) {
+  const chip = document.createElement("span");
+  chip.className = "fx-mention";
+  chip.title = "اضغط للرد عليه";
+  const arrow = document.createElement("span");
+  arrow.className = "fx-arrow";
+  arrow.textContent = "↩";
+  chip.append(arrow, createStyledNameElement(m, "span"));
+  chip.addEventListener("click", (e) => { e.stopPropagation(); setMention(m); });
+  return chip;
+}
+
+/* تغيير كلمة السر من نفس لوحة الإدارة (حقل داخل بطاقة العضو) */
+function fxApplyAdminPassword(accId, newPass) {
+  const canChange = isSiteOwner(state.currentUser) || (state.currentUser.rank === "super_admin" && hasPerm("changePasswords"));
+  if (!canChange) { showToast("🔒 تغيير كلمات المرور متاح فقط لمالك الموقع أو سوبر الإدارة"); return false; }
+  const acc = state.registeredAccounts.find((a) => a.accountId === accId);
+  if (!acc) { showToast("⚠️ لم يتم العثور على الحساب"); return false; }
+  if (!isSiteOwner(state.currentUser) && rankLevel(state.currentUser.rank) <= rankLevel(acc.rank)) {
+    showToast("🛡️ لا يمكنك تغيير كلمة مرور رتبة مساوية أو أعلى منك");
+    return false;
+  }
+  if (newPass.length < 4) { showToast("⚠️ كلمة المرور الجديدة يجب أن لا تقل عن 4 أحرف"); return false; }
+  updateAccountInFirebase(accId, { pass: newPass });
+  addAdminLog(`تغيير كلمة مرور الحساب (${acc.name}) بواسطة ${state.currentUser.name}`);
+  showToast(`🔑 تم تغيير كلمة مرور (${acc.name}) بنجاح`);
+  return true;
+}
+
+function fxToggleInlinePass(card, accId, name) {
+  const existing = card.querySelector(".fx-inline-pass");
+  if (existing) { existing.remove(); return; }
+  const box = document.createElement("div");
+  box.className = "fx-inline-pass";
+  const label = document.createElement("small");
+  label.textContent = `🔑 كلمة سر جديدة للحساب: ${name}`;
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.className = "fx-clear-input";
+  inp.placeholder = "اكتب كلمة السر الجديدة (4 أحرف فأكثر)";
+  inp.autocomplete = "off";
+  inp.autocapitalize = "off";
+  const row = document.createElement("div");
+  row.className = "fx-inline-row";
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "fx-btn-save";
+  save.textContent = "حفظ ✓";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "fx-btn-cancel";
+  cancel.textContent = "إلغاء";
+  row.append(save, cancel);
+  box.append(label, inp, row);
+  card.appendChild(box);
+  inp.focus();
+  const doSave = () => { if (fxApplyAdminPassword(accId, inp.value.trim())) box.remove(); };
+  save.addEventListener("click", doSave);
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSave(); } });
+  cancel.addEventListener("click", () => box.remove());
+}
+
+/* =====================================================================
    أدوات مساعدة وقواعد الصلاحيات والرتب
    ===================================================================== */
 function stripUndefined(obj) {
@@ -1899,31 +2191,63 @@ function playOwnerChime() {
 }
 
 function showSiteOwnerEntranceBanner(payload) {
-  if (!payload || !el.siteOwnerEntranceOverlay) return;
+  if (!payload) return;
   const themeKey = payload.theme && OWNER_ENTRANCE_THEMES[payload.theme] ? payload.theme : "abyss";
   const themeCfg = OWNER_ENTRANCE_THEMES[themeKey];
+  const colors = (OWNER_THEME_META[themeKey] || {}).colors || ["#fde68a", "#f59e0b", "#b45309"];
 
   clearTimeout(rtdb.entranceTimer);
-  if (el.ownerEntranceCard) {
-    el.ownerEntranceCard.className = `owner-entrance-card theme-${themeKey}`;
+  el.siteOwnerEntranceOverlay?.classList.add("hidden");
+  document.getElementById("fxOwnerBanner")?.remove();
+
+  const bar = document.createElement("div");
+  bar.id = "fxOwnerBanner";
+  bar.style.setProperty("--c1", colors[0]);
+  bar.style.setProperty("--c2", colors[1]);
+  bar.style.setProperty("--c3", colors[2]);
+
+  const crestL = document.createElement("span");
+  crestL.className = "fx-ob-crest";
+  crestL.textContent = (themeCfg.crest || "👑").split(" ")[0];
+
+  const txt = document.createElement("div");
+  txt.className = "fx-ob-txt";
+  const alertEl = document.createElement("div");
+  alertEl.className = "fx-ob-alert";
+  alertEl.textContent = themeCfg.alert;
+  const nameEl = document.createElement("div");
+  nameEl.className = "fx-ob-name";
+  nameEl.appendChild(createStyledNameElement(payload, "span"));
+  const subEl = document.createElement("div");
+  subEl.className = "fx-ob-sub";
+  subEl.textContent = payload.customMessage || themeCfg.defaultSub;
+  txt.append(alertEl, nameEl, subEl);
+
+  const crestR = document.createElement("span");
+  crestR.className = "fx-ob-crest";
+  crestR.textContent = (themeCfg.crest || "👑").split(" ").pop();
+
+  bar.append(crestL, txt, crestR);
+  for (let i = 0; i < 12; i++) {
+    const sp = document.createElement("span");
+    sp.className = "fx-spark";
+    sp.style.left = `${6 + Math.random() * 88}%`;
+    sp.style.animationDelay = `${(Math.random() * 2).toFixed(2)}s`;
+    sp.style.animationDuration = `${(1.6 + Math.random() * 1.4).toFixed(2)}s`;
+    bar.appendChild(sp);
   }
-  if (el.ownerEntranceCrest) el.ownerEntranceCrest.textContent = themeCfg.crest;
-  if (el.ownerEntranceAlert) el.ownerEntranceAlert.textContent = themeCfg.alert;
-  if (el.ownerEntranceSub) el.ownerEntranceSub.textContent = payload.customMessage || themeCfg.defaultSub;
-
-  el.ownerEntranceName.textContent = "";
-  el.ownerEntranceName.appendChild(createStyledNameElement(payload, "span"));
-
-  el.siteOwnerEntranceOverlay.classList.remove("hidden", "fading");
+  document.body.appendChild(bar);
+  void bar.offsetWidth;
+  bar.classList.add("show");
   playOwnerChime();
 
-  rtdb.entranceTimer = setTimeout(() => {
-    el.siteOwnerEntranceOverlay.classList.add("fading");
-    setTimeout(() => {
-      el.siteOwnerEntranceOverlay.classList.add("hidden");
-      el.siteOwnerEntranceOverlay.classList.remove("fading");
-    }, 550);
-  }, 4600);
+  const hide = () => {
+    bar.classList.remove("show");
+    bar.classList.add("leave");
+    setTimeout(() => bar.remove(), 560);
+  };
+  bar.addEventListener("click", () => { clearTimeout(rtdb.entranceTimer); hide(); });
+  rtdb.entranceTimer = setTimeout(hide, 5200);
 }
 
 function triggerSiteOwnerEntrance(roomId) {
@@ -4106,10 +4430,10 @@ function renderMessages() {
       }
       const nm = createStyledNameElement(msg, "span");
       nm.style.cursor = "pointer";
-      nm.title = "اضغط للرد";
+      nm.title = "اضغط لمناداته";
       nm.addEventListener("click", (e) => {
         e.stopPropagation();
-        setReply({ name: msg.name, text: "أهلاً وسهلاً بك في الغرفة" });
+        setMention(msg);
       });
       nameLine.appendChild(nm);
       if (msg.blueVerified || jRankInfo.verified) {
@@ -4191,10 +4515,10 @@ function renderMessages() {
 
     const nameEl = createStyledNameElement(msg, "span");
     nameEl.style.cursor = "pointer";
-    nameEl.title = "اضغط للرد على الكلام";
+    nameEl.title = "اضغط لمناداته";
     nameEl.addEventListener("click", (e) => {
       e.stopPropagation();
-      setReply(msg);
+      setMention(msg);
     });
     line.appendChild(nameEl);
 
@@ -4255,6 +4579,7 @@ function renderMessages() {
       }
       if (msg.msgBold) p.style.fontWeight = "900";
       if (msg.msgItalic) p.style.fontStyle = "italic";
+      if (msg.mention && msg.mention.name) line.appendChild(fxBuildMentionChip(msg.mention));
       line.appendChild(p);
       bubble.appendChild(line);
     }
@@ -4902,7 +5227,7 @@ function renderAdminModal() {
       passBtn.type = "button";
       passBtn.className = "mini-action-btn gold";
       passBtn.textContent = "🔑 كلمة السر";
-      passBtn.addEventListener("click", () => openAdminChangePassModal(accId, m.name));
+      passBtn.addEventListener("click", () => fxToggleInlinePass(card, accId, m.name));
       controls.appendChild(passBtn);
     }
 
@@ -5044,7 +5369,7 @@ function renderAdminModal() {
         passBtn.type = "button";
         passBtn.className = "mini-action-btn gold";
         passBtn.textContent = "🔑 تغيير كلمة السر";
-        passBtn.addEventListener("click", () => openAdminChangePassModal(acc.accountId, acc.name));
+        passBtn.addEventListener("click", () => fxToggleInlinePass(card, acc.accountId, acc.name));
         controls.appendChild(passBtn);
       }
 
@@ -5400,6 +5725,8 @@ function renderMainMenu() {
 function openMainMenu() {
   renderMainMenu();
   openModal("mainMenuModal");
+  setTimeout(fxFixMenuContrast, 30);
+  setTimeout(fxFixMenuContrast, 400);
 }
 
 function openFeatureSheet(sheetType) {
@@ -6474,7 +6801,19 @@ function sendTextMessage(text) {
   }
   if (!checkAntiFlood(text)) return false;
 
-  let cleanText = text;
+  let mentionData = null;
+  let baseText = text;
+  if (state.mention && state.mention.name) {
+    const t0 = text.trimStart();
+    if (t0.startsWith(state.mention.name)) {
+      const rest = t0.slice(state.mention.name.length).replace(/^[\s:،,]+/, "");
+      if (rest) {
+        mentionData = { ...state.mention };
+        baseText = rest;
+      }
+    }
+  }
+  let cleanText = baseText;
   for (const bad of state.badWords) {
     if (bad && cleanText.includes(bad)) cleanText = cleanText.replaceAll(bad, "***");
   }
@@ -6502,6 +6841,7 @@ function sendTextMessage(text) {
     font: u.font,
     time: formatNow(),
     replyTo: state.replyTo ? { ...state.replyTo } : null,
+    mention: mentionData,
     text: cleanText
   });
   awardPublicMessageProgress();
@@ -8199,6 +8539,7 @@ function setReply(msg) {
 }
 
 function clearReply() {
+  state.mention = null;
   state.replyTo = null;
   el.replyPreview.classList.add("hidden");
 }
