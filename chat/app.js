@@ -1482,7 +1482,7 @@ function dmThreadKey(uidA, uidB) {
 }
 
 function isMe(uid) {
-  return uid === state.currentUser.uid;
+  return Boolean(uid) && uid === state.currentUser.uid;
 }
 
 function isSiteOwner(userObj = state.currentUser) {
@@ -1533,7 +1533,8 @@ function isProtectedRank(target) {
 }
 
 function canUseNickStudio(userObj = state.currentUser) {
-  return Boolean(userObj?.nickPerksGranted) || ["site_owner", "super_admin", "owner", "admin"].includes(userObj?.rank);
+  /* تم حذف شرط اللينك: الزخارف والخطوط والتلوين والاستوديو متاحة للجميع */
+  return true;
 }
 
 function canUseFramePerks(userObj = state.currentUser) {
@@ -4199,6 +4200,7 @@ function renderVipMembersModal() {
 function resolvePeerFromMessage(msg) {
   return state.members.find((m) => m.uid === msg.uid) || {
     uid: msg.uid,
+    accountId: msg.accountId || "",
     deviceFp: msg.deviceFp || "",
     ip: msg.ip || "غير متوفر",
     name: msg.name,
@@ -4214,6 +4216,33 @@ function resolvePeerFromMessage(msg) {
     avatarAnim: msg.avatarAnim,
     muted: false
   };
+}
+
+
+/* ===== لون كتابة مستقل لكل مستخدم (غير مدمج مع لون الاسم) ===== */
+function fxUserTextColor(msg) {
+  const custom = msg.msgColor && String(msg.msgColor).toLowerCase() !== "#0f172a" ? msg.msgColor : "";
+  if (custom) return custom;
+  if (msg.msgBgColor) return "#ffffff";
+  const key = String(msg.accountId || msg.uid || msg.name || "x");
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return `hsl(${h % 360}, 72%, 34%)`;
+}
+
+function fxStyleMessageText(p, msg) {
+  const color = fxUserTextColor(msg);
+  p.style.color = color;
+  p.style.webkitTextFillColor = color;
+  p.style.background = "none";
+  p.style.webkitBackgroundClip = "border-box";
+  p.style.backgroundClip = "border-box";
+  p.style.textShadow = "none";
+  p.style.filter = "none";
+  p.style.animation = "none";
+  p.style.display = "inline";
+  p.style.fontWeight = msg.msgBold ? "900" : "700";
+  p.style.fontStyle = msg.msgItalic ? "italic" : "normal";
 }
 
 function openMessageLongPressMenu(msg, isOwn) {
@@ -4569,13 +4598,7 @@ function renderMessages() {
       const p = document.createElement("p");
       p.className = "message-text";
       renderTextWithSmileys(p, msg.text);
-      if (msg.msgBgColor && (!msg.msgColor || msg.msgColor === "#0f172a")) {
-        p.style.color = "#ffffff";
-      } else if (msg.msgColor) {
-        p.style.color = msg.msgColor;
-      }
-      if (msg.msgBold) p.style.fontWeight = "900";
-      if (msg.msgItalic) p.style.fontStyle = "italic";
+      fxStyleMessageText(p, msg);
       if (msg.mention && msg.mention.name) line.appendChild(fxBuildMentionChip(msg.mention));
       line.appendChild(p);
       bubble.appendChild(line);
@@ -4597,7 +4620,7 @@ function renderMessages() {
 function openNickStudio() {
   const u = state.currentUser;
   if (!canUseNickStudio(u)) {
-    showToast("🔒 الاستوديو مخفي — يتطلب منح اللينك من الإدارة");
+    showToast("⚠️ تعذر فتح الاستوديو");
     return;
   }
   state.nickDraft = {
@@ -8543,16 +8566,32 @@ restoreSessionIfValid();
    ===================================================================== */
 const FXP_PREMIUM_NOTE = "🔒 ميزة اللينك — اشترِ اللينك بالألماس من المتجر أو اطلبه كمنحة من الإدارة";
 
+function fxResolveProfileTarget(member) {
+  if (!member) return null;
+  const uid = member.uid || "";
+  /* حسابي فقط إذا تطابق المعرّف تماماً */
+  if (uid && uid === state.currentUser.uid) return state.currentUser;
+  const live =
+    (state.members || []).find((m) => m && m.uid === uid) ||
+    (state.remoteOnlineUsers || []).find((m) => m && m.uid === uid) ||
+    null;
+  if (live) return live;
+  /* شخص غير متصل: نعرض بيانات الشخص المضغوط عليه فقط، ولا نأخذ شيئاً من حسابي */
+  return { ...member, uid, rank: member.rank || "member", name: member.name || "مستخدم" };
+}
+
 function openUserProfileModal(member) {
-  fxOrigOpenUserProfileModal(member);
-  try { if (window.fxDecorateProfile) window.fxDecorateProfile(member); } catch (e) { console.warn("fxDecorateProfile", e); }
+  const target = fxResolveProfileTarget(member);
+  if (!target) return;
+  fxOrigOpenUserProfileModal(target);
+  try { if (window.fxDecorateProfile) window.fxDecorateProfile(target); } catch (e) { console.warn("fxDecorateProfile", e); }
 }
 
 (function fxProPatch() {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const hasLink = () => { try { return Boolean(canUseNickStudio(state.currentUser)); } catch { return false; } };
+  const hasLink = () => true; /* تم حذف قفل اللينك */
   const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
 
@@ -8736,7 +8775,7 @@ function openUserProfileModal(member) {
     prev.style.fontFamily = u.font || fontVal("Cairo");
     prev.style.color = col;
     if (bg) prev.style.background = bg;
-    prev.style.fontWeight = u.msgBold ? "900" : "400";
+    prev.style.fontWeight = u.msgBold ? "900" : "700";
     prev.style.fontStyle = u.msgItalic ? "italic" : "normal";
     fmt.body.appendChild(prev);
 
@@ -8779,7 +8818,7 @@ function openUserProfileModal(member) {
           const locked = pro && !hasLink();
           b.className = "fxp-font" + ((u.font || "") === fontVal(n) ? " on" : "") + (locked ? " lock" : "");
           b.style.fontFamily = fontVal(n);
-          b.innerHTML = `${esc(n)} — أهلاً بك<small>${pro ? "لينك PRO" : "مجاني"}</small>`;
+          b.innerHTML = `${esc(n)} — أهلاً بك<small>${pro ? "مميز ✨" : "مجاني"}</small>`;
           b.addEventListener("click", () => {
             if (locked) { showToast(FXP_PREMIUM_NOTE); return; }
             applyFmt({ font: fontVal(n) });
@@ -8789,7 +8828,7 @@ function openUserProfileModal(member) {
         return g;
       };
       const l1 = document.createElement("div"); l1.className = "fxp-lbl"; l1.textContent = "خطوط مجانية";
-      const l2 = document.createElement("div"); l2.className = "fxp-lbl"; l2.textContent = "خطوط اللينك الفاخرة ✨";
+      const l2 = document.createElement("div"); l2.className = "fxp-lbl"; l2.textContent = "خطوط مميزة ✨";
       fmt.body.append(l1, mkGrid(FONTS_FREE, false), l2, mkGrid(FONTS_PRO, true));
     } else {
       const isBg = fmtTab === "bg";
@@ -9428,6 +9467,131 @@ function openUserProfileModal(member) {
   const clickOld = (id) => () => { hubClose(); const b = el[id]; if (b) b.click(); };
   const G = (a, b) => `linear-gradient(135deg,${a},${b})`;
 
+
+  /* =====================================================================
+     خدمات جديدة: المتصلون • أصدقائي المتصلون • إحصائياتي • تنسيق عشوائي • مشاركة
+     ===================================================================== */
+  const onl = makeSheet("fxOnlineSheet", "المتصلون الآن", "🟢");
+  let onlTab = "all";
+  let onlQ = "";
+  function renderOnlineList(box) {
+    const me = state.currentUser;
+    const friends = new Set((me.friends || []).map((f) => f.uid));
+    const q = onlQ.trim().toLowerCase();
+    let list = (state.members || []).filter((m) => m && m.uid && m.uid !== me.uid);
+    if (onlTab === "friends") list = list.filter((m) => friends.has(m.uid));
+    if (q) list = list.filter((m) => String(m.name || "").toLowerCase().includes(q));
+    list.sort((a, b) => rankLevel(b.rank) - rankLevel(a.rank));
+    box.textContent = "";
+    if (!list.length) {
+      const e = document.createElement("div");
+      e.className = "fxp-lbl";
+      e.style.textAlign = "center";
+      e.textContent = onlTab === "friends" ? "لا يوجد أصدقاء متصلون الآن" : "لا يوجد أعضاء مطابقون";
+      box.appendChild(e);
+      return;
+    }
+    list.forEach((m) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:8px";
+      const av = document.createElement("div");
+      av.className = `avatar avatar-md ${getAvatarAnimClass(m)}`.trim();
+      try { fillAvatarElement(av, m); } catch { /* ignore */ }
+      const info = document.createElement("div");
+      info.style.cssText = "flex:1;min-width:0";
+      const nm = document.createElement("div");
+      try { nm.appendChild(createStyledNameElement(m, "span")); } catch { nm.textContent = m.name; }
+      const rk = document.createElement("div");
+      rk.style.cssText = "font-size:11px;color:#94a3b8;margin-top:2px";
+      rk.textContent = (m.rank && m.rank !== "member" ? (RANKS[m.rank]?.label || "عضو") : "عضو") + (friends.has(m.uid) ? " • 💚 صديق" : "");
+      info.append(nm, rk);
+      const mk = (txt, fn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = txt;
+        b.style.cssText = "border:0;border-radius:10px;padding:8px 10px;font-size:15px;cursor:pointer;background:rgba(255,255,255,.1);color:#fff";
+        b.addEventListener("click", fn);
+        return b;
+      };
+      row.append(av, info, mk("👤", () => { onl.close(); openUserProfileModal(m); }), mk("💬", () => { onl.close(); openDmWithMember(m); }));
+      box.appendChild(row);
+    });
+  }
+  function renderOnline() {
+    onl.body.innerHTML = "";
+    const inp = document.createElement("input");
+    inp.type = "search";
+    inp.placeholder = "🔍 ابحث عن عضو بالاسم...";
+    inp.value = onlQ;
+    inp.style.cssText = "width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:600 14px 'Cairo',sans-serif;margin-bottom:10px";
+    const tabs = document.createElement("div");
+    tabs.className = "fxp-tabs";
+    const box = document.createElement("div");
+    [["all", "🟢 الكل"], ["friends", "💚 أصدقائي"]].forEach(([k, l]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fxp-tab" + (onlTab === k ? " on" : "");
+      b.textContent = l;
+      b.addEventListener("click", () => { onlTab = k; renderOnline(); });
+      tabs.appendChild(b);
+    });
+    inp.addEventListener("input", () => { onlQ = inp.value; renderOnlineList(box); });
+    onl.body.append(inp, tabs, box);
+    renderOnlineList(box);
+    onl.foot.innerHTML = "";
+    const done = document.createElement("button");
+    done.type = "button"; done.className = "fxp-btn"; done.textContent = "✓ تم";
+    done.addEventListener("click", onl.close);
+    onl.foot.appendChild(done);
+  }
+  function openOnline(tab) { onlTab = tab || "all"; onlQ = ""; renderOnline(); onl.open(); }
+
+  const stt = makeSheet("fxStatsSheet", "إحصائياتي", "📊");
+  function openStats() {
+    const u = state.currentUser;
+    const likes = Object.keys(state.profileLikes[safeFbKey(u.uid)] || {}).length;
+    const vis = (() => { try { return getMyProfileVisitors(u).length; } catch { return 0; } })();
+    const rankLbl = u.rank === "member" ? "عضو" : (RANKS[u.rank]?.label || "عضو");
+    const rows = [
+      ["🏅", "الرتبة", rankLbl],
+      ["⭐", "المستوى", String(u.level || 1)],
+      ["💬", "رسائل العام", String(u.publicMsgCount || 0)],
+      ["❤️", "الإعجابات", String(likes)],
+      ["👁️", "زوار الملف", String(vis)],
+      ["👥", "الأصدقاء", String((u.friends || []).length)],
+      ["💎", "الألماس", String(u.diamonds || 0)],
+      ["🚫", "المتجاهَلون", String((u.blockedUids || []).length)]
+    ];
+    stt.body.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${rows.map(([i, l, v]) =>
+      `<div style="background:rgba(255,255,255,.06);border:1px solid rgba(251,191,36,.25);border-radius:14px;padding:12px;text-align:center"><div style="font-size:22px">${i}</div><div style="font-weight:800;font-size:18px;color:#fde68a;margin:4px 0">${esc(v)}</div><div style="font-size:11px;color:#94a3b8">${l}</div></div>`).join("")}</div>`;
+    stt.foot.innerHTML = "";
+    const done = document.createElement("button");
+    done.type = "button"; done.className = "fxp-btn"; done.textContent = "✓ تم";
+    done.addEventListener("click", stt.close);
+    stt.foot.appendChild(done);
+    stt.open();
+  }
+
+  function randomStyle() {
+    const fonts = [...FONTS_FREE, ...FONTS_PRO];
+    const font = fonts[Math.floor(Math.random() * fonts.length)];
+    const pal = (typeof PALETTE_COLORS !== "undefined" && PALETTE_COLORS.length ? PALETTE_COLORS : EXTRA_COLORS);
+    const color = pal[Math.floor(Math.random() * pal.length)];
+    applyFmt({ font: fontVal(font), msgColor: color, msgBgColor: "" });
+    showToast(`🎲 خط ${font} بلون جديد`);
+  }
+
+  function shareSite() {
+    const url = location.href.split("#")[0];
+    if (navigator.share) {
+      navigator.share({ title: document.title, url }).catch(() => {});
+      return;
+    }
+    try {
+      navigator.clipboard.writeText(url).then(() => showToast("🔗 تم نسخ رابط الموقع"));
+    } catch { showToast(url); }
+  }
+
   function hubItems() {
     const u = state.currentUser;
     const vis = (() => { try { return getMyProfileVisitors(u).length; } catch { return 0; } })();
@@ -9442,11 +9606,18 @@ function openUserProfileModal(member) {
         old("mmLevelInfoBtn", "🏆", "المستويات", "تقدمك والمكافآت", G("#f59e0b", "#b45309")),
         old("mmLeaveRoomBtn", "🚪", "الغرف", "تنقّل بين الغرف", G("#06b6d4", "#0e7490"))
       ] },
+      { sec: "🚀 خدمات جديدة", items: [
+        { show: true, ico: "🟢", t: "المتصلون الآن", d: "ابحث وراسل وافتح الملفات", g: G("#22c55e", "#15803d"), badge: "جديد", badgeCls: "new", run: () => { hubClose(); openOnline("all"); } },
+        { show: true, ico: "💚", t: "أصدقائي المتصلون", d: "من أصدقائك أونلاين الآن", g: G("#34d399", "#047857"), run: () => { hubClose(); openOnline("friends"); } },
+        { show: true, ico: "📊", t: "إحصائياتي", d: "مستواك وإعجاباتك وزوارك", g: G("#818cf8", "#4338ca"), run: () => { hubClose(); openStats(); } },
+        { show: true, ico: "🎲", t: "تنسيق عشوائي", d: "خط ولون جديد بضغطة", g: G("#f472b6", "#9d174d"), run: () => { hubClose(); randomStyle(); } },
+        { show: true, ico: "🔗", t: "مشاركة الموقع", d: "انسخ الرابط وادعُ أصدقاءك", g: G("#38bdf8", "#0369a1"), run: () => { hubClose(); shareSite(); } }
+      ] },
       { sec: "✨ المميزات الفاخرة", items: [
         { show: true, ico: "🔤", t: "تنسيق الكتابة", d: "خطوط • ألوان • عريض", g: G("#f472b6", "#be185d"), badge: "جديد", badgeCls: "new", run: () => { hubClose(); openFormat("font"); } },
-        { show: true, ico: "🌟", t: "استوديو اللينك", d: "نك • إطارات • زخارف", g: G("#fde047", "#d97706"), badge: link ? "PRO" : "🔒", badgeCls: "pro", lock: !link, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else openNickStudio(); } },
-        { show: true, ico: "✍️", t: "كتابة النك", d: "زخرفة اسمك الخرافية", g: G("#fb923c", "#c2410c"), badge: link ? "PRO" : "🔒", badgeCls: "pro", lock: !link, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else { openNickStudio(); setTimeout(openNickWriter, 60); } } },
-        { show: true, ico: "🪪", t: "تصميم الملف", d: "غلاف وتصاميم وروابط", g: G("#8b5cf6", "#5b21b6"), badge: link ? "PRO" : "🔒", badgeCls: "pro", lock: !link, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else openProfileStudio(); } },
+        { show: true, ico: "🌟", t: "استوديو التخصيص", d: "نك • إطارات • زخارف", g: G("#fde047", "#d97706"), badge: "مفتوح", badgeCls: "new", lock: false, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else openNickStudio(); } },
+        { show: true, ico: "✍️", t: "كتابة النك", d: "زخرفة اسمك الخرافية", g: G("#fb923c", "#c2410c"), badge: "مفتوح", badgeCls: "new", lock: false, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else { openNickStudio(); setTimeout(openNickWriter, 60); } } },
+        { show: true, ico: "🪪", t: "تصميم الملف", d: "غلاف وتصاميم وروابط", g: G("#8b5cf6", "#5b21b6"), badge: "مفتوح", badgeCls: "new", lock: false, run: () => { hubClose(); if (!link) { showToast(FXP_PREMIUM_NOTE); openFeatureSheet("shop"); } else openProfileStudio(); } },
         old("mmShopBtn", "💎", "المتجر", "اشترِ المميزات بالألماس", G("#38bdf8", "#0369a1")),
         old("mmWalletBtn", "👛", "المحفظة", "رصيدك وعملياتك", G("#34d399", "#047857")),
         old("mmBuyVerifyBtn", "☑️", "التوثيق", "شارة التوثيق الزرقاء", G("#3b82f6", "#1d4ed8")),
