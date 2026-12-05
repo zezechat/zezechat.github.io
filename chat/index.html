@@ -1204,7 +1204,7 @@
                 <button id="saveRegGuestBtn" type="button" class="admin-blue-btn">حفظ</button>
               </div>
               <div id="regSubCommands" class="admin-white-card hidden">
-                <p class="admin-muted-note">الأوامر الإدارية النشطة في الدردشة: الكتم، الطرد، الحجب بالسبب، قفل الغرف، وإعطاء/سحب اللينك وفق التسلسل الهرمي للرتب.</p>
+                <p class="admin-muted-note">الأوامر الإدارية النشطة في الدردشة: الكتم، الطرد، الحجب بالسبب، قفل الغرف، ومنح/سحب صلاحيات الخدمات (للمالك وسوبر الإدارة) وفق التسلسل الهرمي للرتب.</p>
               </div>
               <div id="regSubBridge" class="admin-white-card hidden">
                 <p class="admin-muted-note">مزامنة قاعدة البيانات الحية متصلة ومفعّلة عبر Firebase Realtime Database (zeze-e17c9).</p>
@@ -1369,7 +1369,7 @@
                 <div class="admin-search-row">
                   <input id="adminMemberSearchInput" type="search" class="admin-light-input" placeholder="ابحث عن عضو أو حساب بالاسم..." />
                 </div>
-                <p class="admin-muted-note">تحكم بالرتب (سوبر إدارة، أونر، أدمن، هوست، مشرف، تاج، نجمة)، سحب الرتب، منح/سحب اللينك، تغيير كلمات السر، كتم، طرد، وحجب مع السبب.</p>
+                <p class="admin-muted-note">تحكم بالرتب (سوبر إدارة، أونر، أدمن، هوست، مشرف، تاج، نجمة)، سحب الرتب، منح/سحب صلاحيات الخدمات، تغيير كلمات السر، كتم، طرد، وحجب مع السبب.</p>
                 <ul id="adminMembersList" class="admin-clean-list"></ul>
               </div>
             </section>
@@ -1398,10 +1398,6 @@
                 <div class="admin-form-group">
                   <label for="priceGlowInput">✨ سعر ظل وهالة الصورة الملكية (💎)</label>
                   <input id="priceGlowInput" type="number" min="1" max="99999" class="admin-light-input" value="35" />
-                </div>
-                <div class="admin-form-group">
-                  <label for="priceLinkInput">🌟 سعر فتح استوديو النك والزخارف / اللينك (💎)</label>
-                  <input id="priceLinkInput" type="number" min="1" max="99999" class="admin-light-input" value="45" />
                 </div>
                 <div class="admin-form-group">
                   <label for="priceStarRankInput">⭐ سعر الترقية إلى رتبة نجمة من المتجر (💎)</label>

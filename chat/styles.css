@@ -2575,3 +2575,18 @@ button, input, select { font-family: inherit; color: inherit; }
 .caa-ico.caa-profile { background: #ef4444; color: #ffffff; }
 .caa-ico.caa-dm { background: #ef4444; color: #ffffff; }
 .caa-ico.caa-cmd { background: #d97706; color: #ffffff; }
+
+/* =====================================================================
+   النسخة النهائية: كتابة عريضة طبيعية بدون زخارف أو خطوط مخصصة
+   ===================================================================== */
+.sender-name { font-weight: 800; font-family: 'Cairo', sans-serif; text-shadow: none; background: none; animation: none; }
+.message-bubble, .message-bubble * { font-family: 'Cairo', sans-serif; }
+.message-bubble.has-custom-bg { background: inherit; }
+.message-text { font-weight: 700; font-style: normal; text-shadow: none; }
+#bottomFormatBtn,
+#openNickStudioFooterBtn,
+#menuNickStudioBtn,
+#settingsNickPerksRow,
+#openNickStudioFromSettingsBtn,
+#nickCustomModal,
+#textColorModal { display: none !important; }
