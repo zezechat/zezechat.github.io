@@ -478,8 +478,8 @@ const state = {
   },
   nickDraft: { nickBg: "", movingNick: "", nickGif: "", avatarAnim: "none" },
   registeredAccounts: [
-    { name: "🔱 مالك الموقع", email: "owner@nabd.chat", pass: "owner2026", rank: "site_owner", gender: "ذكر" },
-    { name: "『ksa』 سهم آلقلوب", email: "admin@nabd.chat", pass: "123456", rank: "super_admin", gender: "ذكر" }
+    { name: "بياناتك مشفرة ", email: "owner@nabd.chat", pass: "لاتعطي كلمة السر", rank: "site_owner", gender: "ذكر" },
+    { name: "شات زوزو العرب", email: "سجل ", pass: "الان", rank: "super_admin", gender: "ذكر" }
   ],
   currentUser: {
     uid: SESSION_UID,
