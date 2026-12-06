@@ -413,7 +413,7 @@
 
           <button id="headerRichBtn" class="header-nav-tile" type="button" title="الأثرياء والمتصدرون" aria-label="الأثرياء">
             <span class="tile-svg-wrap">
-              <svg class="pro-svg-icon gold-tint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <svg class="pro-svg-icon gold-tint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             </span>
             <span class="tile-lbl">الأثرياء</span>
           </button>
@@ -458,11 +458,15 @@
         </div>
 
         <div id="siteOwnerEntranceOverlay" class="owner-entrance-overlay hidden" aria-live="assertive">
-          <div id="ownerEntranceCard" class="owner-entrance-card theme-abyss">
-            <div id="ownerEntranceCrest" class="owner-entrance-crest" aria-hidden="true">🔱</div>
-            <div id="ownerEntranceAlert" class="owner-entrance-alert">⚡ حضور مالك الموقع زوزو العرب ⚡</div>
-            <div id="ownerEntranceName" class="owner-entrance-name"></div>
-            <p id="ownerEntranceSub" class="owner-entrance-sub">ترتجف الغرف لهيبة الحضور.. أهلاً بصاحب الموقع</p>
+          <div id="ownerEntranceCard" class="owner-entrance-card compact theme-abyss">
+            <div class="owner-entrance-row">
+              <span id="ownerEntranceCrest" class="owner-entrance-crest" aria-hidden="true">🔱</span>
+              <div class="owner-entrance-body">
+                <div id="ownerEntranceAlert" class="owner-entrance-alert">⚡ حضور مالك الموقع زوزو العرب ⚡</div>
+                <div id="ownerEntranceName" class="owner-entrance-name"></div>
+                <p id="ownerEntranceSub" class="owner-entrance-sub">ترتجف الغرف لهيبة الحضور.. أهلاً بصاحب الموقع</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -500,7 +504,7 @@
           <div id="emojiGrid" class="emoji-grid"></div>
         </div>
 
-        <!-- قائمة + الدائرية للإرسال بالعام (صورة • مقطع • YouTube) -->
+        <!-- قائمة + الدائرية للإرسال بالعام (صورة • مقطع • YouTube • ألوان وخط) -->
         <div id="composerMediaPopover" class="composer-media-popover hidden" role="menu">
           <button id="sendPhotoBtn" type="button" class="popover-tile-btn" title="إرسال صورة">
             <span class="popover-circle bg-sky">
@@ -519,6 +523,12 @@
               <svg class="pro-svg-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"/></svg>
             </span>
             <small>YouTube</small>
+          </button>
+          <button id="openPlusColorFormatBtn" type="button" class="popover-tile-btn" title="ألوان الرسالة وحجم الخط (مجاني)">
+            <span class="popover-circle bg-palette">
+              <svg class="pro-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </span>
+            <small>ألوان وخط</small>
           </button>
         </div>
 
@@ -544,7 +554,7 @@
             </button>
           </div>
 
-          <button id="composerPlusBtn" class="composer-plus-btn" type="button" title="إرسال صورة أو مقطع" aria-label="إضافة">
+          <button id="composerPlusBtn" class="composer-plus-btn" type="button" title="إرسال صورة أو مقطع أو تنسيق" aria-label="إضافة">
             <svg class="pro-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
         </form>
@@ -583,19 +593,28 @@
   </div>
 
   <!-- =====================================================================
-       4. نافذة الألوان والخلفية والخط (لون / خلفية / عريض / مائل)
+       4. نافذة الألوان والخلفية والخط بالعام (مجاني للجميع)
        ===================================================================== -->
   <div id="textColorModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card modal-card-light modal-card-sm">
       <div class="light-modal-top">
         <div class="color-mode-tabs">
-          <button id="colorModeTabText" type="button" class="color-mode-tab active">لون</button>
-          <button id="colorModeTabBg" type="button" class="color-mode-tab">خلفية</button>
+          <button id="colorModeTabText" type="button" class="color-mode-tab active">لون الرسالة</button>
+          <button id="colorModeTabBg" type="button" class="color-mode-tab">لون الخلفية</button>
+          <span class="color-free-pill">مجاني ✨</span>
         </div>
         <button type="button" class="auth-close-btn" data-close="textColorModal" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body color-modal-body">
+        <div id="colorLivePreview" class="color-live-preview">
+          <span id="colorPreviewText">معاينة: مرحباً بكم في شات زوزو العرب ✨</span>
+        </div>
         <div id="colorPaletteGrid" class="color-palette-grid"></div>
+        <div class="color-weight-row" role="group" aria-label="سماكة الخط">
+          <button id="quickBoldBtn" type="button" class="teal-pill-btn weight-chip-btn">خط عريض</button>
+          <button id="quickMediumBtn" type="button" class="teal-pill-btn weight-chip-btn">خط وسط</button>
+          <button id="quickThinBtn" type="button" class="teal-pill-btn weight-chip-btn">خط ناعم</button>
+        </div>
         <div class="color-font-row">
           <select id="quickFontSelect" class="light-select" aria-label="خط الكتابة">
             <option value="'Cairo', sans-serif">خط: Cairo</option>
@@ -608,9 +627,9 @@
           </select>
         </div>
         <div class="color-action-buttons">
-          <button id="quickResetColorBtn" type="button" class="teal-pill-btn">الافتراضي</button>
-          <button id="quickBoldBtn" type="button" class="teal-pill-btn">عريض</button>
           <button id="quickItalicBtn" type="button" class="teal-pill-btn outline">مائل</button>
+          <button id="quickResetColorBtn" type="button" class="teal-pill-btn outline">الافتراضي</button>
+          <button type="button" class="teal-pill-btn" data-close="textColorModal">✓ تطبيق</button>
         </div>
       </div>
     </div>
@@ -821,8 +840,21 @@
           <button type="button" class="icon-btn modal-close" data-close="dmWindowModal">✕</button>
         </div>
       </div>
-      <div id="dmLockedNoticeBanner" class="dm-lock-banner hidden"></div>
+      <div id="dmLockedNoticeBanner" class="dm-lock-banner hidden">
+        <div class="dm-lock-banner-main">
+          <span class="dm-lock-banner-ico">🔒</span>
+          <div class="dm-lock-banner-text">
+            <strong id="dmLockBannerTitle">الخاص مقفول حالياً</strong>
+            <small id="dmLockBannerSub">لن يتمكن الأعضاء من إرسال رسائل خاصة لك حتى تقوم بفتحه.</small>
+          </div>
+        </div>
+        <button id="dmBannerUnlockBtn" type="button" class="dm-banner-unlock-btn hidden">🔓 اضغط لفتح الخاص</button>
+      </div>
       <div id="dmMessagesViewport" class="dm-messages-viewport"></div>
+      <div id="dmTypingIndicator" class="dm-typing-indicator hidden">
+        <span class="typing-dots"><i></i><i></i><i></i></span>
+        <span id="dmTypingText">المستخدم يكتب الآن...</span>
+      </div>
       <div id="dmEmojiPicker" class="dm-emoji-picker hidden">
         <div class="dm-emoji-head">
           <span>😊 سمايلات وكلمات للخاص</span>
@@ -918,17 +950,23 @@
         </div>
 
         <div id="ownerEntranceSettingsBox" class="owner-entrance-settings hidden">
-          <h3>🔱 إعدادات إشعار دخول مالك الموقع (حصري لك فقط)</h3>
+          <h3>🔱 إعدادات إشعار دخول مالك الموقع (معاينة حصرية لك فقط)</h3>
           <div class="form-row-2">
             <div class="form-field">
-              <label for="ownerEntranceThemeSelect">اختر شكل إشعار الدخول عند دخولك:</label>
+              <label for="ownerEntranceThemeSelect">اختر أفخم إشعار دخول:</label>
               <select id="ownerEntranceThemeSelect">
-                <option value="abyss">هيبة القرمزي والذهب</option>
-                <option value="thunder">صاعقة البرق الملكي</option>
-                <option value="dragon">التنين الأسود والفضة</option>
-                <option value="sultan">موكب السلطان الذهبي</option>
-                <option value="inferno">توهج الجحيم الفاخر</option>
-                <option value="frost">صقيع الألماس الأزرق</option>
+                <option value="imperial_gold">👑 العرش الإمبراطوري الذهبي (فخم)</option>
+                <option value="diamond_crown">💎 التاج الماسي الملكي (جديد)</option>
+                <option value="galaxy_eclipse">🌌 كسوف المجرة الإمبراطوري (جديد)</option>
+                <option value="emerald_throne">💚 زمرد القصر الملكي (جديد)</option>
+                <option value="phantom_royal">🦅 الظل الملكي والبلاتين (جديد)</option>
+                <option value="obsidian_rose">🌹 السبج والياقوت القرمزي (جديد)</option>
+                <option value="abyss">☠️ هيبة القرمزي والذهب</option>
+                <option value="thunder">⚡ صاعقة البرق الملكي</option>
+                <option value="dragon">🐉 التنين الأسود والفضة</option>
+                <option value="sultan">🕌 موكب السلطان الذهبي</option>
+                <option value="inferno">🔥 توهج الجحيم الفاخر</option>
+                <option value="frost">❄️ صقيع الألماس الأزرق</option>
               </select>
             </div>
             <div class="form-field">
@@ -942,6 +980,22 @@
           <div class="form-field">
             <label for="ownerEntranceMessageInput">نص إشعار دخولك المخصص:</label>
             <input id="ownerEntranceMessageInput" type="text" maxlength="90" placeholder="ترتجف الغرف لهيبة الحضور.. أهلاً بمالك زوزو العرب" />
+          </div>
+          <div class="owner-entrance-preview-stage">
+            <div class="owner-preview-head">
+              <small>👁️ معاينة الإشعار (تظهر لك وحدك هنا لتختار الأفضل)</small>
+              <button id="previewOwnerEntranceBtn" type="button" class="mini-action-btn gold">▶ معاينة بالشات لي فقط</button>
+            </div>
+            <div id="ownerEntranceInlinePreview" class="owner-entrance-card compact theme-imperial_gold">
+              <div class="owner-entrance-row">
+                <span id="ownerPreviewCrest" class="owner-entrance-crest">👑</span>
+                <div class="owner-entrance-body">
+                  <div id="ownerPreviewAlert" class="owner-entrance-alert"></div>
+                  <div id="ownerPreviewName" class="owner-entrance-name"></div>
+                  <p id="ownerPreviewSub" class="owner-entrance-sub"></p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1407,6 +1461,10 @@
                   <label for="priceStarRankInput">⭐ سعر الترقية إلى رتبة نجمة من المتجر (💎)</label>
                   <input id="priceStarRankInput" type="number" min="1" max="99999" class="admin-light-input" value="120" />
                 </div>
+                <div class="admin-form-group">
+                  <label for="priceCrownRankInput">👑 سعر الترقية إلى رتبة تاج VIP من المتجر (💎)</label>
+                  <input id="priceCrownRankInput" type="number" min="1" max="99999" class="admin-light-input" value="220" />
+                </div>
                 <button id="saveStorePricesBtn" type="button" class="admin-blue-btn">💾 حفظ أسعار المتجر</button>
               </div>
             </section>
@@ -1643,150 +1701,206 @@
   </div>
 
   <!-- =====================================================================
-       8. القائمة الرئيسية (مطابقة لبطاقات الصور مع إلغاء الثيمات والوضع الليلي)
+       8. القائمة الرئيسية ولوحة الخدمات الفاخرة (مطابقة للتصميم الداكن — بدون ثيمات ولا وضع ليلي)
        ===================================================================== -->
   <div id="mainMenuModal" class="modal-overlay admin-fullpage-overlay hidden" role="dialog" aria-modal="true">
     <div class="main-menu-shell">
-      <div class="main-menu-topbar">
-        <button type="button" class="menu-back-link" data-close="mainMenuModal">‹ عودة</button>
-        <h2>القائمة الرئيسية</h2>
-        <span style="width:48px;"></span>
-      </div>
-
       <div class="main-menu-scroll">
-        <!-- بطاقة العضو الخضراء العلوية (بدون ثيمات وبدون وضع ليلي) -->
+        <!-- البطاقة الملكية العلوية -->
         <div class="menu-hero-card">
           <div class="menu-hero-top">
-            <span class="menu-hero-arrow">‹</span>
+            <button type="button" class="menu-hero-close-btn" data-close="mainMenuModal" aria-label="إغلاق القائمة">✕</button>
             <div class="menu-hero-identity">
-              <strong id="menuHeroName">مستخدم</strong>
-              <small id="menuHeroPresence">متصل الآن •</small>
+              <div id="menuHeroName" class="menu-hero-nick-wrap">مستخدم</div>
+              <small id="menuHeroPresence">عضو • متصل الآن 🟢</small>
             </div>
-            <span id="menuHeroAvatar" class="avatar avatar-lg">ز</span>
-          </div>
-
-          <div class="menu-diamonds-bar">
-            <span>ألماس <strong id="menuHeroDiamonds">0</strong></span>
-            <span>💎</span>
-          </div>
-
-          <div class="menu-status-pills menu-status-pills-3" id="menuStatusPills">
-            <button type="button" class="mstatus-pill" data-ustatus="online">✅ متصل</button>
-            <button type="button" class="mstatus-pill" data-ustatus="away">🌙 بعيد</button>
-            <button type="button" class="mstatus-pill" data-ustatus="busy">⛔ مشغول</button>
+            <span id="menuHeroAvatar" class="avatar avatar-lg menu-hero-ring">ز</span>
           </div>
 
           <div class="menu-xp-wrap">
+            <div class="menu-xp-track"><i id="menuHeroXpFill" style="width: 0%;"></i></div>
             <div class="menu-xp-labels">
               <span id="menuHeroLevelText">المستوى 1 • 0/10 بالعام</span>
               <span>🏆</span>
             </div>
-            <div class="menu-xp-track"><i id="menuHeroXpFill" style="width: 0%;"></i></div>
+          </div>
+
+          <!-- 4 بطاقات إحصائيات زجاجية -->
+          <div class="menu-hero-stats-4">
+            <div class="mstat-glass-card">
+              <div class="mstat-val-row"><strong id="menuHeroDiamonds">0</strong><span>💎</span></div>
+              <small>ألماس</small>
+            </div>
+            <div class="mstat-glass-card">
+              <div class="mstat-val-row"><strong id="menuHeroLevelNum">1</strong><span>⭐</span></div>
+              <small>مستوى</small>
+            </div>
+            <div class="mstat-glass-card">
+              <div class="mstat-val-row"><strong id="menuHeroVisitorsNum">0</strong><span>👁️</span></div>
+              <small>زوار</small>
+            </div>
+            <div class="mstat-glass-card">
+              <div class="mstat-val-row"><strong id="menuHeroLikesNum">0</strong><span>❤️</span></div>
+              <small>إعجاب</small>
+            </div>
+          </div>
+
+          <!-- 3 حالات اتصال (بدون وضع متخفي) -->
+          <div class="menu-status-pills menu-status-pills-3" id="menuStatusPills">
+            <button type="button" class="mstatus-pill" data-ustatus="online"><span class="sp-dot online"></span> متصل</button>
+            <button type="button" class="mstatus-pill" data-ustatus="away">🌙 بعيد</button>
+            <button type="button" class="mstatus-pill" data-ustatus="busy">⛔ مشغول</button>
           </div>
         </div>
 
-        <div class="menu-section-heading">الخدمات والمتجر</div>
-        <div class="menu-cards-group">
-          <button id="mmPhantomBtn" type="button" class="menu-row-card admin-only hidden">
-            <span class="mrc-right"><span class="mrc-ico">👻</span><span>الزوار الوهميين</span></span>
-            <span class="mrc-chev">‹</span>
+        <!-- شريط البحث السريع داخل الخدمات -->
+        <div class="menu-search-box">
+          <span class="menu-search-ico" aria-hidden="true">🔍</span>
+          <input id="menuServiceSearchInput" type="search" placeholder="ابحث في الخدمات..." aria-label="ابحث في الخدمات" />
+        </div>
+
+        <!-- قسم الأساسيات -->
+        <div class="menu-section-heading" data-menu-group="basics">⚡ الأساسيات</div>
+        <div class="menu-tiles-grid" data-menu-group="basics">
+          <button id="mmProfileViewBtn" type="button" class="menu-service-tile" data-service-kw="ملفي الشخصي بروفايل">
+            <span class="mst-ico bg-blue">👤</span>
+            <strong class="mst-title">ملفي الشخصي</strong>
+            <small class="mst-sub">شاهد ملفك كما يراه الآخرون</small>
           </button>
-          <button id="mmShopBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🏪</span><span>المتجر الماسي 💎</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmAccountBtn" type="button" class="menu-service-tile" data-service-kw="حسابي الاسم الصورة البيانات تعديل">
+            <span class="mst-ico bg-slate">⚙️</span>
+            <strong class="mst-title">حسابي</strong>
+            <small class="mst-sub">الاسم والصورة والبيانات</small>
           </button>
-          <button id="mmDmLockBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🔒</span><span id="mmDmLockText">قفل الخاص / فتح الخاص</span></span>
-            <span id="mmDmLockBadge" class="mm-status-pill-tag">مفتوح</span>
+
+          <button id="mmFriendsBtn" type="button" class="menu-service-tile" data-service-kw="الأصدقاء قائمة اصدقاء">
+            <span class="mst-ico bg-emerald">👥</span>
+            <strong class="mst-title">الأصدقاء</strong>
+            <small class="mst-sub">قائمة أصدقائك</small>
           </button>
-          <button id="mmFriendsBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">👥</span><span>الأصدقاء</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmVisitorsBtn" type="button" class="menu-service-tile" data-service-kw="زوار ملفي مشاهدات">
+            <span id="mmVisitorsCountBadge" class="mm-count-pill mst-badge hidden">0</span>
+            <span class="mst-ico bg-violet">👁️</span>
+            <strong class="mst-title">زوار ملفي</strong>
+            <small class="mst-sub">من زار ملفك مؤخراً</small>
           </button>
-          <button id="mmVisitorsBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">👁️</span><span>زوار ملفي</span></span>
-            <span class="mrc-left-meta">
-              <span id="mmVisitorsCountBadge" class="mm-count-pill hidden">0</span>
-              <span class="mrc-chev">‹</span>
-            </span>
+
+          <button id="mmLevelInfoBtn" type="button" class="menu-service-tile" data-service-kw="المستويات المستوى التقدم المكافآت">
+            <span class="mst-ico bg-amber">🏆</span>
+            <strong class="mst-title">المستويات</strong>
+            <small class="mst-sub">تقدمك والمكافآت</small>
           </button>
-          <button id="mmAccountBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">👤</span><span>حسابي والسيرة الذاتية</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmProfileStyleBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">📚</span><span>نمط البروفايل (<span id="mmProfileStyleTag">مطوّر</span>)</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmUpgradeBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">👑</span><span>ترقية حسابي</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmBuyRoomBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🏠</span><span>شراء غرفة</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmChangeAvatarBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🖼️</span><span>تغيير الصورة</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmAvatarShadowBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🪄</span><span>ظل حول صورتك ✨</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmBuyVerifyBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">☑️</span><span>شراء توثيق ✓</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmLeaveRoomBtn" type="button" class="menu-service-tile" data-service-kw="الغرف تنقل غرفة">
+            <span class="mst-ico bg-teal">🚪</span>
+            <strong class="mst-title">الغرف</strong>
+            <small class="mst-sub">تنقّل بين الغرف</small>
           </button>
         </div>
 
-        <div class="menu-section-heading">التواصل والمجتمع</div>
-        <div class="menu-cards-group">
-          <button id="mmBlockListsBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🚫</span><span>قوائم الحظر</span></span>
-            <span class="mrc-chev">‹</span>
+        <!-- قسم المتجر الماسي والمحفظة (زر واحد شامل بدون تكرار) -->
+        <div class="menu-section-heading" data-menu-group="store">💎 المتجر الماسي والمحفظة</div>
+        <div class="menu-tiles-grid" data-menu-group="store">
+          <button id="mmShopBtn" type="button" class="menu-service-tile tile-featured" data-service-kw="المتجر الماسي شراء الماس مميزات توثيق غرفة ترقية اطارات">
+            <span class="mst-ico bg-cyan">💎</span>
+            <strong class="mst-title">المتجر الماسي</strong>
+            <small class="mst-sub">التوثيق • الغرف • الترقية • الإطارات</small>
           </button>
-          <button id="mmSitePagesBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">📄</span><span>قوانين وصفحات الموقع</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmDmLockBtn" type="button" class="menu-service-tile" data-service-kw="قفل الخاص فتح الخاص رسائل">
+            <span id="mmDmLockBadge" class="mm-status-pill-tag mst-badge">مفتوح</span>
+            <span class="mst-ico bg-rose">🔒</span>
+            <strong id="mmDmLockText" class="mst-title">قفل / فتح الخاص</strong>
+            <small class="mst-sub">التحكم باستقبال الخاص</small>
           </button>
-          <button id="mmContactAdminBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">✉️</span><span>تواصل مع الإدارة</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmWalletBtn" type="button" class="menu-service-tile" data-service-kw="محفظة رصيد ألماس اهداء">
+            <span class="mst-ico bg-indigo">💼</span>
+            <strong class="mst-title">محفظة الألماس</strong>
+            <small class="mst-sub">رصيدك وإهداء الألماس</small>
           </button>
         </div>
 
-        <div class="menu-section-heading">الإعدادات والتحكم</div>
-        <div class="menu-cards-group">
-          <button id="mmChatSettingsBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">⚙️</span><span>إعدادات الدردشة</span></span>
-            <span class="mrc-chev">‹</span>
+        <!-- قسم الخدمات الممنوحة واستوديو النك (يظهر لأصحاب الرتب أو الممنوحين أو مشتري الماس) -->
+        <div id="mmServicesStudioHeading" class="menu-section-heading hidden" data-menu-group="studio">✨ لوحة الخدمات واستوديو النك</div>
+        <div id="mmServicesStudioSection" class="menu-tiles-grid hidden" data-menu-group="studio">
+          <button id="mmServicesOverviewBtn" type="button" class="menu-service-tile tile-vip-glow" data-service-kw="لوحة الخدمات الممنوحة مميزات لينك اطارات حالة">
+            <span class="mst-ico bg-amber">✨</span>
+            <strong class="mst-title">لوحة الخدمات</strong>
+            <small class="mst-sub">مميزات شاملة للرتب والمنح</small>
           </button>
-          <button id="mmLevelInfoBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">📊</span><span>معلومات المستوى</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmNickStudioBtn" type="button" class="menu-service-tile tile-vip-glow" data-service-kw="استوديو النك زخارف الوان خلفيات اطارات">
+            <span class="mst-ico bg-fuchsia">🎨</span>
+            <strong class="mst-title">استوديو النك والإطارات</strong>
+            <small class="mst-sub">الاسم، الخلفيات والإطارات الفاخرة</small>
           </button>
-          <button id="mmWalletBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">💼</span><span>محفظة</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmTextFormatBtn" type="button" class="menu-service-tile" data-service-kw="تلوين الكلام الخط الكتابة تنسيق">
+            <span class="mst-ico bg-teal">🖌️</span>
+            <strong class="mst-title">تنسيق الكلام</strong>
+            <small class="mst-sub">ألوان وخلفيات رسائلك</small>
           </button>
-          <button id="mmRoomOptionsBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">🛠️</span><span>خيارات الغرفة</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmControlPanelBtn" type="button" class="menu-row-card admin-only hidden">
-            <span class="mrc-right"><span class="mrc-ico">⏱️</span><span>لوحة التحكم</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmLeaveRoomBtn" type="button" class="menu-row-card">
-            <span class="mrc-right"><span class="mrc-ico">⬅️</span><span>غادر الغرفة</span></span>
-            <span class="mrc-chev">‹</span>
-          </button>
-          <button id="mmLogoutBtn" type="button" class="menu-row-card danger-row">
-            <span class="mrc-right"><span class="mrc-ico">🚪</span><span>خروج</span></span>
-            <span class="mrc-chev">‹</span>
+
+          <button id="mmChangeAvatarBtn" type="button" class="menu-service-tile" data-service-kw="تغيير الصورة الشخصية">
+            <span class="mst-ico bg-blue">🖼️</span>
+            <strong class="mst-title">تغيير الصورة</strong>
+            <small class="mst-sub">تحديث صورتك الرمزية</small>
           </button>
         </div>
+
+        <!-- قسم التحكم والأمان -->
+        <div class="menu-section-heading" data-menu-group="system">🛡️ الإدارة والأمان</div>
+        <div class="menu-tiles-grid" data-menu-group="system">
+          <button id="mmControlPanelBtn" type="button" class="menu-service-tile tile-admin-royal admin-only hidden" data-service-kw="لوحة التحكم الإدارة صيانة أعضاء">
+            <span class="mst-ico bg-crimson">🛡️</span>
+            <strong class="mst-title">لوحة الإدارة</strong>
+            <small class="mst-sub">إدارة الموقع الكاملة</small>
+          </button>
+
+          <button id="mmPhantomBtn" type="button" class="menu-service-tile admin-only hidden" data-service-kw="الزوار الوهميين متصلين">
+            <span class="mst-ico bg-slate">👻</span>
+            <strong class="mst-title">الزوار الوهميين</strong>
+            <small class="mst-sub">ضبط عداد المتصلين</small>
+          </button>
+
+          <button id="mmProfileStyleBtn" type="button" class="menu-service-tile" data-service-kw="نمط البروفايل عادي مطور">
+            <span class="mst-ico bg-indigo">📚</span>
+            <strong class="mst-title">نمط البروفايل</strong>
+            <small class="mst-sub">الحالي: <span id="mmProfileStyleTag">مطوّر</span></small>
+          </button>
+
+          <button id="mmBlockListsBtn" type="button" class="menu-service-tile" data-service-kw="قوائم الحظر تجاهل">
+            <span class="mst-ico bg-rose">🚫</span>
+            <strong class="mst-title">قوائم الحظر</strong>
+            <small class="mst-sub">المتجاهلون من حسابك</small>
+          </button>
+
+          <button id="mmSitePagesBtn" type="button" class="menu-service-tile" data-service-kw="قوانين صفحات الموقع">
+            <span class="mst-ico bg-slate">📄</span>
+            <strong class="mst-title">صفحات الموقع</strong>
+            <small class="mst-sub">القوانين والمعلومات</small>
+          </button>
+
+          <button id="mmChatSettingsBtn" type="button" class="menu-service-tile" data-service-kw="إعدادات الدردشة أصوات">
+            <span class="mst-ico bg-cyan">🔊</span>
+            <strong class="mst-title">إعدادات الدردشة</strong>
+            <small class="mst-sub">الأصوات والتنبيهات</small>
+          </button>
+
+          <button id="mmRoomOptionsBtn" type="button" class="menu-service-tile" data-service-kw="خيارات الغرفة قفل مسح">
+            <span class="mst-ico bg-amber">🛠️</span>
+            <strong class="mst-title">خيارات الغرفة</strong>
+            <small class="mst-sub">معلومات وإدارة الغرفة</small>
+          </button>
+        </div>
+
+        <button id="mmLogoutBtn" type="button" class="menu-logout-pill">
+          <span>🚪</span>
+          <span>تسجيل الخروج</span>
+        </button>
       </div>
     </div>
   </div>
